@@ -226,8 +226,6 @@ function teamBind() {
     if (active && active.name === person.name && active.index === person.index) return;
     active = person;
     showPortrait(person.name);
-    // The portrait's "Learn more" label, only for someone with a bio to open.
-    viewer!.classList.toggle('has-bio', hasBio(person));
     if (metaGroup) metaGroup.textContent = person.group;
     if (metaIndex) metaIndex.textContent = person.index;
     if (bioName) bioName.textContent = person.name;

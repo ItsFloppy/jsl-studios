@@ -206,8 +206,6 @@ export default async function AboutPage() {
       <p className="team-bio-text"></p>
       <span className="team-bio-close">click to close</span>
       </div>
-      {/* Shown while the person on screen has a bio to open (lib/behaviors/about.ts). */}
-      <span className="team-portrait-hint" aria-hidden="true">Learn more<span className="hint-plus">+</span></span>
       </div>
       <div className="team-viewer-meta" aria-hidden="true">
       <span data-active-group="">Founder &amp; CEO</span>

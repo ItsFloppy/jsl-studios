@@ -17,8 +17,6 @@
   --paper: #FFFFFF;
   --gold: #F8C43A;
   --sky: #5FB8DC;
-  /* The sky blue deepened for text on white: #5FB8DC reads at 2.2:1, this at 5.2:1. */
-  --sky-ink: #237A9F;
   --paper-soft: #F6F5F3;
   --tile: #F2F1EF;
   --line: rgba(10, 10, 10, .14);
@@ -478,7 +476,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 
 /* The studio in one sentence, under the hero, across the full width of the page. */
 .story-statement { padding-top: clamp(36px, 4.4vw, 64px); }
-.story-statement p { margin: 0; font-size: clamp(22px, 2.6vw, 38px); font-weight: 500; line-height: 1.28; letter-spacing: -.02em; color: var(--sky-ink); text-wrap: pretty; }
+.story-statement p { margin: 0; font-size: clamp(22px, 2.6vw, 38px); font-weight: 500; line-height: 1.28; letter-spacing: -.02em; text-wrap: pretty; }
 .story-statement + .story-body { padding-top: clamp(36px, 4.4vw, 64px); }
 
 .story-body { padding-top: clamp(44px, 5.4vw, 84px); padding-bottom: clamp(44px, 5.4vw, 84px); display: flex; flex-direction: column; gap: clamp(40px, 4.6vw, 68px); }
@@ -498,10 +496,6 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .two-worlds-head .tw-dash { margin: 0 .2em; }
 .two-worlds-head .tw-dash.d-gold { color: var(--gold); }
 .two-worlds-head .tw-dash.d-sky { color: var(--sky); }
-.two-worlds-head::before, .vision-close .vision-close-big::before {
-  content: ''; display: block; width: 1px; height: clamp(28px, 3vw, 44px);
-  margin: 0 auto clamp(10px, 1.2vw, 16px); background: linear-gradient(var(--gold), var(--sky));
-}
 .two-worlds-head .tw-sub { font-size: clamp(15px, 1.2vw, 17.5px); color: var(--ink-72); }
 .two-worlds-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: clamp(24px, 3vw, 44px); }
 .world-card { display: flex; flex-direction: column; gap: 14px; padding-top: 18px; border-top: 2px solid var(--gold); }
@@ -565,30 +559,17 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .team-bio {
   position: absolute; inset: 0; z-index: 2; background: rgba(10, 10, 10, .78); color: var(--tile);
   opacity: 0; pointer-events: none; transition: opacity .4s ease;
-  display: flex; flex-direction: column; justify-content: flex-end; gap: 14px;
-  padding: clamp(18px, 2.4vw, 32px);
-  overflow-y: auto;
+  /* Bottom-aligned through the first child's auto margin, not justify-content: flex-end,
+     which pushes a long bio out through the top of the frame, where it cannot be scrolled. */
+  display: flex; flex-direction: column; gap: 10px;
+  padding: clamp(16px, 2vw, 28px);
+  overflow-y: auto; overscroll-behavior: contain;
 }
+.team-bio > :first-child { margin-top: auto; }
 .team-bio.open { opacity: 1; pointer-events: auto; }
-/* "Learn more +" in the portrait's corner, telling visitors the photo opens a bio. */
-.team-portrait-hint {
-  position: absolute; right: 12px; bottom: 12px; z-index: 3; pointer-events: none;
-  display: none; align-items: center; gap: 9px; padding: 7px 7px 7px 14px; border-radius: 999px;
-  background: rgba(10, 10, 10, .62); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-  color: var(--paper); font-size: 10px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
-  transition: background-color .4s;
-}
-.team-portrait.has-bio .team-portrait-hint { display: inline-flex; }
-.team-bio.open ~ .team-portrait-hint { display: none; }
-.team-portrait:hover .team-portrait-hint { background: rgba(10, 10, 10, .82); }
-.hint-plus {
-  display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px;
-  border-radius: 50%; background: var(--gold); color: var(--ink);
-  font-size: 14px; font-weight: 600; letter-spacing: 0; line-height: 1;
-}
 .team-bio-name { font-size: clamp(18px, 1.8vw, 26px); font-weight: 500; letter-spacing: -.02em; line-height: 1.1; }
 .team-bio-role, .team-bio-close { font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; color: rgba(242, 241, 239, .6); }
-.team-bio-text { margin: 0; font-size: clamp(13.5px, 1.05vw, 15.5px); line-height: 1.6; text-wrap: pretty; }
+.team-bio-text { margin: 0; font-size: clamp(12.5px, .92vw, 14px); line-height: 1.5; text-wrap: pretty; }
 .team-viewer-meta { display: flex; justify-content: space-between; gap: 12px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; color: var(--ink-45); }
 
 .team-lists { flex: 2 1 400px; display: flex; flex-direction: column; gap: clamp(36px, 4vw, 56px); }
