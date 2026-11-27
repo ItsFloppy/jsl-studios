@@ -21,14 +21,6 @@ export function ProdCard({ project, label, index, eager }: { project: Production
           sizes={SIZES}
           loading={eager ? 'eager' : 'lazy'}
         />
-        {/* A card that opens a video says so on its image. */}
-        {project.videoUrl && (
-          <span className="prod-play" aria-hidden="true">
-            <svg viewBox="0 0 16 16" width={12} height={12} focusable="false">
-              <path d="M5 3.5v9l7.5-4.5z" fill="currentColor" />
-            </svg>
-          </span>
-        )}
       </div>
       <span className="prod-client">{project.client}</span>
       <span className="prod-title">{project.title}</span>
