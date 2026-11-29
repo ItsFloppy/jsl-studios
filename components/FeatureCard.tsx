@@ -22,7 +22,7 @@ function Actions({ film }: { film: Film }) {
     ),
     film.watchUrl && (
       <a key="watch" className="btn btn-sm btn-fill" href={film.watchUrl} target="_blank" rel="noopener">
-        Watch Now
+        Watch the movie
       </a>
     ),
   ].filter(Boolean)
