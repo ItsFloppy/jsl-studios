@@ -38,6 +38,7 @@ Without `NEXT_PUBLIC_SANITY_PROJECT_ID` the site still runs, entirely on the sta
 | `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
 | `npm run seed` | Dry run of the dataset seed; `npm run seed -- --yes` writes it (see below) |
 | `npm run content:v2` | Dry run of the V2 content update; `npm run content:v2 -- --yes` applies it (see below) |
+| `npm run content:v3` | Same for the V3 content update |
 
 ## Editing content
 
@@ -61,7 +62,7 @@ the project:
   of names, with no portrait or bio.
 - **Films.** Each fact shows only when filled in: rating, release year (or, without one,
   the status, e.g. "In post-production"), director, director of photography, cast (4 to 6
-  names: the rest is on IMDb). Buttons: IMDb, trailer, Watch Now.
+  names: the rest is on IMDb). Buttons: IMDb, trailer, Watch the movie.
 - **Projects.** A card reads brand, title, then the season ("New York FW SS27") or, without
   one, its category's label. A category with no project is hidden (Selected credits, for now).
 - **Partners.** The tile size comes from *Relation* (client is largest) plus *Notoriété*
@@ -70,7 +71,7 @@ the project:
   partners) is not a filter: its partners show as a row of equal tiles above the mosaic.
 - **Images.** Set the hotspot (focal point) on stills, thumbnails and portraits: the site crops
   them to 16:9 or 4:5 around it; use the crop to cut a still's black bars. An empty optional
-  field (year, cast, IMDb, trailer or Watch Now link, video link) leaves its line or button
+  field (year, cast, IMDb, trailer or Watch the movie link, video link) leaves its line or button
   out.
 - **Film stills.** Several at once: *Ajouter plusieurs images*, or drop the files on the list
   (they go to the end, in order). An empty alt text reads « <title> — still » on the site; the
@@ -96,6 +97,14 @@ the mosaic's partners. **Deploy the code first**, then run `npm run content:v2` 
 changes: discard those in the Studio first, or publishing them would put the old values
 back. Safe to run again.
 
+### V3 content update
+
+`scripts/content-v3.ts` carries the V3 review into the dataset: the Planet of the Astronauts
+and The Greatest Race casts, the film links set in `lib/data.ts`, four bios (Hugo Bonnain,
+John Dima, Emma Kremer, Marvin Jay Levy), the Diane Jaffee and Marvin Jay Levy portraits
+(only where no portrait is set yet) and the team roles. No field changes shape, so it can run
+before or after the deploy: `npm run content:v3`, then `npm run content:v3 -- --yes`.
+
 ## Layout
 
 | Path | What it is |
@@ -114,7 +123,7 @@ back. Safe to run again.
 | `lib/data.ts`, `lib/types.ts` | Static fallback content, and the shapes pages render |
 | `lib/behaviors/` | The page scripts (hero, reveal, cycling stills, tabs, team viewer, mosaic) |
 | `sanity/` | Studio schema, structure and navbar; `sanity.config.ts` at the root |
-| `scripts/seed.ts`, `content-v2.ts` | Dataset seed, V2 content update (`shared.ts`: their client and document IDs) |
+| `scripts/seed.ts`, `content-v2.ts`, `content-v3.ts` | Dataset seed, V2 and V3 content updates (`shared.ts`: their client and document IDs) |
 | `public/` | Fonts, images (crops, team portraits, partner logos, the header and footer logo) |
 | `next.config.ts` | Security headers, cache headers, redirects from the old `.html` URLs, image sources |
 | `.github/` | CI (lint, typecheck, build on every PR and on `main`) and Dependabot |

@@ -6,11 +6,11 @@
 // /public, so this file alone renders the whole site.
 //
 // It holds no placeholder links: a film without its IMDb page shows no button, a project
-// without its video is a card that does not click through. Still to supply, in the
-// Studio: the GFC and PUBLIC SERV-CE video links, trailer links, the Planet of the
-// Astronauts rating, the Planet of the Astronauts and The Greatest Race casts. Missing
-// bios: John Dima, Emma Kremer, Marvin Jay Levy, Perry Katz, Martin Weisberg, Marc
-// Jacobson (board members show by name only).
+// without its video is a card that does not click through. Planet of the Astronauts'
+// "Watch the movie" points at its IMDb page until JSL settles on where to stream it.
+// Still to supply, in the Studio: the GFC and PUBLIC SERV-CE video links, trailer links,
+// the Planet of the Astronauts rating. Missing bios: Perry Katz, Martin Weisberg, Marc
+// Jacobson (board members show no bio, only their portrait).
 
 import type { Film, NetworkSector, ProductionCategory, TeamGroup, TeamMember } from './types'
 
@@ -40,7 +40,9 @@ export const FILMS_STATIC: Film[] = [
     year: 2022,
     directedBy: 'Justin Souriau-Levine',
     cinematographer: 'Justin Souriau-Levine',
+    starring: 'Roger Younger, Adil Chokairy, Justin Souriau-Levine, Robert A. Levine',
     imdbUrl: 'https://www.imdb.com/title/tt15873942/',
+    watchUrl: 'https://www.imdb.com/title/tt15873942/',
   },
   {
     id: 'the-greatest-race',
@@ -52,6 +54,7 @@ export const FILMS_STATIC: Film[] = [
     year: 2021,
     directedBy: 'Justin Souriau-Levine',
     cinematographer: 'Justin Souriau-Levine',
+    starring: 'Haitham Wahab, Emily Hobbs, Justin Souriau-Levine, Robert A. Levine',
     imdbUrl: 'https://www.imdb.com/title/tt15402842/',
   },
 ]
@@ -160,6 +163,7 @@ const PEOPLE = {
   },
   dianeJaffee: {
     name: 'Diane Jaffee',
+    photo: { src: '/assets/team/diane-jaffee.webp', alt: 'Diane Jaffee — portrait' },
   },
   bruceDLevine: {
     name: 'Bruce D. Levine',
@@ -212,6 +216,7 @@ const PEOPLE = {
   johnDima: {
     name: 'John Dima',
     photo: { src: '/assets/team/john-dima.webp', alt: 'John Dima — portrait' },
+    bio: 'John Dima brings a rare mix of business, client relations and production experience to JSL Studios. Raised in Shelton, Connecticut, he is a graduate of Sacred Heart University with a degree in Business Administration, Marketing and Global Business Relations. He joined JSL in May 2025 as a Project Manager and has since taken on broader leadership responsibilities as Chief of Staff. In his current role, he helps coordinate the studio\'s operations, supports strategic planning and oversees key client and contract negotiations. He has also contributed to New York Fashion Week productions and Back to the Present!, combining hands-on production experience with a natural talent for networking and creative problem-solving. He speaks English and Romanian.',
   },
   marwanBachir: {
     name: 'Marwan Bachir',
@@ -219,7 +224,7 @@ const PEOPLE = {
   hugoBonnain: {
     name: 'Hugo Bonnain',
     photo: { src: '/assets/team/hugo-bonnain.webp', alt: 'Hugo Bonnain — portrait' },
-    bio: 'Holding a Master\'s degree in International Business & Communication Strategy from AMOS and Pace University, Hugo Bonnain is the Head of Communications at JSL Studios, where he leads the company\'s communications strategy across cinema, fashion and commercial production. Before joining JSL, he served as Communications Manager and Press Officer at OGC Nice, one of France\'s leading professional football clubs, gaining extensive experience in media relations, corporate communications, reputation and public-facing strategy within a major international sports organization. Since joining JSL in 2024, Hugo has expanded the company\'s communications across its films, campaigns and fashion productions, strengthening its presence across social, digital and industry channels while helping position JSL for its next phase as an international studio.',
+    bio: 'Holding a Master\'s degree in International Business & Communication Strategy from AMOS and Pace University, Hugo Bonnain is the Head of Communications & PR at JSL Studios, where he leads the company\'s communications strategy across cinema, fashion and commercial production. Before joining JSL, he served as Communications Manager and Press Officer at OGC Nice, one of France\'s leading professional football clubs, gaining extensive experience in media relations, corporate communications, reputation and public-facing strategy within a major international sports organization. Since joining JSL in 2024, Hugo has expanded the company\'s communications across its films, campaigns and fashion productions, strengthening its presence across social, digital and industry channels while helping position JSL for its next phase as an international studio.',
   },
   theodoreVerzat: {
     name: 'Theodore Verzat',
@@ -234,6 +239,7 @@ const PEOPLE = {
   emmaKremer: {
     name: 'Emma Kremer',
     photo: { src: '/assets/team/emma-kremer.webp', alt: 'Emma Kremer — portrait' },
+    bio: 'A graduate of the New York Film Academy, with theatre training at Cours Florent in Paris, Emma Kremer combines strong organizational and multitasking skills with a solid understanding of the performing arts and audiovisual storytelling. As Executive Assistant at JSL Studios, she works closely with the founder, Justin Souriau-Levine, managing his schedule, coordinating projects and supporting the company\'s day-to-day operations. As a bilingual member of the team with experience in both France and the United States, Emma bridges creative and operational perspectives across the studio\'s international activities.',
   },
   garySpringer: {
     name: 'Gary Springer',
@@ -242,6 +248,8 @@ const PEOPLE = {
   },
   marvinJayLevy: {
     name: 'Marvin Jay Levy',
+    photo: { src: '/assets/team/marvin-jay-levy.webp', alt: 'Marvin Jay Levy — portrait' },
+    bio: 'Marvin Jay Levy was a distinguished film marketing and publicity executive whose career spanned more than seven decades. He worked at Columbia Pictures before becoming a longtime advisor to Steven Spielberg, contributing to the publicity and awards campaigns for films including Close Encounters of the Third Kind, Schindler\'s List and Jurassic Park. A member of the Academy of Motion Picture Arts and Sciences, he served on its Board of Governors for 23 years and chaired its Public Relations Branch for much of that time. In 2018, he became the first publicist to receive an honorary Academy Award. As a Film Development Consultant for JSL Studios, he brought a wealth of experience and insight into the film industry. Levy died in 2025, leaving behind a lasting legacy in Hollywood.',
   },
   perryKatz: {
     name: 'Perry Katz',
@@ -306,7 +314,7 @@ export const TEAM_STATIC: TeamGroup[] = [
     members: [
       member(PEOPLE.robertALevine, 'Film Production & Marketing Consultant'),
       member(PEOPLE.garySpringer, 'Film Sales Consultant'),
-      member(PEOPLE.marvinJayLevy, 'Film Development Consultant'),
+      member(PEOPLE.marvinJayLevy, 'Film Development Consultant (In memoriam)'),
       member(PEOPLE.perryKatz, 'Film Marketing Consultant'),
       member(PEOPLE.magaliSouriau, 'Artistic Advisor & Music Consultant'),
       member(PEOPLE.martinWeisberg, 'Film Finance Consultant'),

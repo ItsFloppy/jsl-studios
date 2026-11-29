@@ -1,5 +1,5 @@
 /**
- * What the dataset scripts (seed.ts, content-v2.ts) share: the write client, the --yes
+ * What the dataset scripts (seed.ts, content-v2.ts, content-v3.ts) share: the write client, the --yes
  * switch, and the helpers that derive document IDs. Both must build the same IDs from
  * lib/data.ts, or a later run would create duplicates instead of finding the documents.
  */
