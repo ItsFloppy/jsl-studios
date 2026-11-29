@@ -58,7 +58,7 @@ export default async function AboutPage() {
       <span className="kicker-line sky"></span>
       <span>About</span>
       </div>
-      <h1>The house behind the films</h1>
+      <h1>Let&rsquo;s change the world, one film at a time.</h1>
       </section>
 
       <div className="about-tabs">
@@ -207,9 +207,10 @@ export default async function AboutPage() {
       <span className="team-bio-close">click to close</span>
       </div>
       </div>
+      {/* The person shown: role on the left, name on the right (lib/behaviors/about.ts). */}
       <div className="team-viewer-meta" aria-hidden="true">
-      <span data-active-group="">Founder &amp; CEO</span>
-      <span data-active-index="">Justin Souriau-Levine</span>
+      <span data-active-role="">{CEO_ROLE}</span>
+      <span data-active-name="">{CEO_NAME}</span>
       </div>
       </div>
 
@@ -217,7 +218,7 @@ export default async function AboutPage() {
 
       {/* The viewer's default person (lib/behaviors/about.ts), shown again when hovering here;
           it stands in for Justin's own rows too. */}
-      <div className="ceo-block" data-name={CEO_NAME} data-role={CEO_ROLE} data-group={CEO_ROLE} data-index={CEO_NAME}>
+      <div className="ceo-block" data-name={CEO_NAME} data-role={CEO_ROLE}>
       <div className="ceo-head">
       <h2>Our CEO</h2>
       </div>
@@ -284,10 +285,10 @@ export default async function AboutPage() {
       <span className="c-mail">communication@jsl-studios.com →</span>
       <span className="c-phone">+33 7 81 27 68 75</span>
       </a>
-      <a className="contact-card" data-reveal="" data-delay="160" href="mailto:ek@jsl-studios.com">
+      <a className="contact-card" data-reveal="" data-delay="160" href="mailto:team@jsl-studios.com">
       <span className="c-bar"></span>
       <span className="c-title">Careers</span>
-      <span className="c-mail">ek@jsl-studios.com →</span>
+      <span className="c-mail">team@jsl-studios.com →</span>
       <span className="c-phone">+1 (203) 690-6011</span>
       </a>
       </div>

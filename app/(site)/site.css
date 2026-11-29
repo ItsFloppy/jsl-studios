@@ -390,8 +390,11 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .prod-hero .kicker { margin-bottom: clamp(22px, 2.6vw, 38px); }
 .prod-hero-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: clamp(20px, 4vw, 60px); }
 .prod-hero h1 { margin: 0; max-width: 16ch; font-size: clamp(38px, 5.8vw, 92px); font-weight: 500; line-height: 1; letter-spacing: -.04em; text-wrap: balance; }
-/* The Productions title runs to some sixty characters: a wider measure, a smaller size. */
-[data-page="productions"] .prod-hero h1 { max-width: 21ch; font-size: clamp(34px, 4.6vw, 74px); line-height: 1.02; }
+/* The Productions title runs to some sixty characters: it takes the full width of the page,
+   the paragraph under it, rather than a narrow column that leaves the right half empty. */
+[data-page="productions"] .prod-hero-row { flex-direction: column; align-items: stretch; justify-content: flex-start; }
+[data-page="productions"] .prod-hero h1 { max-width: none; font-size: clamp(34px, 5.4vw, 86px); line-height: 1.02; }
+[data-page="productions"] .prod-hero-row p { max-width: 62ch; font-size: clamp(16px, 1.45vw, 21px); }
 .prod-hero-row p { margin: 0; max-width: 360px; font-size: clamp(15px, 1.2vw, 17px); line-height: 1.55; color: rgba(10, 10, 10, .7); text-wrap: pretty; }
 /* The 404 page (app/not-found.tsx) borrows the Production head above. */
 .not-found-actions { padding-bottom: clamp(80px, 10vw, 160px); }
@@ -430,7 +433,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 
 .about-head { padding-top: clamp(44px, 5.4vw, 84px); padding-bottom: clamp(24px, 2.6vw, 36px); }
 .about-head .kicker { margin-bottom: clamp(22px, 2.6vw, 38px); }
-.about-head h1 { margin: 0; max-width: 13ch; font-size: clamp(40px, 6.4vw, 100px); font-weight: 500; line-height: .98; letter-spacing: -.04em; text-wrap: balance; }
+.about-head h1 { margin: 0; max-width: 22ch; font-size: clamp(40px, 6.4vw, 100px); font-weight: 500; line-height: .98; letter-spacing: -.04em; text-wrap: balance; }
 
 .about-tabs {
   position: sticky; top: var(--head-h); z-index: 40;
@@ -475,11 +478,11 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .story-hero h2 { margin: 0; font-size: clamp(42px, 7.6vw, 124px); font-weight: 600; line-height: .9; letter-spacing: -.05em; text-transform: uppercase; }
 
 /* The studio in one sentence, under the hero, across the full width of the page. */
-.story-statement { padding-top: clamp(36px, 4.4vw, 64px); }
+.story-statement { padding-top: clamp(48px, 6vw, 96px); }
 .story-statement p { margin: 0; font-size: clamp(22px, 2.6vw, 38px); font-weight: 500; line-height: 1.28; letter-spacing: -.02em; text-wrap: pretty; }
-.story-statement + .story-body { padding-top: clamp(36px, 4.4vw, 64px); }
+.story-statement + .story-body { padding-top: clamp(56px, 7vw, 112px); }
 
-.story-body { padding-top: clamp(44px, 5.4vw, 84px); padding-bottom: clamp(44px, 5.4vw, 84px); display: flex; flex-direction: column; gap: clamp(40px, 4.6vw, 68px); }
+.story-body { padding-top: clamp(56px, 7vw, 112px); padding-bottom: clamp(64px, 8vw, 128px); display: flex; flex-direction: column; gap: clamp(64px, 8vw, 128px); }
 .story-cols { display: flex; flex-wrap: wrap; gap: clamp(24px, 4vw, 72px); }
 .story-cols-title { flex: 1 1 220px; max-width: 360px; display: flex; flex-direction: column; gap: 8px; }
 .story-cols-title span { font-size: clamp(28px, 3.2vw, 46px); font-weight: 500; line-height: 1.05; letter-spacing: -.035em; text-wrap: balance; }
@@ -507,7 +510,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .story-divider { position: relative; width: 100%; height: clamp(300px, 50vh, 560px); height: clamp(300px, 50svh, 560px); background: var(--tile); }
 .story-divider img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
-.vision-sec { padding-top: clamp(44px, 5.4vw, 84px); display: flex; flex-direction: column; gap: clamp(28px, 3.2vw, 48px); }
+.vision-sec { padding-top: clamp(64px, 8vw, 128px); display: flex; flex-direction: column; gap: clamp(36px, 4.4vw, 68px); }
 .vision-head { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(16px, 2vw, 28px); }
 .vision-head .vision-title { font-size: clamp(36px, 5vw, 84px); font-weight: 500; line-height: .95; letter-spacing: -.045em; }
 .vision-head p { margin: 0; max-width: 64ch; font-size: clamp(16px, 1.35vw, 19px); line-height: 1.65; color: var(--ink-72); text-wrap: pretty; }
@@ -522,12 +525,14 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .vision-card figcaption .v-label { font-size: 11px; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; }
 /* Two lines' height whatever the wording, so the three labels above them line up. */
 .vision-card figcaption .v-line { min-height: 2em; font-family: var(--serif); font-style: italic; font-weight: 300; font-size: clamp(26px, 2.6vw, 42px); line-height: 1; letter-spacing: -.02em; text-wrap: balance; }
-/* One centred column, ending on a larger closing line. */
-.vision-close { align-self: center; max-width: 780px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
+/* Across the width of the cards above: the two paragraphs side by side (stacked on a
+   phone), then the larger closing line under both. */
+.vision-close { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px clamp(24px, 4vw, 72px); }
+@media (max-width: 719px) { .vision-close { grid-template-columns: minmax(0, 1fr); } }
 .vision-close p { margin: 0; font-size: clamp(15px, 1.2vw, 17.5px); line-height: 1.7; color: var(--ink-72); text-wrap: pretty; }
-.vision-close .vision-close-big { margin-top: clamp(8px, 1.4vw, 20px); font-size: clamp(22px, 2.4vw, 34px); line-height: 1.3; letter-spacing: -.02em; color: var(--ink); text-wrap: balance; }
+.vision-close .vision-close-big { grid-column: 1 / -1; margin-top: clamp(8px, 1.4vw, 20px); font-size: clamp(22px, 2.4vw, 34px); line-height: 1.3; letter-spacing: -.02em; color: var(--ink); text-wrap: balance; }
 
-.world-sec { padding-top: clamp(44px, 5.4vw, 84px); padding-bottom: clamp(44px, 5.4vw, 84px); display: flex; flex-direction: column; gap: clamp(28px, 3.4vw, 52px); }
+.world-sec { padding-top: clamp(72px, 9vw, 144px); padding-bottom: clamp(64px, 8vw, 128px); display: flex; flex-direction: column; gap: clamp(28px, 3.4vw, 52px); }
 .world-line { display: flex; flex-wrap: nowrap; white-space: nowrap; column-gap: clamp(12px, 2vw, 36px); font-size: clamp(22px, 4.6vw, 76px); font-weight: 600; line-height: .95; letter-spacing: -.05em; text-transform: uppercase; }
 /* Below ~480px the three place names no longer fit on one line and would scroll the page. */
 @media (max-width: 479px) { .world-line { flex-wrap: wrap; white-space: normal; row-gap: 2px; } }
@@ -595,6 +600,19 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .team-row:focus-visible { outline: 2px solid var(--sky); outline-offset: -2px; }
 .team-row .t-name, .board-lead .t-name { font-size: clamp(17px, 1.6vw, 23px); font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
 .team-row .t-role, .board-lead .t-role { font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; color: var(--ink-45); text-align: right; }
+/* The role and "Learn more about …" share one cell: hovering a row with a bio swaps them
+   (the viewer's caption still shows the role). Only for a mouse: on touch, a tap opens the
+   bio straight away. */
+.team-row .t-side { display: grid; justify-items: end; }
+.team-row .t-side > * { grid-area: 1 / 1; transition: opacity .25s ease; }
+.team-row .t-more { opacity: 0; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; color: var(--ink); text-align: right; white-space: nowrap; }
+@media (hover: hover) {
+  .team-row:hover .t-more, .team-row:focus-visible .t-more { opacity: 1; }
+  .team-row:hover .t-role:has(+ .t-more), .team-row:focus-visible .t-role:has(+ .t-more) { opacity: 0; }
+}
+/* Board names with a portrait show it in the viewer on hover (lib/behaviors/about.ts). */
+.board-person { cursor: default; transition: color .2s ease; }
+.board-names .board-person:hover, .board-lead.board-person:hover .t-name { color: var(--ink); }
 .team-group-end { border-top: 1px solid var(--line); }
 /* A compact group (the board): the chairman's line, then everyone else as a grid of names. */
 .board-lead { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 14px; padding: 15px 0; }
@@ -624,7 +642,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .network-sec { padding-top: clamp(40px, 4.6vw, 72px); padding-bottom: clamp(48px, 6vw, 92px); display: flex; flex-direction: column; gap: clamp(36px, 4.4vw, 64px); }
 .network-head { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(18px, 2.2vw, 30px); }
 .network-head h2 { margin: 0; font-size: clamp(36px, 5vw, 80px); font-weight: 500; line-height: .98; letter-spacing: -.04em; text-wrap: balance; }
-.network-copy { display: flex; flex-direction: column; gap: 14px; max-width: 72ch; }
+.network-copy { display: flex; flex-direction: column; gap: 14px; }
 .network-copy p { margin: 0; font-size: clamp(15px, 1.25vw, 18px); line-height: 1.6; color: var(--ink-72); text-wrap: pretty; }
 /* The filters and the mosaic they drive, kept close together. */
 .network-browse { display: flex; flex-direction: column; gap: clamp(20px, 2.4vw, 32px); }

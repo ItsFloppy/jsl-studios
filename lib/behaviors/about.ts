@@ -82,17 +82,18 @@ function tabsBind() {
 
 /* ---------- Team credits viewer ---------- */
 
-type Person = { name: string; role: string; group: string; index: string };
+type Person = { name: string; role: string };
 
-// A team row, or the CEO block, carries the person it shows as data- attributes.
+// A team row, a board name or the CEO block carries the person it shows as data- attributes.
 function personOf(el: Element): Person {
   return {
     name: el.getAttribute('data-name') || '',
-    role: el.getAttribute('data-role') || '',
-    group: el.getAttribute('data-group') || '',
-    index: el.getAttribute('data-index') || ''
+    role: el.getAttribute('data-role') || ''
   };
 }
+
+// Scrolled less than this from the top, the team viewer shows the CEO again.
+const TOP_RESET = 450;
 
 function teamBind() {
   const viewer = document.querySelector<HTMLElement>('.team-portrait');
@@ -104,14 +105,15 @@ function teamBind() {
   const bioName = bio.querySelector('.team-bio-name');
   const bioRole = bio.querySelector('.team-bio-role');
   const bioText = bio.querySelector('.team-bio-text');
-  const metaGroup = document.querySelector('[data-active-group]');
-  const metaIndex = document.querySelector('[data-active-index]');
+  const metaRole = document.querySelector('[data-active-role]');
+  const metaName = document.querySelector('[data-active-name]');
 
   // Each person's portrait and bio, read once from their rows. Someone listed in several
-  // groups has a row in each, all carrying the same person's data.
+  // groups has a row in each, all carrying the same person's data. Board names
+  // (.board-person) bring a portrait, never a bio.
   const PHOTOS: Record<string, string> = {};
   const BIOS: Record<string, string> = {};
-  document.querySelectorAll('.team-row').forEach(function (row) {
+  document.querySelectorAll('.team-row, .board-person').forEach(function (row) {
     const name = row.getAttribute('data-name');
     if (!name) return;
     const photo = row.getAttribute('data-photo');
@@ -223,11 +225,11 @@ function teamBind() {
   }
 
   function setActive(person: Person) {
-    if (active && active.name === person.name && active.index === person.index) return;
+    if (active && active.name === person.name && active.role === person.role) return;
     active = person;
     showPortrait(person.name);
-    if (metaGroup) metaGroup.textContent = person.group;
-    if (metaIndex) metaIndex.textContent = person.index;
+    if (metaRole) metaRole.textContent = person.role;
+    if (metaName) metaName.textContent = person.name;
     if (bioName) bioName.textContent = person.name;
     if (bioRole) bioRole.textContent = person.role;
     if (bioText) bioText.textContent = BIOS[person.name] || '';
@@ -283,9 +285,42 @@ function teamBind() {
     });
   });
 
+  // Board names: hovering one shows its portrait (and closes an open bio, as the board has
+  // none). The chairman's line stands for the CEO, like their other rows.
+  document.querySelectorAll('.board-person').forEach(function (el) {
+    let person = personOf(el);
+    if (CEO && person.name === CEO.name) person = CEO;
+    el.addEventListener('mouseenter', function () {
+      setActive(person);
+      if (bioOpen) setBio(false);
+    });
+  });
+
   viewer.addEventListener('click', function () {
     if (bioOpen || hasBio(active)) setBio(!bioOpen, openRow);
   });
+
+  // Back near the top of the page, the viewer returns to the CEO, whom the block beside it
+  // describes, rather than keeping the last name hovered further down. Only while the
+  // viewer is sticky: once it sits above the list (narrow screens), a tapped name scrolls
+  // it into view near the top, and resetting it there would undo the tap.
+  if (CEO) {
+    const ceo = CEO;
+    const viewerBox = viewer.parentElement;
+    let queued = false;
+    window.addEventListener('scroll', function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () {
+        queued = false;
+        if (window.scrollY >= TOP_RESET || !viewerBox || viewerBox.offsetParent === null) return;
+        if (getComputedStyle(viewerBox).position !== 'sticky') return;
+        if (active && active.name === ceo.name && active.role === ceo.role) return;
+        if (bioOpen) setBio(false);
+        setActive(ceo);
+      });
+    }, { passive: true });
+  }
 }
 
 /* ---------- Network mosaic ---------- */
