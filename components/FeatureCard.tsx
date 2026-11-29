@@ -20,10 +20,17 @@ function Actions({ film }: { film: Film }) {
         Watch the trailer<span className="btn-arrow">↗</span>
       </a>
     ),
-    film.watchUrl && (
+    film.watchUrl ? (
       <a key="watch" className="btn btn-sm btn-fill" href={film.watchUrl} target="_blank" rel="noopener">
         Watch the movie
       </a>
+    ) : (
+      // No link yet: the button shows, but is not a link and does not react.
+      film.watchSoon && (
+        <span key="watch" className="btn btn-sm btn-fill btn-static">
+          Watch the movie
+        </span>
+      )
     ),
   ].filter(Boolean)
   if (!buttons.length) return null

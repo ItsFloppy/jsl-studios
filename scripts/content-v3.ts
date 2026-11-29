@@ -1,8 +1,9 @@
 /**
  * Brings the existing dataset in line with lib/data.ts after the V3 review (November 2026):
  *
- * - films: the Planet of the Astronauts and The Greatest Race casts, and the film links
- *   (trailer, "Watch the movie") that lib/data.ts sets;
+ * - films: the Planet of the Astronauts and The Greatest Race casts, the Back to the
+ *   Present! trailer (its IMDb sizzle), and Planet of the Astronauts' "Watch the movie"
+ *   button shown without a link (watchSoon);
  * - people: the John Dima, Emma Kremer and Marvin Jay Levy bios, Hugo Bonnain's updated
  *   bio, and the Diane Jaffee and Marvin Jay Levy portraits (uploaded from public/, only
  *   for someone who has no portrait yet: a portrait set in the Studio is never replaced);
@@ -36,7 +37,7 @@ async function main() {
   // ─── Films ───
   for (const f of FILMS_STATIC) {
     const set = Object.fromEntries(
-      Object.entries({ starring: f.starring, trailerUrl: f.trailerUrl, watchUrl: f.watchUrl }).filter(([, v]) => v !== undefined),
+      Object.entries({ starring: f.starring, trailerUrl: f.trailerUrl, watchUrl: f.watchUrl, watchSoon: f.watchSoon || undefined }).filter(([, v]) => v !== undefined),
     )
     if (Object.keys(set).length) patches.push({ id: ids.film(f.id), label: f.title, set })
   }

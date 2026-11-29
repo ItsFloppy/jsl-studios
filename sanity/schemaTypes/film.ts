@@ -96,6 +96,13 @@ export const film = defineType({
     lienField('imdbUrl', 'Lien IMDb', 'Bouton « View on IMDb ». Vide : pas de bouton.'),
     lienField('trailerUrl', 'Lien bande-annonce', 'Bouton « Watch the trailer ». Vide : pas de bouton.'),
     lienField('watchUrl', 'Lien « Watch the movie »', 'Bouton « Watch the movie », vers le film lui-même (plateforme, achat…). Vide : pas de bouton.'),
+    defineField({
+      name: 'watchSoon',
+      title: 'Afficher « Watch the movie » sans lien',
+      type: 'boolean',
+      description: 'Le bouton apparaît sans être cliquable tant que le lien ci-dessus est vide (en attendant de choisir où diffuser le film).',
+      initialValue: false,
+    }),
     ordreField('du film sur la page Studios'),
   ],
   preview: {

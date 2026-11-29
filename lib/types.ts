@@ -27,6 +27,9 @@ export type Film = {
   imdbUrl?: string
   trailerUrl?: string
   watchUrl?: string
+  /** Shows "Watch the movie" even without a watchUrl, as a button that does not click
+   *  through, while JSL decides where the film will stream. */
+  watchSoon?: boolean
 }
 
 /** A still's alt text when the editors leave it empty; the Studio shows it greyed in the field. */

@@ -115,6 +115,7 @@ function normaliseFilms(raw: unknown): Film[] {
         imdbUrl: url(f.imdbUrl),
         trailerUrl: url(f.trailerUrl),
         watchUrl: url(f.watchUrl),
+        watchSoon: f.watchSoon === true || undefined,
       },
     ]
   })
@@ -210,7 +211,7 @@ export function getFilms(): Promise<Film[]> {
     'films',
     `*[_type == "film"] | ${ORDER} {
       "id": _id, title, genres, rating, year, status, directedBy, cinematographer, starring,
-      imdbUrl, trailerUrl, watchUrl,
+      imdbUrl, trailerUrl, watchUrl, watchSoon,
       "stills": stills[]${IMAGE_PROJ}
     }`,
     normaliseFilms,

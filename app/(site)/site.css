@@ -103,6 +103,8 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .btn.btn-sm { padding: 13px 24px; font-size: 11px; }
 .btn.btn-fill { background: var(--gold); border-color: var(--gold); }
 .btn.btn-fill:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+/* A button with nothing to open yet (a film's "Watch the movie" before its link): shown, inert. */
+.btn.btn-static, .btn.btn-static:hover { cursor: default; background: var(--gold); border-color: var(--gold); color: inherit; }
 
 .tag-pill {
   border: 1px solid rgba(10, 10, 10, .22); border-radius: 999px; padding: 6px 14px;

@@ -7,9 +7,9 @@
 //
 // It holds no placeholder links: a film without its IMDb page shows no button, a project
 // without its video is a card that does not click through. Planet of the Astronauts'
-// "Watch the movie" points at its IMDb page until JSL settles on where to stream it.
-// Still to supply, in the Studio: the GFC and PUBLIC SERV-CE video links, trailer links,
-// the Planet of the Astronauts rating. Missing bios: Perry Katz, Martin Weisberg, Marc
+// "Watch the movie" shows without a link (watchSoon) until JSL settles on where to stream
+// it. Still to supply, in the Studio: the GFC and PUBLIC SERV-CE video links, the Planet of
+// the Astronauts and The Greatest Race trailers, the Planet of the Astronauts rating. Missing bios: Perry Katz, Martin Weisberg, Marc
 // Jacobson (board members show no bio, only their portrait).
 
 import type { Film, NetworkSector, ProductionCategory, TeamGroup, TeamMember } from './types'
@@ -29,6 +29,8 @@ export const FILMS_STATIC: Film[] = [
     cinematographer: 'Giuseppe Masi',
     starring: 'Robert G. Mckay, Rutanya Alda, Jeremy Bright, Julia Ciesielski, Sam Calvo, Robert A. Levine, Millie Gibbons',
     imdbUrl: 'https://www.imdb.com/title/tt18183896/',
+    // The sizzle reel on IMDb.
+    trailerUrl: 'https://www.imdb.com/video/vi900713241/',
   },
   {
     id: 'planet-of-the-astronauts',
@@ -42,7 +44,7 @@ export const FILMS_STATIC: Film[] = [
     cinematographer: 'Justin Souriau-Levine',
     starring: 'Roger Younger, Adil Chokairy, Justin Souriau-Levine, Robert A. Levine',
     imdbUrl: 'https://www.imdb.com/title/tt15873942/',
-    watchUrl: 'https://www.imdb.com/title/tt15873942/',
+    watchSoon: true,
   },
   {
     id: 'the-greatest-race',

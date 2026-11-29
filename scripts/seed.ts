@@ -61,6 +61,7 @@ function filmFacts(f: Film) {
     imdbUrl: f.imdbUrl,
     trailerUrl: f.trailerUrl,
     watchUrl: f.watchUrl,
+    watchSoon: f.watchSoon || undefined,
   }
   return Object.fromEntries(Object.entries(facts).filter(([, v]) => v !== undefined))
 }
