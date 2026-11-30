@@ -45,8 +45,12 @@ export type ProductionProject = {
   videoUrl?: string
 }
 
+/** How many cards a row of /productions shows on a desktop: fewer means bigger. */
+export type PerRow = 2 | 3 | 4
+
 export type ProductionCategory = {
   id: string
+  perRow: PerRow
   /** Section heading, plural: "Campaigns". */
   title: string
   /** Card meta line for projects without a season, singular: "Campaign". */

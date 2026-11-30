@@ -12,7 +12,7 @@
  *   npm run content:v3            dry run: lists the changes, writes nothing
  *   npm run content:v3 -- --yes   applies them (live on the site within about a minute)
  *
- * No field changes shape, so it can run before or after the deploy. Safe to run again.
+ * No field changes shape, so it can run before or after the deploy. Dry run only since.
  */
 import { createReadStream, existsSync } from 'node:fs'
 import { basename, join } from 'node:path'
@@ -31,6 +31,9 @@ const show = (v: unknown) => {
 }
 
 async function main() {
+  // Applied in November 2026. The editors have changed this content in the Studio since:
+  // writing it again would undo their work.
+  if (write) throw new Error('V3 content was already applied; running it again would overwrite edits made in the Studio.')
   console.log(`Sanity ${projectId}/${dataset}${write ? '' : ' (dry run: add --yes to write)'}\n`)
   const patches: Patch[] = []
 

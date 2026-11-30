@@ -1,15 +1,17 @@
 import Image from 'next/image'
-import type { ProductionProject } from '@/lib/types'
+import type { PerRow, ProductionProject } from '@/lib/types'
 
-// .prod-grid fits as many 250px-minimum columns as the row allows: three on a desktop.
-const SIZES = '(max-width: 600px) 100vw, (max-width: 1100px) 50vw, 440px'
+// The width of a card by how many its row shows: the .prod-row steps in site.css.
+const SIZES = {
+  2: '(max-width: 600px) 92vw, (max-width: 1000px) 72vw, min(46vw, 640px)',
+  3: '(max-width: 600px) 72vw, (max-width: 1000px) 45vw, min(30vw, 420px)',
+  4: '(max-width: 600px) 58vw, (max-width: 1000px) 32vw, min(22vw, 310px)',
+}
 
 /** One project of /productions: brand, title, then its season, or the category's singular
  *  name (`label`) for a project without one. */
-export function ProdCard({ project, label, index, eager }: { project: ProductionProject; label: string; index: number; eager: boolean }) {
+export function ProdCard({ project, label, perRow, eager }: { project: ProductionProject; label: string; perRow: PerRow; eager: boolean }) {
   const meta = project.season ?? label
-  // Cards stagger in by grid column, as on the static site (0, 110, 220 ms).
-  const delay = (index % 3) * 110
   const body = (
     <>
       <div className="prod-thumb">
@@ -18,7 +20,7 @@ export function ProdCard({ project, label, index, eager }: { project: Production
           alt={project.thumbnail.alt}
           width={1920}
           height={1080}
-          sizes={SIZES}
+          sizes={SIZES[perRow]}
           loading={eager ? 'eager' : 'lazy'}
         />
       </div>
@@ -32,11 +34,11 @@ export function ProdCard({ project, label, index, eager }: { project: Production
   )
   // Without a video the card is not a link: there is nowhere for it to go.
   return project.videoUrl ? (
-    <a className="prod-card" data-reveal="" data-delay={delay || undefined} href={project.videoUrl} target="_blank" rel="noopener">
+    <a className="prod-card" href={project.videoUrl} target="_blank" rel="noopener">
       {body}
     </a>
   ) : (
-    <div className="prod-card" data-reveal="" data-delay={delay || undefined}>
+    <div className="prod-card">
       {body}
     </div>
   )

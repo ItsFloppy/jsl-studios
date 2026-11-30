@@ -219,7 +219,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 /* The captions take clicks while the rest of .hero-caps lets them through: a caption opens
    its own side even where its text runs past the split line (lib/behaviors/site.ts). */
 .hero-cap { display: flex; flex-direction: column; align-items: flex-start; max-width: 46%; gap: clamp(14px, 1.7vw, 26px); pointer-events: auto; }
-.hero-cap h2 { margin: 0; max-width: 100%; display: flex; flex-direction: column; font-size: clamp(20px, 2.5vw, 64px); font-weight: 800; line-height: .96; letter-spacing: .04em; }
+.hero-cap h2 { margin: 0; max-width: 100%; display: flex; flex-direction: column; font-size: clamp(20px, 2.3vw, 59px); font-weight: 800; line-height: .96; letter-spacing: .04em; }
 .hero-cap h2 .over { letter-spacing: .12em; line-height: 1.1; }
 /* A measure in ch, not a percentage: a percentage resolves against the caption, itself a
    fraction of the hero, and left the line a word or two wide on a phone. */
@@ -405,7 +405,40 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .prod-group { display: flex; flex-direction: column; gap: clamp(20px, 2.6vw, 36px); }
 .prod-group-head { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
 .prod-group-head h2 { margin: 0; font-size: clamp(22px, 2.4vw, 32px); font-weight: 500; letter-spacing: -.02em; }
-.prod-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: clamp(18px, 2.6vw, 40px); }
+/* A row of cards that scrolls sideways (lib/behaviors/site.ts drives the arrows). --n is how
+   many cards show: 2, 3 or 4 by section on a desktop. Narrower, a part of the next card
+   shows, as a hint that the row moves. */
+.prod-row {
+  --n: 3; --gap: clamp(14px, 2vw, 32px);
+  display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n));
+  column-gap: var(--gap); overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.prod-row::-webkit-scrollbar { display: none; }
+.prod-row > * { scroll-snap-align: start; min-width: 0; }
+.prod-row:focus-visible, .prod-row .prod-card:focus-visible { outline-offset: -2px; }
+.prod-row.per-2 { --n: 2; }
+.prod-row.per-4 { --n: 4; }
+.prod-row.per-4 .prod-title { font-size: clamp(19px, 1.7vw, 24px); }
+@media (max-width: 1000px) {
+  .prod-row { --n: 2.2; }
+  .prod-row.per-2 { --n: 1.35; }
+  .prod-row.per-4 { --n: 3.1; }
+}
+@media (max-width: 600px) {
+  .prod-row { --n: 1.35; }
+  .prod-row.per-2 { --n: 1.08; }
+  .prod-row.per-4 { --n: 1.7; }
+}
+.prod-nav { display: flex; gap: 8px; align-self: center; }
+.prod-nav[hidden] { display: none; }
+.prod-nav button {
+  appearance: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%;
+  background: transparent; color: var(--ink); font: inherit; font-size: 15px; line-height: 1; cursor: pointer;
+  transition: border-color .4s, background-color .4s, opacity .4s;
+}
+.prod-nav button:hover { border-color: var(--sky); background: var(--sky); }
+.prod-nav button[aria-disabled="true"] { opacity: .3; cursor: default; border-color: var(--line); background: transparent; }
 .prod-card {
   /* The bottom rule's grey, which the arrow shares. */
   --prod-line: rgba(10, 10, 10, .12);
@@ -620,11 +653,12 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .board-lead { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 14px; padding: 15px 0; }
 .board-names {
   list-style: none; margin: 0; padding: 16px 0 18px; border-top: 1px solid var(--line);
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px clamp(16px, 2vw, 28px);
+  /* Columns, not a grid: the board reads down each column in turn. */
+  columns: 3; column-gap: clamp(16px, 2vw, 28px);
 }
-.board-names li { font-size: clamp(14px, 1.1vw, 16px); font-weight: 500; line-height: 1.35; letter-spacing: -.01em; color: var(--ink-72); }
+.board-names li { break-inside: avoid; padding: 5px 0; font-size: clamp(14px, 1.1vw, 16px); font-weight: 500; line-height: 1.35; letter-spacing: -.01em; color: var(--ink-72); }
 @media (max-width: 560px) {
-  .board-names { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .board-names { columns: 2; }
   /* On a phone a long role would squeeze the name onto two lines: the name keeps its width
      and the role wraps instead, still right-aligned. */
   .team-row, .board-lead { grid-template-columns: minmax(0, max-content) minmax(0, 1fr); }

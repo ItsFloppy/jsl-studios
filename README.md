@@ -39,6 +39,7 @@ Without `NEXT_PUBLIC_SANITY_PROJECT_ID` the site still runs, entirely on the sta
 | `npm run seed` | Dry run of the dataset seed; `npm run seed -- --yes` writes it (see below) |
 | `npm run content:v2` | Dry run of the V2 content update; `npm run content:v2 -- --yes` applies it (see below) |
 | `npm run content:v3` | Same for the V3 content update |
+| `npm run content:v4` | Same for the V4 content update |
 
 ## Editing content
 
@@ -95,7 +96,7 @@ sector names and the institutional partners. It never touches portraits, bios, l
 the mosaic's partners. **Deploy the code first**, then run `npm run content:v2` (dry run) and
 `npm run content:v2 -- --yes`. It warns about unpublished drafts of the documents it
 changes: discard those in the Studio first, or publishing them would put the old values
-back. Safe to run again.
+back. Already applied: it now refuses to write again.
 
 ### V3 content update
 
@@ -103,7 +104,13 @@ back. Safe to run again.
 and The Greatest Race casts, the film links set in `lib/data.ts`, four bios (Hugo Bonnain,
 John Dima, Emma Kremer, Marvin Jay Levy), the Diane Jaffee and Marvin Jay Levy portraits
 (only where no portrait is set yet) and the team roles. No field changes shape, so it can run
-before or after the deploy: `npm run content:v3`, then `npm run content:v3 -- --yes`.
+before or after the deploy. Already applied: it now refuses to write again.
+
+### V4 content update
+
+`scripts/content-v4.ts` sets how many videos each Productions row shows (only where the
+Studio has no value) and the team order. Deploy the code first, then `npm run content:v4`
+(dry run) and `npm run content:v4 -- --yes`.
 
 ## Layout
 

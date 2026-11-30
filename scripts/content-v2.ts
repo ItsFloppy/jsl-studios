@@ -13,7 +13,7 @@
  *   npm run content:v2            dry run: lists the changes, writes nothing
  *   npm run content:v2 -- --yes   applies them (live on the site within about a minute)
  *
- * Run it once the code that reads the new fields is deployed. Safe to run again: it sets
+ * Run it once the code that reads the new fields is deployed. Dry run only since (the editors have moved on). It set
  * values, creates only what is missing and deletes only what nothing references any more.
  * Portraits, bios, logos and partners outside the highlighted sector are never touched.
  */
@@ -127,6 +127,9 @@ const show = (v: unknown) => {
 }
 
 async function main() {
+  // Applied in November 2026. The editors have changed this content in the Studio since:
+  // writing it again would undo their work.
+  if (write) throw new Error('V2 content was already applied; running it again would overwrite edits made in the Studio.')
   console.log(`Sanity ${projectId}/${dataset}${write ? '' : ' (dry run: add --yes to write)'}\n`)
   const { creates, patches } = plan()
 

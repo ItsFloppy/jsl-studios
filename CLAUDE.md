@@ -22,8 +22,9 @@ and copy it, unless a constraint below says otherwise.
 | `npm run build` / `npm start` | Production build / serve it. ISR only runs here, not in dev |
 | `npm run lint`, `npm run typecheck` | Must pass before committing |
 | `npm run seed` | Dry run of `scripts/seed.ts`; `-- --yes` writes |
-| `npm run content:v2` | Dry run of `scripts/content-v2.ts` (V2 content into the existing dataset); `-- --yes` writes, after the deploy |
-| `npm run content:v3` | Same for `scripts/content-v3.ts` (V3: casts, bios, two portraits, roles); no shape change |
+| `npm run content:v2` | Dry run of `scripts/content-v2.ts` (V2 content, already applied: refuses to write again) |
+| `npm run content:v3` | Same for `scripts/content-v3.ts` (V3 content, already applied) |
+| `npm run content:v4` | Dry run of `scripts/content-v4.ts` (cards per row on /productions, team order); `-- --yes` writes, after the deploy |
 
 ## Environment
 

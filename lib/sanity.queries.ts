@@ -9,7 +9,7 @@ import {
   type Film,
   type NetworkSector,
   type Partner,
-  type ProductionCategory,
+  type PerRow, ProductionCategory,
   type ProductionProject,
   type Relationship,
   type SiteImage,
@@ -141,7 +141,8 @@ function normaliseProduction(raw: unknown): ProductionCategory[] {
     const projects = list(c.projects).flatMap(normaliseProject)
     // An empty category would leave a heading over nothing.
     if (!projects.length) return []
-    return [{ id, title, label: str(c.label) ?? title, projects }]
+    const perRow: PerRow = c.perRow === 2 || c.perRow === 4 ? c.perRow : 3
+    return [{ id, perRow, title, label: str(c.label) ?? title, projects }]
   })
 }
 
@@ -223,7 +224,7 @@ export function getProductionCategories(): Promise<ProductionCategory[]> {
   return fetchOr(
     'production',
     `*[_type == "productionCategory"] | ${ORDER} {
-      "id": _id, title, label,
+      "id": _id, title, label, perRow,
       "projects": *[_type == "productionProject" && category._ref == ^._id] | ${ORDER} {
         "id": _id, client, title, season, videoUrl, "thumbnail": thumbnail${IMAGE_PROJ}
       }

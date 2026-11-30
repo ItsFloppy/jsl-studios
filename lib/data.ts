@@ -6,11 +6,10 @@
 // /public, so this file alone renders the whole site.
 //
 // It holds no placeholder links: a film without its IMDb page shows no button, a project
-// without its video is a card that does not click through. Planet of the Astronauts'
-// "Watch the movie" shows without a link (watchSoon) until JSL settles on where to stream
-// it. Still to supply, in the Studio: the GFC and PUBLIC SERV-CE video links, the Planet of
-// the Astronauts and The Greatest Race trailers, the Planet of the Astronauts rating. Missing bios: Perry Katz, Martin Weisberg, Marc
-// Jacobson (board members show no bio, only their portrait).
+// without its video is a card that does not click through. Still to supply, in the Studio:
+// the GFC and PUBLIC SERV-CE video links, the Planet of the Astronauts and The Greatest Race
+// trailers, the Planet of the Astronauts rating. (Board members show no bio, only their
+// portrait.)
 
 import type { Film, NetworkSector, ProductionCategory, TeamGroup, TeamMember } from './types'
 
@@ -27,7 +26,7 @@ export const FILMS_STATIC: Film[] = [
     status: 'In post-production',
     directedBy: 'Justin Souriau-Levine',
     cinematographer: 'Giuseppe Masi',
-    starring: 'Robert G. Mckay, Rutanya Alda, Jeremy Bright, Julia Ciesielski, Sam Calvo, Robert A. Levine, Millie Gibbons',
+    starring: 'Robert G. Mckay, Rutanya Alda, Jeremy Bright, Sam Calvo, Julia Ciesielski, Robert A. Levine, Millie Gibbons',
     imdbUrl: 'https://www.imdb.com/title/tt18183896/',
     // The sizzle reel on IMDb.
     trailerUrl: 'https://www.imdb.com/video/vi900713241/',
@@ -42,9 +41,9 @@ export const FILMS_STATIC: Film[] = [
     year: 2022,
     directedBy: 'Justin Souriau-Levine',
     cinematographer: 'Justin Souriau-Levine',
-    starring: 'Roger Younger, Adil Chokairy, Justin Souriau-Levine, Robert A. Levine',
+    starring: 'Roger Younger, Adil Chokairy, Justin Souriau-Levine, Emily Hobbs, Sébastien Freland, Marco Rosati',
     imdbUrl: 'https://www.imdb.com/title/tt15873942/',
-    watchSoon: true,
+    watchUrl: 'https://watch.plex.tv/movie/planet-of-the-astronauts-2022',
   },
   {
     id: 'the-greatest-race',
@@ -64,6 +63,7 @@ export const FILMS_STATIC: Film[] = [
 export const PRODUCTION_STATIC: ProductionCategory[] = [
   {
     id: 'campaigns',
+    perRow: 2,
     title: 'Campaigns',
     label: 'Campaign',
     projects: [
@@ -84,6 +84,7 @@ export const PRODUCTION_STATIC: ProductionCategory[] = [
   },
   {
     id: 'runway-films',
+    perRow: 4,
     title: 'Runway films',
     label: 'Runway film',
     projects: [
@@ -112,6 +113,7 @@ export const PRODUCTION_STATIC: ProductionCategory[] = [
   },
   {
     id: 'commercials',
+    perRow: 3,
     title: 'Commercials',
     label: 'Commercial',
     projects: [
@@ -255,12 +257,11 @@ const PEOPLE = {
   },
   perryKatz: {
     name: 'Perry Katz',
-  },
-  martinWeisberg: {
-    name: 'Martin Weisberg',
+    bio: 'Perry Katz brings decades of experience in studio marketing, audience research and film production to JSL Studios. A member of the Academy of Motion Picture Arts and Sciences, he led marketing at Universal Pictures, working on campaigns for major releases including Jurassic Park, Schindler’s List and In the Name of the Father. He later served as a research executive at Columbia Pictures and MGM and consulted for Ipsos’ Motion Picture Group, helping studios assess films and marketing through test screenings and audience research. His production credits include Flipper, McHale’s Navy and Crocodile Dundee in Los Angeles. Katz combines a deep understanding of audience response with practical insight into how films are positioned and brought to market.',
   },
   marcJacobson: {
     name: 'Marc Jacobson',
+    bio: 'Marc Jacobson brings extensive legal and business expertise in film, television and music to JSL Studios. He advises clients across the life of a project, from development and financing to production, licensing and distribution, helping navigate the contracts and intellectual property issues involved at every stage. His experience also spans digital media and the business strategies behind creative properties. A graduate of New York University School of Law, Marc served as General Counsel, Chief Financial Officer and Senior Vice President of Public Policy for a major online service, where he was a principal draftsman of the U.S. Digital Millennium Copyright Act. He was also the founding chairman of the New York State Bar Association’s Section on Entertainment, Arts and Sports Law.',
   },
 } satisfies Record<string, Omit<TeamMember, 'role'>>
 
@@ -300,9 +301,9 @@ export const TEAM_STATIC: TeamGroup[] = [
     compact: false,
     members: [
       member(PEOPLE.justinSouriauLevine, 'CEO & Founder'),
-      member(PEOPLE.johnDima, 'Chief of Staff'),
       member(PEOPLE.christopherKondoleon, 'General Manager (US)'),
       member(PEOPLE.antoineBonnefoy, 'General Manager (FR)'),
+      member(PEOPLE.johnDima, 'Chief of Staff'),
       member(PEOPLE.hugoBonnain, 'Head of Communications & PR'),
       member(PEOPLE.theodoreVerzat, 'Head of Post-Production'),
       member(PEOPLE.martinCornuMansuy, 'Head of IT Department'),
@@ -319,7 +320,6 @@ export const TEAM_STATIC: TeamGroup[] = [
       member(PEOPLE.marvinJayLevy, 'Film Development Consultant (In memoriam)'),
       member(PEOPLE.perryKatz, 'Film Marketing Consultant'),
       member(PEOPLE.magaliSouriau, 'Artistic Advisor & Music Consultant'),
-      member(PEOPLE.martinWeisberg, 'Film Finance Consultant'),
       member(PEOPLE.marcJacobson, 'Film Legal Consultant'),
     ],
   },
@@ -340,7 +340,7 @@ export const NETWORK_STATIC: NetworkSector[] = [
         url: 'https://dmstrategic.com',
         visibility: 3,
       },
-      { name: 'Ausilia', relationship: 'client', invertLogo: false, visibility: 3 },
+      { name: 'Ausilya', relationship: 'client', invertLogo: false, visibility: 3 },
       { name: 'SFF Law', relationship: 'client', invertLogo: false, visibility: 3 },
       { name: 'Cummings & Lockwood', relationship: 'client', invertLogo: false, visibility: 3 },
       { name: 'Scarpati Law', relationship: 'client', invertLogo: false, visibility: 3 },

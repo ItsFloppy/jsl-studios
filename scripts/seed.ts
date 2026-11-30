@@ -85,7 +85,7 @@ async function buildDocuments(): Promise<SanityDocumentStub[]> {
 
   for (const [ci, c] of PRODUCTION_STATIC.entries()) {
     const categoryId = ids.category(c.id)
-    docs.push({ _id: categoryId, _type: 'productionCategory', title: c.title, label: c.label, ordre: ordre(ci) })
+    docs.push({ _id: categoryId, _type: 'productionCategory', title: c.title, label: c.label, perRow: c.perRow, ordre: ordre(ci) })
     for (const [i, p] of c.projects.entries()) {
       docs.push({
         _id: ids.project(p.id),

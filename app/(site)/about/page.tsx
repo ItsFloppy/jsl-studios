@@ -93,9 +93,9 @@ export default async function AboutPage() {
       <span>New York City, 2020.</span>
       </div>
       <div className="story-cols-body">
-      <p data-reveal="">Founded in 2020 at the heart of New York City, JSL Studios began with the development and production of independent feature films and has since grown into a multi-disciplinary studio working across cinema, fashion, advertising and entertainment.</p>
-      <p data-reveal="" data-delay="80">Our work ranges from original narrative epic-scale feature films to high-end cinematic campaigns, fashion films, runway content and commercials.</p>
-      <p data-reveal="" data-delay="160">Across every format, our ambition remains the same: to bring fantastic stories to life by the magic, beauty, emotion, and production value of cinema.</p>
+      <p data-reveal="">Founded in 2020 at the heart of New York City, JSL began with the development and production of narrative independent feature films, and has since grown into a multidisciplinary studio working across cinema, fashion, advertising, and entertainment.</p>
+      <p data-reveal="" data-delay="80">Our work ranges from original narrative epic-scale feature films to high-end cinematic campaigns, fashion films, runway content, and commercials.</p>
+      <p data-reveal="" data-delay="160">Across every format, our ambition remains the same: to bring fantastic stories to life via the magic, beauty, emotion, and production value of cinema.</p>
       </div>
       </div>
 
@@ -107,11 +107,11 @@ export default async function AboutPage() {
       <div className="two-worlds-grid">
       <div className="world-card" data-reveal="">
       <span className="world-name">JSL Studios</span>
-      <p>JSL Studios writes, develops, and produces original narrative feature films — creating stories, characters, and worlds with the ambition to grow into a distinctive industry-leading film studio. It is the creative engine behind films made to captivate audiences around the world.</p>
+      <p>JSL Studios writes, develops, and produces original narrative independent feature films, creating stories, characters, and worlds with the ambition to grow into a distinctive, industry-leading film studio. It is the creative engine behind films made to captivate four-quadrant audiences around the world.</p>
       </div>
       <div className="world-card sky" data-reveal="" data-delay="120">
       <span className="world-name">JSL Productions</span>
-      <p>JSL Productions brings that same cinematic vision to brands, fashion and culture. We partner with fashion houses, luxury brands, cultural institutions and entertainment companies to create campaigns, short films, runway films and commercial work with the scale and attention to detail of cinema.</p>
+      <p>JSL Productions brings that same cinematic vision to brands, companies, and cultural entities. We primarily partner with fashion houses, luxury brands, cultural institutions, and entertainment companies to create campaigns, short films, runway films, and commercial work with a scale and attention to detail comparable to cinema.</p>
       </div>
       </div>
       </div>
@@ -166,9 +166,9 @@ export default async function AboutPage() {
       </figure>
       </div>
       <div className="vision-close">
-      <p data-reveal="">JSL draws on Hollywood&rsquo;s golden age, whose spell made generations fall in love with cinema. We carry that feeling into the present, reimagining the sweep and romance of classical cinema through a contemporary, international lens — inviting audiences to be transported all over again.</p>
-      <p data-reveal="" data-delay="100">At the same time, we seek to push the fashion, advertising and entertainment industries toward a more cinematic standard of visual storytelling.</p>
-      <p className="vision-close-big" data-reveal="" data-delay="200">At its heart, our work is about creating moments of joy, entertainment, escapism and movie magic for audiences around the world.</p>
+      <p data-reveal="">JSL draws on Hollywood&rsquo;s golden age, which made countless generations fall in love with cinema. We carry that feeling into the present, reimagining the sweep and romance of classical cinema through a contemporary, international lens — inviting audiences to be transported all over again.</p>
+      <p data-reveal="" data-delay="100">Simultaneously, we seek to push the fashion, advertising, and entertainment industries toward a more cinematic standard of visual storytelling.</p>
+      <p className="vision-close-big" data-reveal="" data-delay="200">At its heart, our work consists of creating moments of joy, entertainment, escapism, and movie magic for audiences around the world.</p>
       </div>
       </section>
 
@@ -177,8 +177,8 @@ export default async function AboutPage() {
       <span>New York</span><span className="d-gold">—</span><span>Paris</span><span className="d-sky">—</span><span>The world</span>
       </div>
       <div className="world-cols">
-      <p>Born between the United States and France, JSL has always been international by nature. Today, our network is expanding into new territories, including Saudi Arabia, where we are building new relationships and creative opportunities across film, fashion and entertainment.</p>
-      <p className="w-big">We believe the future of cinema and creative production is increasingly global — and JSL Studios intends to be a part of that exciting future.</p>
+      <p>Born between the United States and France, JSL has always been international by nature. Today, our network is expanding into new territories, including Saudi Arabia, where we are building new relationships and creative opportunities across the fashion and entertainment markets.</p>
+      <p className="w-big">Along with AMPAS (the Academy of Motion Picture Arts and Sciences), we believe the future of cinema and creative production is increasingly global, and JSL is here to be a part of that exciting future.</p>
       </div>
       </section>
 

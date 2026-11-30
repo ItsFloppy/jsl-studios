@@ -8,7 +8,7 @@ import { getFilms } from '@/lib/sanity.queries'
 export const metadata: Metadata = {
   title: 'JSL Studios — Feature Films',
   description:
-    "Inspired by the grandeur of Hollywood's golden age and the power of escapism, JSL Studios creates, develops and produces epic-scale narrative feature films.",
+    "Inspired by the grandeur of Hollywood's golden age and the power of escapism, JSL Studios creates, develops and produces epic-scale narrative independent feature films.",
   alternates: { canonical: '/studios' },
 }
 
@@ -34,9 +34,9 @@ export default async function StudiosPage() {
             <div className="studios-hero-copy">
               <p>
                 Inspired by the grandeur of Hollywood&rsquo;s golden age and the everlasting power of escapism, JSL Studios creates,
-                develops, and produces epic-scale narrative feature films.
+                develops, and produces epic-scale narrative independent feature films.
               </p>
-              <p>We invite audiences of all ages to leave reality behind and enter worlds beyond their wildest imagination.</p>
+              <p>We invite audiences of all ages and backgrounds to leave reality behind and enter worlds beyond their wildest imagination.</p>
             </div>
           </div>
         </div>

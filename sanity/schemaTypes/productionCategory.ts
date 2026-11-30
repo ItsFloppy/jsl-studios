@@ -23,6 +23,15 @@ export const productionCategory = defineType({
       description: 'Au singulier, en dernière ligne des cartes qui n’ont pas de saison (ex. Campaign).',
       validation: (Rule) => Rule.required(),
     }),
+    defineField({
+      name: 'perRow',
+      title: 'Vidéos visibles par ligne',
+      type: 'number',
+      description: 'Sur ordinateur. Moins il y en a, plus elles sont grandes. Les autres défilent avec les flèches.',
+      options: { list: [2, 3, 4], layout: 'radio', direction: 'horizontal' },
+      initialValue: 3,
+      validation: (Rule) => Rule.min(2).max(4).integer(),
+    }),
     ordreField('de la section sur la page Productions'),
   ],
   preview: {

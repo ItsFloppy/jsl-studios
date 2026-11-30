@@ -195,6 +195,39 @@ function reelBind() {
   }).observe(reel);
 }
 
+/* ---------- Productions carousels ---------- */
+
+// A row of /productions scrolls sideways by itself (swipe, trackpad); its arrows move it by
+// one screenful. They show only when there is something to scroll to.
+function carouselBind() {
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach(function (row) {
+    const nav = row.parentElement && row.parentElement.querySelector<HTMLElement>('[data-carousel-nav]');
+    const prev = nav && nav.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+    const next = nav && nav.querySelector<HTMLButtonElement>('[data-carousel-next]');
+    if (!nav || !prev || !next) return;
+    const update = function () {
+      const max = row.scrollWidth - row.clientWidth;
+      nav.hidden = max <= 2;
+      // aria-disabled, not disabled: a disabled button would drop keyboard focus.
+      prev.setAttribute('aria-disabled', row.scrollLeft <= 2 ? 'true' : 'false');
+      next.setAttribute('aria-disabled', row.scrollLeft >= max - 2 ? 'true' : 'false');
+    };
+    const move = function (dir: number) {
+      const card = row.firstElementChild;
+      if (!card) return;
+      // A whole number of cards, so none is skipped: the row may show a part of one more.
+      const step = card.getBoundingClientRect().width + (parseFloat(getComputedStyle(row).columnGap) || 0);
+      const n = Math.max(1, Math.floor((row.clientWidth + 2) / step));
+      row.scrollBy({ left: dir * n * step, behavior: reduced() ? 'auto' : 'smooth' });
+    };
+    prev.addEventListener('click', function () { move(-1); });
+    next.addEventListener('click', function () { move(1); });
+    row.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  });
+}
+
 /* ---------- Home split hero ---------- */
 
 type Side = 'studio' | 'production' | null;
@@ -350,5 +383,6 @@ export function initSite() {
   cycleBind();
   newsletterBind();
   reelBind();
+  carouselBind();
   reveal();
 }

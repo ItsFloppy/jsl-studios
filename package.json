@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "seed": "tsx scripts/seed.ts",
     "content:v2": "tsx scripts/content-v2.ts",
-    "content:v3": "tsx scripts/content-v3.ts"
+    "content:v3": "tsx scripts/content-v3.ts",
+    "content:v4": "tsx scripts/content-v4.ts"
   },
   "dependencies": {
     "@sanity/client": "^8.9.0",

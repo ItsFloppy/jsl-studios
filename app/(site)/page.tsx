@@ -5,7 +5,7 @@ import { PageShell } from '@/components/PageShell'
 export const metadata: Metadata = {
   title: 'JSL Studios — Independent Film & Production Company',
   description:
-    'JSL Studios is a New York City, Paris and Riyadh based independent film and commercial production company producing narrative feature films, commercials and branded content.',
+    'JSL Studios is a New York City and Paris-based independent film and commercial production company that produces narrative independent feature films, commercials, campaigns, advertising films, and branded content.',
   alternates: { canonical: '/' },
 }
 
@@ -27,7 +27,7 @@ export default function HomePage() {
       <div className="hero-caps">
       <div className="hero-cap" data-split-cap="studio">
       <h2><span className="over">JSL</span><span>STUDIOS</span></h2>
-      <p>Narrative feature films developed and produced in-house.</p>
+      <p>Narrative independent feature films developed and produced in-house.</p>
       </div>
       <div className="hero-cap hero-cap-right" data-split-cap="production">
       <h2><span className="over">JSL</span><span>PRODUCTIONS</span></h2>
@@ -43,7 +43,7 @@ export default function HomePage() {
       <span className="kicker-line"></span>
       <span>Who we are</span>
       </div>
-      <div className="home-intro-copy">JSL Studios is a New York City, Paris and Riyadh based independent film and commercial production company which produces narrative feature films, commercials and branded content. <br />Since our inception in 2020, JSL has been a harbor for joy, entertainment, and escapism. From our feature films to our commercial and fashion productions, every project is part of a larger journey: to spread joy, imagination, and entertainment across the world through the magic of cinema.</div>
+      <div className="home-intro-copy">JSL Studios is a New York City and Paris-based independent film and commercial production company that produces narrative independent feature films, commercials, campaigns, advertising films, and branded content. <br />Since our inception in 2020, JSL has been a harbor for joy, entertainment, and escapism, from our feature films to our commercial productions. Every project is part of a larger journey to spread joy and imagination across the world.</div>
       <p className="home-intro-quote">Joy is why we started. Craft is how we keep it.</p>
       <a className="btn" href="/about">Learn more about us</a>
       </div>
