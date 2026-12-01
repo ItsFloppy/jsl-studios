@@ -20,12 +20,45 @@ function fail(error: string, status: number) {
   return NextResponse.json({ ok: false, error }, { status })
 }
 
+// An email address and an empty trap field fit in far less.
+const MAX_BODY = 2048
+
+/** The JSON object sent, or null: not an object, not JSON, or over MAX_BODY (reading stops there). */
+async function readBody(request: Request): Promise<Record<string, unknown> | null> {
+  if (!request.body) return null
+  const reader = request.body.getReader()
+  const chunks: Uint8Array[] = []
+  let size = 0
+  try {
+    for (let part = await reader.read(); !part.done; part = await reader.read()) {
+      size += part.value.byteLength
+      if (size > MAX_BODY) {
+        void reader.cancel().catch(() => {})
+        return null
+      }
+      chunks.push(part.value)
+    }
+    const body: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+    return body && typeof body === 'object' ? (body as Record<string, unknown>) : null
+  } catch {
+    return null
+  }
+}
+
 export async function POST(request: Request) {
-  const body = (await request.json().catch(() => null)) as { email?: unknown; website?: unknown } | null
+  // Only this site's own form: a page elsewhere cannot send JSON here without a CORS preflight,
+  // which is never granted, and current browsers also say where a request comes from.
+  const type = request.headers.get('content-type')?.split(';')[0].trim().toLowerCase()
+  if (type !== 'application/json') return fail('Unsupported request.', 415)
+  const from = request.headers.get('sec-fetch-site')
+  if (from && from !== 'same-origin') return fail('Unsupported request.', 403)
+
+  const body = await readBody(request)
+  if (!body) return fail('Unsupported request.', 400)
 
   // Trap field, invisible to a person: a bot that fills it is told it worked rather than
   // that it was caught.
-  if (!body || body.website) return NextResponse.json({ ok: true })
+  if (body.website) return NextResponse.json({ ok: true })
 
   const email = typeof body.email === 'string' ? body.email.trim() : ''
   if (email.length > 254 || !EMAIL_RE.test(email)) return fail('This email address does not look valid.', 400)
@@ -53,13 +86,14 @@ export async function POST(request: Request) {
       signal: AbortSignal.timeout(10_000),
     })
   } catch (err) {
-    console.error('newsletter: Mailchimp unreachable', err)
+    console.error('newsletter: Mailchimp unreachable', err instanceof Error ? err.name : 'unknown error')
     return fail('Sign-up is unavailable right now. Please try again later.', 502)
   }
   if (res.ok) return NextResponse.json({ ok: true })
 
-  const detail = (await res.json().catch(() => null)) as { title?: string; detail?: string } | null
-  console.error('newsletter: Mailchimp', res.status, detail?.title, detail?.detail)
+  const detail = (await res.json().catch(() => null)) as { title?: string } | null
+  // Not Mailchimp's `detail`: it can quote the address, and personal data stays out of the logs.
+  console.error('newsletter: Mailchimp', res.status, detail?.title)
   // 400: Mailchimp refuses this address (it looks fake, or its owner unsubscribed or had it
   // deleted, and only they can sign up again from Mailchimp's own form).
   if (res.status === 400) return fail('This address cannot be signed up. Please try another one.', 400)
