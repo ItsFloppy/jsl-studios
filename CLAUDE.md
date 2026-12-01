@@ -102,6 +102,10 @@ and copy it, unless a constraint below says otherwise.
 - **CSP** is in `next.config.ts`: one policy for the site, a looser one for `/studio`. No inline
   `style=` in server-rendered site markup beyond what next/image adds; scripts set styles through
   `element.style`.
+- **Security.** `npm audit` stays at zero. Newsletter: keep the content type, origin and size
+  checks, and the rate limit in `netlify/edge-functions/`; never log an address. GitHub Actions
+  are pinned to a commit SHA, with the version in a comment (Dependabot updates both). The repo
+  is public: nothing secret in it, ever.
 - **Responsive.** Page gutter and sticky-bar heights come from `--gutter`, `--head-h` and
   `--tabs-h` in `site.css`: never hard-code 74px or 130px again. Full-screen heights use `svh`
   (after a `vh` fallback line). The home hero lays out from its own shape, through a container

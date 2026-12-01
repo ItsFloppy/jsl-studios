@@ -133,7 +133,8 @@ Studio has no value) and the team order. Deploy the code first, then `npm run co
 | `scripts/seed.ts`, `content-v2.ts`, `content-v3.ts` | Dataset seed, V2 and V3 content updates (`shared.ts`: their client and document IDs) |
 | `public/` | Fonts, images (crops, team portraits, partner logos, the header and footer logo) |
 | `next.config.ts` | Security headers, cache headers, redirects from the old `.html` URLs, image sources |
-| `.github/` | CI (lint, typecheck, build on every PR and on `main`) and Dependabot |
+| `netlify/edge-functions/` | Rate limit of the newsletter route |
+| `.github/` | CI (lint, typecheck, build, dependency audit), CodeQL and Dependabot |
 | `docs/leaving-squarespace.md` | Moving the domains and Google Workspace off Squarespace (in French) |
 
 ## How it works
@@ -247,6 +248,14 @@ policy, a permissions policy, framing denied, and the cross-origin opener/resour
   `lib/sanity.queries.ts` keeps only `http(s)` links and drops SVG images (Sanity serves an SVG
   as uploaded, scripts included). This matters because the Studio shares the site's origin and
   keeps its login in the browser: script running on any page could take it.
+- **Newsletter.** `/api/newsletter` only takes small JSON requests from the site's own pages,
+  and logs no address. On Netlify, `netlify/edge-functions/newsletter-rate-limit.ts` limits it
+  to 5 sign-ups a minute per visitor (the free plan allows two such rules per project).
+- **Dependencies.** CI fails on a high or critical advisory, at each push and every Monday;
+  Dependabot opens the updates; CodeQL scans the code. Next.js embeds its own copy of React
+  Server Components, which `npm audit` cannot see: follow <https://nextjs.org/blog> too. The
+  `overrides` of `package.json` patch what Sanity's CLI still pins to vulnerable versions:
+  remove each once Sanity has caught up.
 - **Image optimizer.** On Netlify, `/_next/image` is the Image CDN, which accepts any width and
   quality. Its sources are limited to this project's dataset, so it cannot be used to serve
   other Sanity projects' images from this domain, at this account's expense.
