@@ -2,7 +2,7 @@
 
 The JSL Studios site, built from
 [the design project](https://claude.ai/design/p/8ac94c6f-5896-42b3-ba35-986f3650a647), as a
-Next.js (App Router, TypeScript) app with an embedded Sanity Studio at **`/studio`**.
+Next.js (App Router, TypeScript) app with an embedded Sanity Studio at **`/admin`**.
 
 Films, production projects, the team and the network are edited in the Studio and appear on
 the site within about a minute, with no rebuild. The rest of the copy (home page, story,
@@ -25,11 +25,11 @@ NEXT_PUBLIC_SANITY_DATASET=production
 SANITY_API_TOKEN=
 ```
 
-Open <http://localhost:3000/>; the Studio is at <http://localhost:3000/studio>. Node 22.12 or
+Open <http://localhost:3000/>; the Studio is at <http://localhost:3000/admin>. Node 22.12 or
 newer is required (Sanity's minimum).
 
 Without `NEXT_PUBLIC_SANITY_PROJECT_ID` the site still runs, entirely on the static content of
-`lib/data.ts` (the site as it was before Sanity); `/studio` then says what is missing.
+`lib/data.ts` (the site as it was before Sanity); `/admin` then says what is missing.
 
 | Command | What it does |
 | --- | --- |
@@ -43,7 +43,7 @@ Without `NEXT_PUBLIC_SANITY_PROJECT_ID` the site still runs, entirely on the sta
 
 ## Editing content
 
-Everything is under <https://the-site/studio>, after signing in with a Sanity account invited to
+Everything is under <https://the-site/admin>, after signing in with a Sanity account invited to
 the project:
 
 | Studio section | On the site |
@@ -122,7 +122,7 @@ Studio has no value) and the team order. Deploy the code first, then `npm run co
 | `app/(site)/about/page.tsx` → `/about` | Four tabs: story, team (Sanity), network (Sanity), contact |
 | `app/(site)/justin-souriau-levine/page.tsx` | Founder profile |
 | `app/(site)/site.css` | All site styling, including the `@font-face` rules |
-| `app/studio/[[...tool]]/` | The embedded Studio |
+| `app/admin/[[...tool]]/` | The embedded Studio |
 | `app/api/newsletter/route.ts` | Newsletter sign-ups, passed on to Mailchimp from the server |
 | `app/favicon.ico`, `icon.png`, `apple-icon.png` | Favicons, made from `brand/jsl-logo.png` (the 2000 px master, not served) |
 | `components/` | Header, footer, page shell, cards, team group, network filter and partner row, `Behaviors` |
@@ -239,7 +239,7 @@ policy, a permissions policy, framing denied, and the cross-origin opener/resour
   static site: `script-src 'unsafe-inline'` (its pages ship inline script payloads, and a nonce is
   impossible on static and ISR pages) and `style-src 'unsafe-inline'` (next/image sets an inline
   style). `'unsafe-eval'` is added in development only, for React's error overlay.
-- **`/studio`:** a separate, looser policy, since the Studio talks to Sanity directly (API and
+- **`/admin`:** a separate, looser policy, since the Studio talks to Sanity directly (API and
   websockets on `*.sanity.io`, its UI font, user avatars from anywhere).
 - **Third parties.** None on the site. Fonts are self-hosted, so no visitor data goes to Google
   Fonts and no consent banner is needed for them.

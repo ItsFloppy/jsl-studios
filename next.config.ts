@@ -88,10 +88,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       // Rules are applied in order and a later one wins for the same header key, so the
-      // Studio's policy below overrides the site's for /studio.
+      // Studio's policy below overrides the site's for /admin.
       { source: '/:path*', headers: [...SECURITY_HEADERS, { key: 'Content-Security-Policy', value: SITE_CSP }] },
       {
-        source: '/studio/:path*',
+        source: '/admin/:path*',
         headers: [
           { key: 'Content-Security-Policy', value: STUDIO_CSP },
           // Sanity's login may open a provider window; same-origin would cut it off.
@@ -120,6 +120,8 @@ const nextConfig: NextConfig = {
       // The Production page became /productions; its old addresses go straight there.
       { source: '/production.html', destination: '/productions', permanent: true },
       { source: '/production', destination: '/productions', permanent: true },
+      // The Studio's former address, for the editors' bookmarks. Temporary (307): browsers cache a 308.
+      { source: '/studio/:path*', destination: '/admin/:path*', permanent: false },
     ]
   },
 }

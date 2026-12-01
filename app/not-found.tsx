@@ -4,7 +4,7 @@ import './(site)/site.css'
 
 // Unknown URLs land here, under the bare root layout (app/(site)/layout.tsx does not apply),
 // so this page brings the site's stylesheet itself. The Studio's own routes never get here:
-// /studio/[[...tool]] catches all of them.
+// /admin/[[...tool]] catches all of them.
 export const metadata: Metadata = {
   title: 'Page not found — JSL Studios',
 }

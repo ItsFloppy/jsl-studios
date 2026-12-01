@@ -120,13 +120,13 @@ Les serveurs DNS restent chez Squarespace. On ne change que les deux entrées du
    sitemap prennent l'adresse du site au moment du build (`URL`) : sans nouveau build, ils
    pointent encore vers `*.netlify.app`.
 6. **sanity.io/manage** → le projet → API → CORS origins : ajouter `https://jsl-studios.com`
-   (Allow credentials coché), sinon le Studio en `/studio` ne pourra plus se connecter.
+   (Allow credentials coché), sinon le Studio en `/admin` ne pourra plus se connecter.
 
 Tests :
 
 - `https://jsl-studios.com` affiche le nouveau site ; `https://www.jsl-studios.com` redirige.
 - `https://jsl-studios.com/sitemap.xml` contient des URL en `https://jsl-studios.com/`.
-- `https://jsl-studios.com/studio` : connexion possible.
+- `https://jsl-studios.com/admin` : connexion possible.
 - Envoyer un mail **depuis l'extérieur** (une adresse perso) vers une adresse @jsl-studios.com et
   répondre : les deux passent.
 

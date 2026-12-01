@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { SITE_URL } from '@/lib/site'
 
-// The public pages; /studio is an editing tool, kept out of search (app/robots.ts).
+// The public pages; /admin is an editing tool, kept out of search (app/robots.ts).
 const PAGES = ['/', '/studios', '/productions', '/about', '/justin-souriau-levine']
 
 export default function sitemap(): MetadataRoute.Sitemap {

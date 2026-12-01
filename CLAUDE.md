@@ -9,7 +9,7 @@ and copy it, unless a constraint below says otherwise.
 
 - Next.js 16 (App Router, Turbopack), React 19, TypeScript strict. No Tailwind: one stylesheet,
   `app/(site)/site.css`, carried over from the static site.
-- Sanity 6 with the Studio embedded at `/studio` (`next-sanity`), dataset `production` (public,
+- Sanity 6 with the Studio embedded at `/admin` (`next-sanity`), dataset `production` (public,
   free plan).
 - Netlify with `@netlify/plugin-nextjs`, on a dedicated account (credit-based free plan).
 - Node ≥ 22.12 (`.node-version`).
@@ -18,7 +18,7 @@ and copy it, unless a constraint below says otherwise.
 
 | Command | Use |
 | --- | --- |
-| `npm run dev` | Dev server, http://localhost:3000 (Studio at /studio) |
+| `npm run dev` | Dev server, http://localhost:3000 (Studio at /admin) |
 | `npm run build` / `npm start` | Production build / serve it. ISR only runs here, not in dev |
 | `npm run lint`, `npm run typecheck` | Must pass before committing |
 | `npm run seed` | Dry run of `scripts/seed.ts`; `-- --yes` writes |
@@ -44,11 +44,12 @@ and copy it, unless a constraint below says otherwise.
 | `/productions` | `getProductionCategories()` | ISR 60 s |
 | `/about` | `getTeamGroups()`, `getNetwork()` | ISR 60 s |
 | `/justin-souriau-levine` | static copy | static |
-| `/studio/[[...tool]]` | Studio | static shell (`force-static`) |
+| `/admin/[[...tool]]` | Studio | static shell (`force-static`) |
 | `/api/newsletter` | Mailchimp (server side) | POST only, dynamic |
 
 `/x.html` URLs of the old static site redirect (308) to `/x`, and the former `/production` and
-`/production.html` to `/productions` (`redirects()` in `next.config.ts`).
+`/production.html` to `/productions` (`redirects()` in `next.config.ts`). The Studio's former
+`/studio` redirects (307) to `/admin`.
 
 ## Sanity
 
@@ -99,7 +100,7 @@ and copy it, unless a constraint below says otherwise.
   swaps in). Fonts are self-hosted (GDPR: no Google Fonts). Third-party services (Mailchimp) are
   called from a route handler, never from the page. Do not add a third-party origin to the
   site CSP without asking.
-- **CSP** is in `next.config.ts`: one policy for the site, a looser one for `/studio`. No inline
+- **CSP** is in `next.config.ts`: one policy for the site, a looser one for `/admin`. No inline
   `style=` in server-rendered site markup beyond what next/image adds; scripts set styles through
   `element.style`.
 - **Security.** `npm audit` stays at zero. Newsletter: keep the content type, origin and size

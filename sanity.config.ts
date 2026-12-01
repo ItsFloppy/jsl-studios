@@ -23,7 +23,7 @@ export default defineConfig({
   title: 'JSL Studios',
   projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID ?? '',
   dataset: process.env.NEXT_PUBLIC_SANITY_DATASET ?? 'production',
-  basePath: '/studio',
+  basePath: '/admin',
   plugins: [structureTool({ structure }), visionTool()],
   schema: {
     types: schemaTypes,
