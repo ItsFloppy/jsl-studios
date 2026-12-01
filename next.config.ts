@@ -43,6 +43,10 @@ const STUDIO_CSP = [
   "frame-ancestors 'none'",
 ].join('; ')
 
+// Responses that are never pages. Opened directly, nothing in them may run: an SVG that got
+// past the image optimizer would otherwise be a document on the Studio's own origin.
+const INERT_CSP = "default-src 'none'; sandbox; frame-ancestors 'none'"
+
 const SECURITY_HEADERS = [
   { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -76,6 +80,9 @@ const nextConfig: NextConfig = {
   turbopack: { root: __dirname },
   images: {
     remotePatterns: SANITY_IMAGES,
+    localPatterns: [{ pathname: '/assets/**', search: '' }],
+    // cdn.sanity.io answers directly; a redirect could only lead somewhere unlisted.
+    maximumRedirects: 0,
     formats: ['image/avif', 'image/webp'],
   },
   async headers() {
@@ -89,6 +96,14 @@ const nextConfig: NextConfig = {
           { key: 'Content-Security-Policy', value: STUDIO_CSP },
           // Sanity's login may open a provider window; same-origin would cut it off.
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
+        ],
+      },
+      { source: '/_next/image', headers: [{ key: 'Content-Security-Policy', value: INERT_CSP }] },
+      {
+        source: '/api/:path*',
+        headers: [
+          { key: 'Content-Security-Policy', value: INERT_CSP },
+          { key: 'Cache-Control', value: 'no-store' },
         ],
       },
       // Fonts never change under the same name. Images carry no content hash, so they
