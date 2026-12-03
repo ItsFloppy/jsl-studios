@@ -270,11 +270,14 @@ Sanity stores the file **as uploaded**, at a public URL. **Strip metadata before
 phone photo can carry the exact place it was taken. Re-saving with Pillow does it, for example:
 
 ```
-python -c "from PIL import Image, ImageOps; im = ImageOps.exif_transpose(Image.open('in.jpg')).convert('RGB'); im.thumbnail((1920, 1920)); im.save('out.webp', quality=82, method=6)"
+python -c "from PIL import Image, ImageOps; im = ImageOps.exif_transpose(Image.open('in.jpg')).convert('RGB'); im.thumbnail((1920, 1920)); im.save('out.webp', quality=95, method=6)"
 ```
 
-Sensible sizes: team portraits about 840 × 1050 (4:5), stills and thumbnails about 1920 px
-wide (16:9), partner logos about 1200 × 560 PNG with transparency.
+Upload the best file there is: the site encodes what it is given at quality 90
+(`IMAGE_QUALITY` in `lib/sanity.image.ts`), so a file already compressed hard, or smaller than
+it is displayed, stays soft whatever the site does. Sizes: team portraits at least 840 × 1050
+(4:5), stills and thumbnails at least 1920 px wide (16:9), partner logos about 1200 × 560 PNG
+with transparency.
 
 The images in `public/assets/` (home reel, story, hero backgrounds) are the static site's,
 already resized and stripped of metadata (43.6 MB down to 3.5 MB). The team, film, production

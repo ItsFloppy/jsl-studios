@@ -84,6 +84,8 @@ const nextConfig: NextConfig = {
     // cdn.sanity.io answers directly; a redirect could only lead somewhere unlisted.
     maximumRedirects: 0,
     formats: ['image/avif', 'image/webp'],
+    // IMAGE_QUALITY in lib/sanity.image.ts: the only quality allowed, so <Image> uses it by default.
+    qualities: [90],
   },
   async headers() {
     return [

@@ -6,7 +6,7 @@ import type { Film } from '@/lib/types'
 // card wraps (the .feature-media / .feature-info flex bases in site.css).
 const SIZES = '(max-width: 799px) 100vw, min(62vw, 880px)'
 // The width the cycle loads its frames at: script-swapped frames get one src.
-const CYCLE_WIDTH = 1200
+const CYCLE_WIDTH = 1920
 
 function Actions({ film }: { film: Film }) {
   const buttons = [

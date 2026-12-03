@@ -4,17 +4,29 @@ import { SANITY_DATASET, SANITY_PROJECT_ID } from './sanity.client'
 const builder = createImageUrlBuilder({ projectId: SANITY_PROJECT_ID || 'placeholder', dataset: SANITY_DATASET })
 
 /**
+ * The quality the site's images are encoded at by /_next/image. Next's default, 75, showed:
+ * smeared film stills, banding in flat areas. It must be the value in `images.qualities`
+ * (next.config.ts), which makes it the default of every <Image> too.
+ */
+export const IMAGE_QUALITY = 90
+
+// The copy Sanity hands the optimizer is an intermediate no visitor sees. At Sanity's
+// default (75) each image was compressed twice, by Sanity then by /_next/image; at 100 the
+// only loss left is the final encoding.
+const SOURCE_QUALITY = 100
+
+/**
  * The editor's crop and hotspot, applied by Sanity, at the given frame size. The result is
  * a cdn.sanity.io URL that is only ever fetched by next/image (server side): visitors get
  * the image from this site's /_next/image, never from Sanity.
  */
 export function croppedUrl(source: SanityImageSource, width: number, height: number): string {
-  return builder.image(source).width(width).height(height).fit('crop').url()
+  return builder.image(source).width(width).height(height).fit('crop').quality(SOURCE_QUALITY).url()
 }
 
 /** The whole image, no crop, at most `width` wide: for logos, which must never be cut. */
 export function fullUrl(source: SanityImageSource, width: number): string {
-  return builder.image(source).width(width).fit('max').url()
+  return builder.image(source).width(width).fit('max').quality(SOURCE_QUALITY).url()
 }
 
 /**
@@ -25,5 +37,5 @@ export function fullUrl(source: SanityImageSource, width: number): string {
  * (640, 750, 828, 1080, 1200, 1920, 2048, 3840 or 32 to 384).
  */
 export function optimisedSrc(src: string, width: number): string {
-  return `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75`
+  return `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=${IMAGE_QUALITY}`
 }
