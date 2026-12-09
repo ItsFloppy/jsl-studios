@@ -47,6 +47,12 @@
     },
     "@oclif/core": {
       "minimatch": "^11.0.1"
+    },
+    "skills": {
+      "tar": "^8.1.5"
+    },
+    "@module-federation/dts-plugin": {
+      "ws": "^8.23.1"
     }
   }
 }
