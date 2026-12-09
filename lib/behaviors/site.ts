@@ -256,7 +256,7 @@ function ringBind() {
       if (R * Math.sin(t) * k >= W / 2) break;
     }
     host.style.perspective = P + 'px';
-    host.style.height = Math.round(h * Math.min(edge, 1.7) + 24) + 'px';
+    host.style.height = Math.round(h * Math.min(edge, 1.7) + 8) + 'px';
     shown.length = 0;
     focus = cards.map(focusOf);
     images = cards.map(function (c) { return c.querySelector('img'); });

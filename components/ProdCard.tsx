@@ -1,14 +1,16 @@
 import Image from 'next/image'
 import type { PerRow, ProductionProject } from '@/lib/types'
 
-// The width of a card by how many its row shows: the .prod-row steps in site.css.
+// The width the image is drawn at, by how many cards its row shows (the .prod-row steps in
+// site.css): a 16:9 image covering a 4:3 card is 4/3 of the card's width.
 const SIZES = {
-  2: '(max-width: 600px) 92vw, (max-width: 1000px) 72vw, min(46vw, 640px)',
-  3: '(max-width: 600px) 72vw, (max-width: 1000px) 45vw, min(30vw, 420px)',
-  4: '(max-width: 600px) 58vw, (max-width: 1000px) 32vw, min(22vw, 310px)',
+  2: '(max-width: 600px) 123vw, (max-width: 1000px) 96vw, min(61vw, 853px)',
+  3: '(max-width: 600px) 96vw, (max-width: 1000px) 60vw, min(40vw, 560px)',
+  4: '(max-width: 600px) 77vw, (max-width: 1000px) 43vw, min(29vw, 413px)',
 }
 
-/** One project of /productions: brand, title, then its season, or the category's singular
+/** One project of /productions, as a card: the image fades into its lower part, which holds
+ *  brand, title, then its season, or the category's singular
  *  name (`label`) for a project without one. */
 export function ProdCard({ project, label, perRow, eager }: { project: ProductionProject; label: string; perRow: PerRow; eager: boolean }) {
   const meta = project.season ?? label
@@ -24,6 +26,7 @@ export function ProdCard({ project, label, perRow, eager }: { project: Productio
           loading={eager ? 'eager' : 'lazy'}
         />
       </div>
+      <span className="prod-blur" aria-hidden="true"><i /><i /><i /></span>
       <span className="prod-client">{project.client}</span>
       <span className="prod-title">{project.title}</span>
       <span className="prod-meta">{meta}</span>

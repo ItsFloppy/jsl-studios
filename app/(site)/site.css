@@ -240,14 +240,15 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 /* ---------- Home: sections ---------- */
 
 .home-intro { border-top: 1px solid var(--line-soft); }
-.home-intro-inner { padding-top: clamp(56px, 7vw, 104px); padding-bottom: clamp(56px, 7vw, 104px); display: flex; flex-wrap: wrap; gap: clamp(28px, 5vw, 90px); }
+/* Less room below: the carousel follows, with its own margin. */
+.home-intro-inner { padding-top: clamp(56px, 7vw, 104px); padding-bottom: clamp(28px, 3.5vw, 56px); display: flex; flex-wrap: wrap; gap: clamp(28px, 5vw, 90px); }
 .home-intro-col { flex: 2 1 460px; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(24px, 3vw, 40px); justify-content: flex-start; }
 .home-intro-copy { margin: 0; font-size: clamp(21px, 2.5vw, 34px); font-weight: 400; line-height: 1.32; letter-spacing: -.015em; text-align: justify; text-wrap: pretty; }
 /* Justified, a phone-width column of this size opens wide gaps between the words. */
 @media (max-width: 719px) { .home-intro-copy { text-align: left; } }
 .home-intro-quote { margin: 0; font-family: var(--serif); font-style: italic; font-weight: 300; font-size: clamp(24px, 2.8vw, 38px); line-height: 1.2; color: var(--ink-72); }
 
-.reel-sec { position: relative; background: var(--paper); color: var(--ink); overflow: hidden; padding: 0; margin: 3em 0; }
+.reel-sec { position: relative; background: var(--paper); color: var(--ink); overflow: hidden; padding: 0; margin: 2em 0; }
 /* The frames on the inside of a cylinder, seen from within: small and far in the middle,
    near and turned towards the centre at the edges; the frame in front widens to 16:9.
    lib/behaviors/site.ts sizes the ring from the screen, places each card and turns it
@@ -268,7 +269,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .ring.is-3d .ring-card { position: absolute; left: 50%; top: 50%; aspect-ratio: auto; overflow: visible; border-radius: 0; background: none; will-change: transform, clip-path; }
 .ring.is-3d .ring-card img { will-change: transform; }
 
-.home-quote-inner { padding-top: clamp(60px, 7.5vw, 120px); padding-bottom: clamp(60px, 7.5vw, 120px); display: flex; flex-direction: column; align-items: center; gap: clamp(20px, 2.4vw, 34px); text-align: center; }
+.home-quote-inner { padding-top: clamp(32px, 4vw, 64px); padding-bottom: clamp(60px, 7.5vw, 120px); display: flex; flex-direction: column; align-items: center; gap: clamp(20px, 2.4vw, 34px); text-align: center; }
 .home-quote { margin: 0; max-width: 18ch; font-family: var(--serif); font-style: italic; font-weight: 300; font-size: clamp(38px, 6.4vw, 96px); line-height: 1.02; letter-spacing: -.02em; text-wrap: balance; }
 .home-quote-bar { width: 46px; height: 2px; background: var(--gold); }
 
@@ -401,7 +402,12 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 }
 .prod-carousel.per-2 { --n: 2; }
 .prod-carousel.per-4 { --n: 4; }
-.prod-carousel.per-4 .prod-title { font-size: clamp(19px, 1.7vw, 24px); }
+.prod-carousel.per-4 .prod-title { font-size: clamp(18px, 1.6vw, 24px); }
+/* Four to a row, the cards are small: tighter text, so it stays inside the fade. */
+.prod-carousel.per-4 .prod-card { padding: clamp(12px, 1.2vw, 20px); padding-right: clamp(34px, 2.8vw, 44px); gap: 4px; }
+.prod-carousel.per-4 .prod-arrow { right: clamp(12px, 1.2vw, 20px); bottom: clamp(12px, 1.2vw, 20px); }
+.prod-carousel.per-4 .prod-client { font-size: 9.5px; letter-spacing: .18em; }
+.prod-carousel.per-4 .prod-blur { height: 72%; }
 @media (max-width: 1000px) {
   .prod-carousel { --n: 2; }
   .prod-carousel.per-2 { --n: 1; }
@@ -422,18 +428,19 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .prod-carousel.is-looping .prod-row { display: block; position: relative; overflow: visible; padding: 0 var(--side); touch-action: pan-y; }
 .prod-carousel.is-looping .prod-card {
   position: absolute; top: 0; left: 0;
-  transition: transform .85s var(--ease), opacity .6s var(--ease), scale .5s var(--ease), border-color .6s var(--ease);
+  transition: transform .85s var(--ease), opacity .6s var(--ease), scale .5s var(--ease), box-shadow .6s var(--ease);
 }
 .prod-carousel .prod-card.is-side { opacity: .32; cursor: pointer; }
-.prod-carousel .prod-card.is-side:hover { opacity: .62; scale: 1.06; border-bottom-color: var(--prod-line); }
-.prod-carousel .prod-card.is-side:hover .prod-arrow { color: var(--prod-line); transform: none; }
+.prod-carousel .prod-card.is-side:hover { opacity: .62; scale: 1.06; }
+.prod-carousel .prod-card.is-side:hover .prod-arrow { color: rgba(255, 255, 255, .55); transform: none; }
+.prod-carousel .prod-card.is-side:hover .prod-thumb img { transform: none; }
 .prod-carousel .prod-card.is-off { opacity: 0; pointer-events: none; }
-/* The arrows over the small cards, level with the middle of the thumbnails: a large card is
-   (100cqw - 2 sides - (n - 1) gaps) / n wide, its 16:9 thumbnail 9/16 of that. On a phone the
+/* The arrows over the small cards, level with the middle of the cards: a large card is
+   (100cqw - 2 sides - (n - 1) gaps) / n wide, and 3/4 of that high. On a phone the
    small cards are tapped or the row swiped. */
 .prod-nav {
   display: none; position: absolute; z-index: 2;
-  top: calc((100cqw - 2 * var(--side) - (var(--n) - 1) * var(--gap)) / var(--n) * 9 / 32);
+  top: calc((100cqw - 2 * var(--side) - (var(--n) - 1) * var(--gap)) / var(--n) * 3 / 8);
   width: var(--side); height: 72px; margin-top: -36px; padding: 0;
   align-items: center; justify-content: center;
   appearance: none; border: 0; background: none; color: var(--ink); cursor: pointer;
@@ -448,29 +455,43 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .prod-nav.next:hover { transform: translateX(3px); }
 @media (max-width: 600px) { .prod-carousel.is-looping .prod-nav { display: none; } }
 .prod-card {
-  /* The bottom rule's grey, which the arrow shares. */
-  --prod-line: rgba(10, 10, 10, .12);
-  color: inherit; display: flex; flex-direction: column; gap: 14px; padding-bottom: 16px;
-  border-bottom: 1px solid var(--prod-line);
+  /* A rounded card, 4:3: the image fills it and fades, through a progressive blur and a dark
+     gradient, into its lower part, where the text sits. */
+  position: relative; overflow: hidden; isolation: isolate;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 6px;
+  aspect-ratio: 4/3; padding: clamp(16px, 1.7vw, 26px); padding-right: clamp(40px, 3.4vw, 52px);
+  border-radius: clamp(12px, 1.2vw, 18px); background: var(--ink); color: #fff;
+  box-shadow: 0 1px 2px rgba(10, 10, 10, .06), 0 10px 30px rgba(10, 10, 10, .1);
   /* Carries the scroll-reveal properties too: a transition declared here replaces the
      [data-reveal] one, which would otherwise make the cards pop in unanimated. */
-  transition: border-color .6s var(--ease), opacity 1.05s var(--ease), transform 1.15s var(--ease);
+  transition: box-shadow .6s var(--ease), opacity 1.05s var(--ease), transform 1.15s var(--ease);
 }
-.prod-card:hover { border-bottom-color: var(--sky); text-decoration: none; }
+.prod-card:hover { text-decoration: none; box-shadow: 0 1px 2px rgba(10, 10, 10, .08), 0 18px 44px rgba(10, 10, 10, .18); }
+.prod-thumb { position: absolute; inset: 0; z-index: -2; background: var(--tile); }
+.prod-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transition: transform 1.1s var(--ease); }
+.prod-card:hover .prod-thumb img { transform: scale(1.04); }
+/* Progressive blur: layers blurred more and more, each shown over a lower band of the card,
+   under a gradient that darkens towards the bottom. */
+.prod-blur { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; z-index: -1; pointer-events: none; }
+.prod-blur i { position: absolute; inset: 0; }
+.prod-blur i:nth-child(1) { -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 25%, #000 50%, transparent 75%); mask-image: linear-gradient(to bottom, transparent 0%, #000 25%, #000 50%, transparent 75%); }
+.prod-blur i:nth-child(2) { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); -webkit-mask-image: linear-gradient(to bottom, transparent 25%, #000 50%, #000 75%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 25%, #000 50%, #000 75%, transparent 100%); }
+.prod-blur i:nth-child(3) { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-mask-image: linear-gradient(to bottom, transparent 50%, #000 75%); mask-image: linear-gradient(to bottom, transparent 50%, #000 75%); }
+.prod-blur::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgba(10, 10, 10, 0) 0%, rgba(10, 10, 10, .38) 38%, rgba(10, 10, 10, .72) 72%, rgba(10, 10, 10, .86) 100%);
+}
 /* Every card carries the arrow in its bottom-right corner, link or not yet. */
-.prod-card { position: relative; }
-.prod-card .prod-meta { padding-right: 28px; }
-/* In the bottom rule's colour, turning sky with it on hover. */
 .prod-arrow {
-  position: absolute; right: 0; bottom: 16px; display: block; width: 16px; height: 16px;
-  color: var(--prod-line); transition: color .6s var(--ease), transform .5s var(--ease);
+  position: absolute; right: clamp(16px, 1.7vw, 26px); bottom: clamp(16px, 1.7vw, 26px); display: block; width: 16px; height: 16px;
+  color: rgba(255, 255, 255, .55); transition: color .6s var(--ease), transform .5s var(--ease);
 }
 .prod-card:hover .prod-arrow { color: var(--sky); transform: translate(3px, -3px); }
-.prod-thumb { position: relative; width: 100%; aspect-ratio: 16/9; background: var(--tile); overflow: hidden; }
-.prod-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
-.prod-client { font-size: 10.5px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: rgba(10, 10, 10, .66); }
-.prod-title { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.05; }
-.prod-meta { font-size: 11px; letter-spacing: .04em; color: var(--ink-45); }
+/* Brand and season on one line each, cut short if they must be. */
+.prod-client, .prod-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prod-client { font-size: 10.5px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: rgba(255, 255, 255, .78); }
+.prod-title { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.05; text-wrap: balance; }
+.prod-meta { font-size: 11px; letter-spacing: .04em; color: rgba(255, 255, 255, .6); }
 
 /* ---------- About page ---------- */
 
