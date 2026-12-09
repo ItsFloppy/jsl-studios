@@ -183,48 +183,390 @@ function newsletterBind() {
   });
 }
 
-/* ---------- Frame reel ---------- */
+/* ---------- Home frame ring ---------- */
 
-// The marquee loops forever; pause it while it is scrolled out of view.
-function reelBind() {
-  const reel = document.querySelector('.reel');
-  if (!reel || !('IntersectionObserver' in window)) return;
-  new IntersectionObserver(function (ents) {
-    // Several crossings can queue up before the callback runs; the last one is current.
-    reel.classList.toggle('is-paused', !ents[ents.length - 1].isIntersecting);
-  }).observe(reel);
+// The home carousel: its frames on the inside of a cylinder, seen from a little behind its
+// axis, so the cards in front are far and small and those at the edges near, large and
+// turned inwards. The card coming in front widens, step by step, from upright (4:5) to 16:9,
+// pushing its neighbours apart. The ring turns slowly by itself (not with reduced motion),
+// slower under the pointer; dragging turns it by hand and lets it coast. It stops while off
+// screen or while the tab is hidden. All sizes come from the ring's width: on a phone it is
+// flatter and its cards larger.
+function ringBind() {
+  const root = document.querySelector<HTMLElement>('[data-ring]');
+  const stage = root && root.querySelector<HTMLElement>('.ring-stage');
+  if (!root || !stage) return;
+  const ring = root, host = stage;
+  const originals = Array.prototype.slice.call(host.children) as HTMLElement[];
+  if (!originals.length) return;
+
+  // Where each frame's focal point sits across it, 0 to 1 (lib/sanity.queries.ts): upright,
+  // the frame is cut down around it.
+  const focusOf = function (c: HTMLElement) {
+    const fx = parseFloat(c.getAttribute('data-focus') || '');
+    return isFinite(fx) ? Math.min(1, Math.max(0, fx / 100)) : 0.5;
+  };
+
+  // The card images load once the ring comes near the screen, all of them: a card turning
+  // into view must not arrive blank.
+  const loadAll = function () {
+    host.querySelectorAll('img').forEach(function (img) { img.loading = 'eager'; });
+  };
+
+  let cards: HTMLElement[] = originals.slice();
+  let focus: number[] = [];
+  let images: (HTMLImageElement | null)[] = [];
+  // Spacing along the ring, its radius, a card's size upright and in front (wide), the
+  // camera's distance (perspective) and how far back the front of the ring stands.
+  let s = 0, R = 0, w = 0, h = 0, wide = 0, P = 0, z0 = 0, W = 0;
+  let offset = 0;
+  // What each card shows, kept to skip unchanged writes: most cards stay upright.
+  const shown: string[] = [];
+
+  function layout() {
+    W = ring.clientWidth;
+    s = Math.min(300, Math.max(150, W * 0.19));
+    const minR = Math.max(W * 0.42, 260);
+    // The ring is closed: as many cards as it takes to go round, the frames repeated if
+    // there are too few.
+    const copies = Math.max(1, Math.ceil((2 * Math.PI * minR) / s / originals.length));
+    const total = copies * originals.length;
+    if (cards.length !== total) {
+      cards.slice(originals.length).forEach(function (c) { c.remove(); });
+      cards = originals.slice();
+      for (let k = 1; k < copies; k++) {
+        originals.forEach(function (o) {
+          const c = o.cloneNode(true) as HTMLElement;
+          c.setAttribute('aria-hidden', 'true');
+          host.appendChild(c);
+          cards.push(c);
+        });
+      }
+    }
+    R = (total * s) / (2 * Math.PI);
+    w = s * 0.9; h = w * 1.25; wide = h * 16 / 9;
+    P = R * 1.15; z0 = -R * 0.45;
+    // Tall enough for the largest card still on screen: where a card's centre reaches the
+    // screen's edge.
+    let edge = P / (P - z0);
+    for (let t = 0; t < 1.5; t += 0.02) {
+      const z = z0 + R * (1 - Math.cos(t));
+      const k = P / (P - z);
+      edge = k;
+      if (R * Math.sin(t) * k >= W / 2) break;
+    }
+    host.style.perspective = P + 'px';
+    host.style.height = Math.round(h * Math.min(edge, 1.7) + 24) + 'px';
+    shown.length = 0;
+    focus = cards.map(focusOf);
+    images = cards.map(function (c) { return c.querySelector('img'); });
+    // Every card is a 16:9 box, whatever part of it shows: its layout never changes.
+    cards.forEach(function (c) {
+      c.style.width = wide + 'px';
+      c.style.height = h + 'px';
+      c.style.margin = (-h / 2) + 'px 0 0 ' + (-wide / 2) + 'px';
+    });
+  }
+
+  // How far a card has widened, 0 to 1, from where it stands along the ring: fully in front,
+  // not at all one card away, eased in between.
+  const widen = function (u: number) {
+    const t = Math.max(0, 1 - Math.abs(u) / s);
+    return t * t * (3 - 2 * t);
+  };
+
+  function render() {
+    const L = cards.length * s;
+    const us = cards.map(function (_c, i) {
+      let u = (((i * s - offset) % L) + L) % L;
+      if (u > L / 2) u -= L;
+      return u;
+    });
+    // The widened cards (one or two, near the front) push the others aside by half their
+    // extra width each way.
+    const grown: [number, number][] = [];
+    us.forEach(function (u, i) {
+      const e = (wide - w) * widen(u);
+      if (e > 0.01) grown.push([i, e]);
+    });
+    cards.forEach(function (c, i) {
+      let u = us[i];
+      let cw = w;
+      grown.forEach(function (g) {
+        if (g[0] === i) cw += g[1];
+        else u += (us[i] > us[g[0]] ? 1 : -1) * g[1] / 2;
+      });
+      const t = u / R;
+      const z = z0 + R * (1 - Math.cos(t));
+      const k = P / (P - z);
+      const x = R * Math.sin(t);
+      // Off the sides of the screen, or turned too far to be seen: not drawn.
+      if (Math.abs(t) > 1.45 || Math.abs(x * k) - (cw / 2) * k > W / 2 + 40) {
+        c.style.visibility = 'hidden';
+        return;
+      }
+      c.style.visibility = '';
+      // The part of the 16:9 box that shows, centred, through a clip (no layout, no pixel
+      // snapping), and the image slid under it to keep the focal point in view: fully when
+      // upright, not at all once wide.
+      const key = cw.toFixed(2);
+      if (shown[i] !== key) {
+        shown[i] = key;
+        const cut = (wide - cw) / 2;
+        const radius = Math.max(8, Math.min(14, W * 0.009));
+        c.style.clipPath = 'inset(0 ' + cut.toFixed(2) + 'px round ' + radius + 'px)';
+        const img = images[i];
+        if (img) {
+          const slide = Math.max(-cut, Math.min(cut, (0.5 - focus[i]) * wide));
+          img.style.transform = slide ? 'translate3d(' + slide.toFixed(2) + 'px,0,0)' : '';
+        }
+      }
+      c.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,' + z.toFixed(2) + 'px) rotateY(' + (-t).toFixed(4) + 'rad)';
+    });
+  }
+
+  // Turning speed, in pixels of ring per second: by itself, and under the pointer.
+  const CRUISE = reduced() ? 0 : 42, HOVER = reduced() ? 0 : 14;
+  let target = CRUISE, v = CRUISE;
+  let raf = 0, last = 0, inView = false;
+  let dragging = false, lastX = 0, lastT = 0;
+
+  function frame(now: number) {
+    raf = 0;
+    const dt = Math.min(0.05, (now - last) / 1000 || 0);
+    last = now;
+    if (!dragging) {
+      v += (target - v) * (1 - Math.exp(-dt * 2.2));
+      offset += v * dt;
+    }
+    render();
+    // With nothing left to move (reduced motion, coasting over), the ring stays put.
+    if (inView && !document.hidden && (dragging || Math.abs(v) > 0.05 || target)) raf = requestAnimationFrame(frame);
+  }
+  function play() {
+    if (raf || !inView || document.hidden) return;
+    last = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+
+  ring.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') target = HOVER; });
+  ring.addEventListener('pointerleave', function () { target = CRUISE; play(); });
+  ring.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0) return;
+    dragging = true; lastX = e.clientX; lastT = e.timeStamp; v = 0;
+    ring.classList.add('is-dragging');
+    ring.setPointerCapture(e.pointerId);
+    play();
+  });
+  ring.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    const dx = e.clientX - lastX, dt = Math.max(1, e.timeStamp - lastT) / 1000;
+    // The front cards are drawn smaller than life: the ring follows the finger there.
+    const moved = -dx * (P - z0) / P;
+    offset += moved;
+    v = v * 0.6 + (moved / dt) * 0.4;
+    lastX = e.clientX; lastT = e.timeStamp;
+  });
+  const release = function () {
+    if (!dragging) return;
+    dragging = false;
+    ring.classList.remove('is-dragging');
+    v = Math.max(-2400, Math.min(2400, v));
+    play();
+  };
+  ring.addEventListener('pointerup', release);
+  ring.addEventListener('pointercancel', release);
+
+  layout();
+  render();
+  ring.classList.add('is-3d');
+  window.addEventListener('resize', function () { layout(); render(); });
+  document.addEventListener('visibilitychange', play);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (ents) {
+      // Several crossings can queue up before the callback runs; the last one is current.
+      inView = ents[ents.length - 1].isIntersecting;
+      play();
+    }).observe(ring);
+    const near = new IntersectionObserver(function (ents) {
+      if (!ents.some(function (e) { return e.isIntersecting; })) return;
+      near.disconnect();
+      loadAll();
+    }, { rootMargin: '600px 0px' });
+    near.observe(ring);
+  } else {
+    inView = true;
+    loadAll();
+    play();
+  }
 }
 
 /* ---------- Productions carousels ---------- */
 
-// A row of /productions scrolls sideways by itself (swipe, trackpad); its arrows move it by
-// one screenful. They show only when there is something to scroll to.
+// A row of /productions shows --n large cards (site.css) and, once it holds more, one small
+// faded card on each side: the previous and the next. The arrows, a click on a small card, a
+// swipe or the arrow keys move it by a screenful, and it loops. Every card is placed by a
+// transform, so moving is a transition; there are enough copies of the cards for those that
+// wrap round from one end to the other to do it out of sight. A row that fits stays a plain
+// row, with no arrows.
+const SMALL = 0.62;
+
 function carouselBind() {
   document.querySelectorAll<HTMLElement>('[data-carousel]').forEach(function (row) {
-    const nav = row.parentElement && row.parentElement.querySelector<HTMLElement>('[data-carousel-nav]');
-    const prev = nav && nav.querySelector<HTMLButtonElement>('[data-carousel-prev]');
-    const next = nav && nav.querySelector<HTMLButtonElement>('[data-carousel-next]');
-    if (!nav || !prev || !next) return;
-    const update = function () {
-      const max = row.scrollWidth - row.clientWidth;
-      nav.hidden = max <= 2;
-      // aria-disabled, not disabled: a disabled button would drop keyboard focus.
-      prev.setAttribute('aria-disabled', row.scrollLeft <= 2 ? 'true' : 'false');
-      next.setAttribute('aria-disabled', row.scrollLeft >= max - 2 ? 'true' : 'false');
+    const box = row.parentElement;
+    const prev = box && box.querySelector<HTMLButtonElement>('[data-carousel-prev]');
+    const next = box && box.querySelector<HTMLButtonElement>('[data-carousel-next]');
+    if (!box || !prev || !next) return;
+    const originals = Array.prototype.slice.call(row.children) as HTMLElement[];
+    if (!originals.length) return;
+
+    let cards: HTMLElement[] = originals.slice();
+    let n = 0, start = 0;
+    const slots: number[] = [];
+
+    const perView = function () { return Math.max(1, parseInt(getComputedStyle(box).getPropertyValue('--n'), 10) || 3); };
+
+    // Copies of the whole set, enough for --n large cards, a small one and the hidden ones
+    // each side. A copy is just another card: whichever cards are large can be reached.
+    const resize = function (count: number) {
+      cards.slice(originals.length).forEach(function (c) { c.remove(); });
+      cards = originals.slice();
+      while (cards.length < count) {
+        originals.forEach(function (o) {
+          const c = o.cloneNode(true) as HTMLElement;
+          c.setAttribute('data-clone', '');
+          row.appendChild(c);
+          cards.push(c);
+        });
+      }
+      slots.length = 0;
     };
+
+    // Where the card `i` stands: 0 to n - 1 large, -1 and n small, beyond that out of sight.
+    const slotOf = function (i: number) {
+      const N = cards.length;
+      const r = (((i - start) % N) + N) % N;
+      return r < N - (n + 1) ? r : r - N;
+    };
+
+    function place(animate: boolean) {
+      if (!box) return;
+      const cs = getComputedStyle(row);
+      const side = parseFloat(cs.paddingLeft) || 0;
+      // column-gap resolves to pixels whatever the row's display.
+      const gapPx = parseFloat(cs.columnGap) || 0;
+      const C = row.clientWidth;
+      const big = (C - 2 * side - (n - 1) * gapPx) / n;
+      const thumbMid = big * 9 / 32;
+      let tallest = 0;
+      cards.forEach(function (c, i) {
+        const slot = slotOf(i);
+        let x: number, k = 1, state: string;
+        if (slot >= 0 && slot < n) {
+          x = side + slot * (big + gapPx);
+          state = 'large';
+        } else {
+          // Small cards, the far ones further out: each scaled about its thumbnail's middle.
+          k = SMALL;
+          const far = slot < 0 ? -slot - 1 : slot - n;
+          const centre = slot < 0
+            ? side - gapPx - (k * big) / 2 - far * (k * big + gapPx)
+            : C - side + gapPx + (k * big) / 2 + far * (k * big + gapPx);
+          x = centre - big / 2;
+          state = far === 0 ? 'side' : 'off';
+        }
+        // A card wrapping round from one end to the other jumps there out of sight.
+        const jump = !animate || (slots[i] !== undefined && Math.abs(slot - slots[i]) > n + 1);
+        if (jump) c.style.transition = 'none';
+        c.style.width = big + 'px';
+        c.style.transformOrigin = '50% ' + thumbMid + 'px';
+        c.style.transform = 'translate3d(' + x + 'px,0,0) scale(' + k + ')';
+        c.classList.toggle('is-side', state === 'side');
+        c.classList.toggle('is-off', state === 'off');
+        // Only the large cards are read out and reached by keyboard.
+        if (state === 'large') {
+          c.removeAttribute('aria-hidden');
+          if (c.tagName === 'A') c.removeAttribute('tabindex');
+          tallest = Math.max(tallest, c.offsetHeight);
+        } else {
+          c.setAttribute('aria-hidden', 'true');
+          if (c.tagName === 'A') c.tabIndex = -1;
+        }
+        if (jump) {
+          void c.offsetWidth;
+          c.style.transition = '';
+        }
+        slots[i] = slot;
+      });
+      row.style.height = tallest + 'px';
+    }
+
+    function setup() {
+      if (!box) return;
+      n = perView();
+      const loops = originals.length > n;
+      box.classList.toggle('is-looping', loops);
+      if (!loops) {
+        resize(0);
+        start = 0;
+        row.style.height = '';
+        originals.forEach(function (c) {
+          ['width', 'transform', 'transform-origin', 'transition'].forEach(function (p) { c.style.removeProperty(p); });
+          c.classList.remove('is-side', 'is-off');
+          c.removeAttribute('aria-hidden');
+          if (c.tagName === 'A') c.removeAttribute('tabindex');
+        });
+        return;
+      }
+      const need = 3 * n + 3;
+      if (cards.length < need || cards.length - originals.length >= need) resize(need);
+      start = ((start % originals.length) + originals.length) % originals.length;
+      place(false);
+    }
+
     const move = function (dir: number) {
-      const card = row.firstElementChild;
-      if (!card) return;
-      // A whole number of cards, so none is skipped: the row may show a part of one more.
-      const step = card.getBoundingClientRect().width + (parseFloat(getComputedStyle(row).columnGap) || 0);
-      const n = Math.max(1, Math.floor((row.clientWidth + 2) / step));
-      row.scrollBy({ left: dir * n * step, behavior: reduced() ? 'auto' : 'smooth' });
+      if (!box || !box.classList.contains('is-looping')) return;
+      const N = cards.length;
+      start = (((start + dir * n) % N) + N) % N;
+      place(true);
     };
     prev.addEventListener('click', function () { move(-1); });
     next.addEventListener('click', function () { move(1); });
-    row.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    update();
+
+    // A small card is a way to its side, not a link: it moves the row.
+    let swiped = false;
+    row.addEventListener('click', function (e) {
+      const card = (e.target as Element).closest<HTMLElement>('.prod-card');
+      if (swiped) { e.preventDefault(); swiped = false; return; }
+      if (!card || !card.classList.contains('is-side')) return;
+      e.preventDefault();
+      const i = cards.indexOf(card);
+      move(i >= 0 && slotOf(i) < 0 ? -1 : 1);
+    }, true);
+    row.addEventListener('keydown', function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); move(1); }
+    });
+    // A swipe sideways (finger or mouse) moves by a screenful; a vertical one scrolls the page.
+    let downX = 0, downY = 0, down = false;
+    row.addEventListener('pointerdown', function (e) { down = true; swiped = false; downX = e.clientX; downY = e.clientY; });
+    row.addEventListener('pointerup', function (e) {
+      if (!down) return;
+      down = false;
+      const dx = e.clientX - downX, dy = e.clientY - downY;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        swiped = true;
+        move(dx < 0 ? 1 : -1);
+      }
+    });
+    row.addEventListener('pointercancel', function () { down = false; });
+    row.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+    window.addEventListener('resize', setup);
+    // Card heights settle once the fonts are in.
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (box.classList.contains('is-looping')) place(false); });
+    setup();
   });
 }
 
@@ -382,7 +724,7 @@ export function initSite() {
   heroBind();
   cycleBind();
   newsletterBind();
-  reelBind();
+  ringBind();
   carouselBind();
   reveal();
 }

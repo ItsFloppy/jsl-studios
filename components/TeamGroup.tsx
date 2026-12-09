@@ -55,8 +55,8 @@ export function TeamGroup({ group, index }: { group: Group; index: number }) {
 
 /**
  * A long list kept short: the first member with their role (the chairman), then everyone
- * else as a grid of names. No bio: hovering a name that has a portrait shows it in the
- * viewer (.board-person, lib/behaviors/about.ts); the others stay plain names.
+ * else as a grid of names. Names only: no portrait or bio, and nothing on hover, since the
+ * board's portraits are not all there.
  */
 function CompactGroup({ group, index }: { group: Group; index: number }) {
   const [lead, ...others] = group.members
@@ -65,27 +65,15 @@ function CompactGroup({ group, index }: { group: Group; index: number }) {
       <div className="team-group-head">
         <h2>{group.title}</h2>
       </div>
-      <div
-        className={`board-lead${lead.photo ? ' board-person' : ''}`}
-        data-reveal=""
-        data-name={lead.name}
-        data-role={lead.role}
-        data-photo={photoOf(lead)}
-      >
+      <div className="board-lead" data-reveal="">
         <span className="t-name">{lead.name}</span>
         <span className="t-role">{lead.role}</span>
       </div>
       {others.length > 0 && (
         <ul className="board-names" data-reveal="" data-delay="80">
-          {others.map((m) =>
-            m.photo ? (
-              <li key={m.name} className="board-person" data-name={m.name} data-role={m.role} data-photo={photoOf(m)}>
-                {m.name}
-              </li>
-            ) : (
-              <li key={m.name}>{m.name}</li>
-            ),
-          )}
+          {others.map((m) => (
+            <li key={m.name}>{m.name}</li>
+          ))}
         </ul>
       )}
       <div className="team-group-end"></div>

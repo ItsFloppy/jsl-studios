@@ -40,6 +40,7 @@ Without `NEXT_PUBLIC_SANITY_PROJECT_ID` the site still runs, entirely on the sta
 | `npm run content:v2` | Dry run of the V2 content update; `npm run content:v2 -- --yes` applies it (see below) |
 | `npm run content:v3` | Same for the V3 content update |
 | `npm run content:v4` | Same for the V4 content update |
+| `npm run content:v5` | Same for the V5 content update (home carousel into Sanity) |
 
 ## Editing content
 
@@ -112,11 +113,20 @@ before or after the deploy. Already applied: it now refuses to write again.
 Studio has no value) and the team order. Deploy the code first, then `npm run content:v4`
 (dry run) and `npm run content:v4 -- --yes`.
 
+### V5 content update
+
+The home carousel moves into Sanity (type `homeFrame`, "Accueil → Carrousel" in the Studio:
+an image and a title, used as its alt text).
+`scripts/content-v5.ts` creates one document per image of `lib/data.ts` and uploads the images;
+it does nothing if any frame is already in the dataset. Until then the home page keeps showing
+the frames of `lib/data.ts`. Deploy the code first, then `npm run content:v5` (dry run) and
+`npm run content:v5 -- --yes`.
+
 ## Layout
 
 | Path | What it is |
 | --- | --- |
-| `app/(site)/page.tsx` → `/` | Home: split hero, "who we are", frame reel, newsletter, contact |
+| `app/(site)/page.tsx` → `/` | Home: split hero, "who we are", frame ring (Sanity), newsletter, contact |
 | `app/(site)/studios/page.tsx` → `/studios` | Feature films (Sanity) |
 | `app/(site)/productions/page.tsx` → `/productions` | Production projects by category (Sanity) |
 | `app/(site)/about/page.tsx` → `/about` | Four tabs: story, team (Sanity), network (Sanity), contact |
@@ -130,7 +140,7 @@ Studio has no value) and the team order. Deploy the code first, then `npm run co
 | `lib/data.ts`, `lib/types.ts` | Static fallback content, and the shapes pages render |
 | `lib/behaviors/` | The page scripts (hero, reveal, cycling stills, tabs, team viewer, mosaic) |
 | `sanity/` | Studio schema, structure and navbar; `sanity.config.ts` at the root |
-| `scripts/seed.ts`, `content-v2.ts`, `content-v3.ts` | Dataset seed, V2 and V3 content updates (`shared.ts`: their client and document IDs) |
+| `scripts/seed.ts`, `content-v2.ts` … `content-v5.ts` | Dataset seed and content updates (`shared.ts`: their client, image uploads and document IDs) |
 | `public/` | Fonts, images (crops, team portraits, partner logos, the header and footer logo) |
 | `next.config.ts` | Security headers, cache headers, redirects from the old `.html` URLs, image sources |
 | `netlify/edge-functions/` | Rate limit of the newsletter route |
@@ -178,8 +188,17 @@ Behaviour ported from the design's component class:
   card is on screen (the two-image opacity swap of the design), pausing off screen and in a
   hidden browser tab; each fade starts once the next still is decoded. Reduced motion keeps
   the first still.
-- **Frame reel**: the home page marquee pauses while off screen and stands still under
-  `prefers-reduced-motion`.
+- **Frame ring**: the home carousel lays its frames on the inside of a cylinder (far and
+  small in front, near and turned at the edges), sized from the screen's width, repeating the
+  frames when there are too few to close the ring. The frame coming in front widens step by
+  step from upright (4:5, cut down to its focal point) to 16:9. The ring turns slowly by
+  itself, slower under the pointer, can be dragged (mouse or finger) and coasts on release. It
+  stops off screen and in a hidden tab, and only turns by hand under `prefers-reduced-motion`.
+- **Productions carousels**: a row shows `--n` large cards and, when it holds more, one small
+  faded card on each side (the previous and the next), with the arrows over them. The arrows,
+  a click on a small card, a swipe or the arrow keys move it by a screenful, in a loop (enough
+  copies of the cards for those wrapping round to do it out of sight). A row that fits is a
+  plain row, with no arrows.
 - **Team credits** (`lib/behaviors/about.ts`): a sticky portrait viewer; hovering or focusing a
   name swaps the portrait, clicking opens the bio, and a "Learn more" label on the portrait
   says so while the person shown has one. On a phone the viewer sits above the list, and a
@@ -191,7 +210,8 @@ Behaviour ported from the design's component class:
   filter change, as in the design. With the content seeded before V2, the layout was
   identical, tile for tile, to the static site's for all eight filters (V2 moved Dutchess
   Management out to the institutional partners' row). A partner without a site is a plain tile,
-  not a link.
+  not a link. The column count comes from `--cols` in `site.css`: 6, then 4 on a tablet and 3 on
+  a phone, where the tiles are repacked (the widest narrowed to leave a column free).
 
 Accessibility additions: the About tabs follow the ARIA tabs pattern (`role="tablist"`,
 `aria-selected`, panels labelled by their tab, only the selected tab in the Tab order, arrow
@@ -297,8 +317,8 @@ to v5. They go away with upstream updates. To see what ships, use `npm audit --o
 
 In the Studio, once seeded:
 
-- **Missing portraits:** Marvin Jay Levy, Perry Katz, Martin Weisberg, Marc Jacobson (board
-  members show by name only and need none).
+- **Missing portraits:** Marvin Jay Levy, Perry Katz, Martin Weisberg, Marc Jacobson (the
+  board shows names only, with no portrait on hover, and needs none).
 - **Missing bios:** John Dima, Emma Kremer, Marvin Jay Levy, Perry Katz, Martin Weisberg,
   Marc Jacobson.
 - **Name spellings to confirm:** "Louise Vilepellet" (her bio says Villepelet), "Theodore

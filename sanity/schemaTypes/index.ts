@@ -3,6 +3,7 @@ import { teamMember } from './objects/teamMember'
 
 // Documents
 import { film } from './film'
+import { homeFrame } from './homeFrame'
 import { networkSector } from './networkSector'
 import { partner } from './partner'
 import { person } from './person'
@@ -18,6 +19,7 @@ export const schemaTypes = [
   // objects
   teamMember,
   // documents
+  homeFrame,
   film,
   productionCategory,
   productionProject,

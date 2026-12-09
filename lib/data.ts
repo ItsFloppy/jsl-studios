@@ -11,7 +11,31 @@
 // trailers, the Planet of the Astronauts rating. (Board members show no bio, only their
 // portrait.)
 
-import type { Film, NetworkSector, ProductionCategory, TeamGroup, TeamMember } from './types'
+import type { Film, HomeFrame, NetworkSector, ProductionCategory, TeamGroup, TeamMember } from './types'
+
+// ─── Home ───────────────────────────────────────────────────────────────────
+
+const frame = (file: string, alt: string): HomeFrame => ({ image: { src: `/assets/crop/${file}.webp`, alt } })
+
+/** The home page carousel, in order. */
+export const HOME_FRAMES_STATIC: HomeFrame[] = [
+  frame('feat-dungeon-two', 'Back to the Present!'),
+  frame('fash-red-suit', 'Fashion film — LAQUAN SMITH'),
+  frame('feat-tgr-nyc', 'The Greatest Race'),
+  frame('fash-runway-dark', 'Fashion film — GFC FW26'),
+  frame('feat-friar-cardinal', 'Back to the Present!'),
+  frame('fash-hats-trio', 'Fashion film — GFC SS27'),
+  frame('feat-astronaut-shore', 'Planet of the Astronauts'),
+  frame('feat-tall-ship', 'Selected frame'),
+  frame('fash-kid-runway', 'Fashion film — GFC FW26'),
+  frame('bts-steadicam-nyc', 'On set — fashion film'),
+  frame('feat-underwater', 'Back to the Present!'),
+  frame('feat-cigarette-man', 'Back to the Present!'),
+  frame('fash-hats-crew', 'Fashion film — GFC SS27'),
+  frame('feat-hiding-field', 'Back to the Present!'),
+  frame('bts-apartment-shoot', 'Fashion film — PUBLIC SERV-CE'),
+  frame('feat-cowgirls', 'Selected frame'),
+]
 
 export const FILMS_STATIC: Film[] = [
   {

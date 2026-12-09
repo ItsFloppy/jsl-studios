@@ -35,17 +35,21 @@ export default async function ProductionPage() {
           <div key={category.id} className="prod-group">
             <div className="prod-group-head" data-reveal="">
               <h2>{category.title}</h2>
-              {/* Shown by lib/behaviors/site.ts when the row overflows. */}
-              <div className="prod-nav" data-carousel-nav="" hidden>
-                <button type="button" data-carousel-prev="" aria-label={`Previous ${category.title}`}>←</button>
-                <button type="button" data-carousel-next="" aria-label={`Next ${category.title}`}>→</button>
-              </div>
             </div>
-            <div className={`prod-row per-${category.perRow}`} data-carousel="" data-reveal="" role="group" aria-label={category.title} tabIndex={0}>
-              {category.projects.map((project, i) => (
-                // Only the first row's first screenful is above the fold: the rest load lazily.
-                <ProdCard key={project.id} project={project} label={category.label} perRow={category.perRow} eager={ci === 0 && i < category.perRow} />
-              ))}
+            <div className={`prod-carousel per-${category.perRow}`} data-reveal="">
+              <div className="prod-row" data-carousel="" role="group" aria-label={category.title} tabIndex={0}>
+                {category.projects.map((project, i) => (
+                  // Only the first row's first screenful is above the fold: the rest load lazily.
+                  <ProdCard key={project.id} project={project} label={category.label} perRow={category.perRow} eager={ci === 0 && i < category.perRow} />
+                ))}
+              </div>
+              {/* Shown by lib/behaviors/site.ts once the row overflows, which also makes it loop. */}
+              <button type="button" className="prod-nav prev" data-carousel-prev="" aria-label={`Previous ${category.title}`}>
+                <Chevron d="M15 4 7 12l8 8" />
+              </button>
+              <button type="button" className="prod-nav next" data-carousel-next="" aria-label={`Next ${category.title}`}>
+                <Chevron d="m9 4 8 8-8 8" />
+              </button>
             </div>
           </div>
         ))}
@@ -53,5 +57,13 @@ export default async function ProductionPage() {
 
       <Behaviors />
     </PageShell>
+  )
+}
+
+function Chevron({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" width={24} height={24} fill="none" stroke="currentColor" strokeWidth={1.2} aria-hidden="true" focusable="false">
+      <path d={d} />
+    </svg>
   )
 }

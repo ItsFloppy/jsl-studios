@@ -25,6 +25,7 @@ and copy it, unless a constraint below says otherwise.
 | `npm run content:v2` | Dry run of `scripts/content-v2.ts` (V2 content, already applied: refuses to write again) |
 | `npm run content:v3` | Same for `scripts/content-v3.ts` (V3 content, already applied) |
 | `npm run content:v4` | Dry run of `scripts/content-v4.ts` (cards per row on /productions, team order); `-- --yes` writes, after the deploy |
+| `npm run content:v5` | Dry run of `scripts/content-v5.ts` (home carousel → `homeFrame` documents); `-- --yes` writes, after the deploy |
 
 ## Environment
 
@@ -39,7 +40,7 @@ and copy it, unless a constraint below says otherwise.
 
 | Route | Source | Rendering |
 | --- | --- | --- |
-| `/` | static copy | static |
+| `/` | `getHomeFrames()` (carousel), static copy | ISR 60 s |
 | `/studios` | `getFilms()` | ISR 60 s |
 | `/productions` | `getProductionCategories()` | ISR 60 s |
 | `/about` | `getTeamGroups()`, `getNetwork()` | ISR 60 s |
@@ -53,7 +54,7 @@ and copy it, unless a constraint below says otherwise.
 
 ## Sanity
 
-- Types: `film`, `productionCategory`, `productionProject`, `person`, `teamGroup` (members are
+- Types: `homeFrame` (home carousel), `film`, `productionCategory`, `productionProject`, `person`, `teamGroup` (members are
   `teamMember` objects: person reference + role; `compact` shows names only, for the board),
   `networkSector` (`highlight` puts its partners in a row above the mosaic, out of the
   filters), `partner`. Every ordered type

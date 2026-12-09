@@ -1,5 +1,6 @@
 /**
- * Fills a fresh Sanity dataset with the site's current content (lib/data.ts): films,
+ * Fills a fresh Sanity dataset with the site's current content (lib/data.ts): the home
+ * carousel, films,
  * production categories and projects, people and team groups, network sectors and
  * partners, with their images uploaded from public/.
  *
@@ -13,39 +14,10 @@
  * Needs NEXT_PUBLIC_SANITY_PROJECT_ID, NEXT_PUBLIC_SANITY_DATASET and SANITY_API_TOKEN
  * (an Editor token) in .env.local.
  */
-import { createReadStream, existsSync } from 'node:fs'
-import { basename, join } from 'node:path'
 import type { SanityDocumentStub } from '@sanity/client'
 import { FILMS_STATIC, NETWORK_STATIC, PRODUCTION_STATIC, TEAM_STATIC } from '../lib/data'
-import { stillAlt, type Film, type SiteImage } from '../lib/types'
-import { client, dataset, ids, ordre, projectId, ref, write } from './shared'
-
-// ─── Images ─────────────────────────────────────────────────────────────────
-
-const uploaded = new Map<string, string>()
-
-/** Uploads a /public image once per run and returns its asset ID (a placeholder in dry runs). */
-async function asset(src: string): Promise<string> {
-  const cached = uploaded.get(src)
-  if (cached) return cached
-  const file = join(process.cwd(), 'public', src)
-  if (!existsSync(file)) throw new Error(`missing image ${file}`)
-  const id = write
-    ? (await client.assets.upload('image', createReadStream(file), { filename: basename(file) }))._id
-    : `dry-run:${src}`
-  uploaded.set(src, id)
-  return id
-}
-
-/** An image field. The alt is stored only when it differs from what the site derives
- *  on its own, so the Studio shows a value only where one was deliberately set. */
-async function image(img: SiteImage, defaultAlt?: string) {
-  return {
-    _type: 'image' as const,
-    asset: ref(await asset(img.src)),
-    ...(img.alt && img.alt !== defaultAlt ? { alt: img.alt } : {}),
-  }
-}
+import { stillAlt, type Film } from '../lib/types'
+import { asset, client, dataset, homeFrameDocuments, ids, image, ordre, projectId, ref, uploaded, write } from './shared'
 
 // ─── Documents ──────────────────────────────────────────────────────────────
 
@@ -67,7 +39,7 @@ function filmFacts(f: Film) {
 }
 
 async function buildDocuments(): Promise<SanityDocumentStub[]> {
-  const docs: SanityDocumentStub[] = []
+  const docs: SanityDocumentStub[] = await homeFrameDocuments()
 
   for (const [i, f] of FILMS_STATIC.entries()) {
     docs.push({

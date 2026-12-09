@@ -1,12 +1,13 @@
 import type { SanityImageSource } from '@sanity/image-url'
 import { PHASE_PRODUCTION_BUILD } from 'next/constants'
-import { FILMS_STATIC, NETWORK_STATIC, PRODUCTION_STATIC, TEAM_STATIC } from './data'
+import { FILMS_STATIC, HOME_FRAMES_STATIC, NETWORK_STATIC, PRODUCTION_STATIC, TEAM_STATIC } from './data'
 import { isSanityConfigured, sanityClient } from './sanity.client'
 import { croppedUrl, fullUrl } from './sanity.image'
 import {
   RELATIONSHIPS,
   stillAlt,
   type Film,
+  type HomeFrame,
   type NetworkSector,
   type Partner,
   type PerRow, ProductionCategory,
@@ -89,6 +90,37 @@ const hasAsset = (img: RawImage): img is NonNullable<RawImage> => {
 function cropped(img: RawImage, size: { width: number; height: number }, defaultAlt: string): SiteImage | undefined {
   if (!hasAsset(img)) return undefined
   return { src: croppedUrl(img, size.width, size.height), alt: str(img.alt) ?? defaultAlt }
+}
+
+// Where the editor's focal point lands across a 16:9 frame cut from the image, in percent: the
+// home carousel shows the frame upright, cut down to that point, until it comes in front. Sanity
+// cuts the frame from the editor's crop, centred on the focal point as far as the edges allow.
+// The image's size is in its asset ID (image-<hash>-<w>x<h>-<ext>).
+function focusAcross(img: NonNullable<RawImage>, frame: { width: number; height: number }): number | undefined {
+  const fields = img as { asset?: { _ref?: string }; hotspot?: { x?: unknown }; crop?: Record<string, number | undefined> }
+  const ref = fields.asset?._ref ?? ''
+  const dims = /-(\d+)x(\d+)-[a-z0-9]+$/.exec(ref)
+  const spot = fields.hotspot
+  if (!dims || typeof spot?.x !== 'number') return undefined
+  const crop = fields.crop ?? {}
+  const l = crop.left ?? 0, r = crop.right ?? 0
+  const w = +dims[1] * (1 - l - r), h = +dims[2] * (1 - (crop.top ?? 0) - (crop.bottom ?? 0))
+  if (!(w > 0 && h > 0)) return undefined
+  const x = ((spot.x - l) / (1 - l - r)) * w
+  const fw = Math.min(w, (h * frame.width) / frame.height)
+  const left = Math.min(Math.max(x - fw / 2, 0), w - fw)
+  return Math.round(Math.min(100, Math.max(0, ((x - left) / fw) * 100)))
+}
+
+function normaliseHomeFrames(raw: unknown): HomeFrame[] {
+  return list(raw).flatMap((r) => {
+    const f = r as Record<string, unknown>
+    const caption = str(f.caption) ?? 'JSL Studios — frame'
+    const img = f.image as RawImage
+    const image = cropped(img, STILL, caption)
+    if (!image || !hasAsset(img)) return []
+    return [{ image, focusX: focusAcross(img, STILL) }]
+  })
 }
 
 function normaliseFilms(raw: unknown): Film[] {
@@ -206,6 +238,15 @@ function normaliseNetwork(raw: unknown): NetworkSector[] {
 }
 
 // ─── Queries ────────────────────────────────────────────────────────────────
+
+export function getHomeFrames(): Promise<HomeFrame[]> {
+  return fetchOr(
+    'home',
+    `*[_type == "homeFrame"] | ${ORDER} { caption, "image": image${IMAGE_PROJ} }`,
+    normaliseHomeFrames,
+    HOME_FRAMES_STATIC,
+  )
+}
 
 export function getFilms(): Promise<Film[]> {
   return fetchOr(

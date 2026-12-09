@@ -188,7 +188,7 @@ réservée aux moments de marque. Les deux sont auto-hébergées (RGPD : aucun a
 | --- | --- | --- | --- |
 | **Usage** | **Syne** (sans-serif géométrique, légèrement irrégulière) | 400 → 800 | Tout le reste : titres, texte, navigation, boutons |
 | **Signature** | **Cormorant Garamond Italic** (serif) | 300, 400 | Citations, titres de films et de projets, phrases de clôture |
-| Données | Monospace système (`ui-monospace`, Menlo, Consolas) | — | Métadonnées : rôles, années, adresses, téléphones, crédits |
+| Données | Les deux mêmes, sans troisième police | — | Crédits et rôles (noms, fonctions) en Cormorant Garamond Italic ; informations pratiques (adresses, téléphones, saisons, mentions) en Syne petit corps |
 
 Alternatives documentées pour Syne (planche direction 3) : Space Grotesk, Urbanist. Elles ne sont
 pas chargées sur le site ; ne pas les employer sans décision.

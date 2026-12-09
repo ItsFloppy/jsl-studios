@@ -23,7 +23,6 @@
   --line-soft: rgba(10, 10, 10, .1);
   --ink-72: rgba(10, 10, 10, .72);
   --ink-45: rgba(10, 10, 10, .45);
-  --mono: ui-monospace, Menlo, Consolas, monospace;
   --serif: 'Cormorant Garamond', serif;
   --ease: cubic-bezier(.16, 1, .3, 1);
   --accent: var(--gold);
@@ -67,7 +66,6 @@ button, input { font-family: inherit; }
 img { max-width: 100%; }
 
 @keyframes jslPageIn { from { opacity: 0 } to { opacity: 1 } }
-@keyframes jslMarquee { from { transform: translate3d(0, 0, 0) } to { transform: translate3d(-50%, 0, 0) } }
 
 main { animation: jslPageIn .45s ease both; }
 
@@ -253,31 +251,27 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 @media (max-width: 719px) { .home-intro-copy { text-align: left; } }
 .home-intro-quote { margin: 0; font-family: var(--serif); font-style: italic; font-weight: 300; font-size: clamp(24px, 2.8vw, 38px); line-height: 1.2; color: var(--ink-72); }
 
-.reel-sec { position: relative; background: var(--paper); color: var(--ink); overflow: hidden; padding: clamp(40px, 5vw, 72px) 0; }
-.reel-head { display: flex; align-items: center; gap: 12px; max-width: 1440px; margin: 0 auto clamp(26px, 3vw, 44px); padding: 0 var(--gutter); }
-.reel { display: flex; width: max-content; animation: jslMarquee 46s linear infinite; }
-.reel.is-paused { animation-play-state: paused; }
-/* After the .reel rule, so it wins: with reduced motion the strip simply stands still. */
-@media (prefers-reduced-motion: reduce) { .reel { animation: none; } }
-.reel-item { display: flex; flex-direction: column; gap: 12px; width: clamp(230px, 24vw, 380px); margin-right: clamp(12px, 1.4vw, 22px); flex: none; }
-.reel-tile { position: relative; aspect-ratio: 16/9; background: #F1EFEC; border: 1px solid var(--line-soft); overflow: hidden; display: flex; align-items: flex-end; }
-.reel-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* Per-still vertical framing (was an inline style="object-position:…"). */
-.reel-tile .op-22 { object-position: 50% 22%; }
-.reel-tile .op-26 { object-position: 50% 26%; }
-.reel-tile .op-30 { object-position: 50% 30%; }
-.reel-tile .op-34 { object-position: 50% 34%; }
-.reel-tile .op-40 { object-position: 50% 40%; }
-.reel-tile .op-45 { object-position: 50% 45%; }
-.reel-cap { display: flex; align-items: flex-start; gap: 10px; }
-.reel-cap i { width: 16px; height: 2px; margin-top: 7px; flex: none; background: var(--gold); }
-.reel-cap i.sky { background: var(--sky); }
-.reel-cap span { font-size: 11px; font-weight: 600; letter-spacing: .16em; line-height: 1.5; text-transform: uppercase; text-wrap: pretty; }
-.reel-fade-l, .reel-fade-r { position: absolute; top: 0; bottom: 0; width: clamp(40px, 8vw, 140px); pointer-events: none; }
-.reel-fade-l { left: 0; background: linear-gradient(90deg, var(--paper), rgba(255, 255, 255, 0)); }
-.reel-fade-r { right: 0; background: linear-gradient(270deg, var(--paper), rgba(255, 255, 255, 0)); }
+.reel-sec { position: relative; background: var(--paper); color: var(--ink); overflow: hidden; padding: 0; margin: 3em 0; }
+/* The frames on the inside of a cylinder, seen from within: small and far in the middle,
+   near and turned towards the centre at the edges; the frame in front widens to 16:9.
+   lib/behaviors/site.ts sizes the ring from the screen, places each card and turns it
+   (.is-3d); until then, a plain row. */
+.ring { position: relative; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.ring.is-3d { cursor: grab; }
+.ring.is-dragging { cursor: grabbing; }
+.ring-stage { display: flex; justify-content: center; gap: 14px; overflow: hidden; padding: 0 var(--gutter); }
+.ring.is-3d .ring-stage { display: block; position: relative; padding: 0; perspective-origin: 50% 50%; }
+.ring-card {
+  position: relative; flex: none; margin: 0; width: clamp(150px, 17vw, 260px); aspect-ratio: 4/5;
+  overflow: hidden; border-radius: clamp(8px, .9vw, 14px); background: var(--tile);
+  backface-visibility: hidden;
+}
+.ring-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
+/* In 3D every card is a 16:9 box; a clip-path shows its upright part, the image shifted under
+   it to keep the focal point in view. Neither moves the layout, so the turn stays smooth. */
+.ring.is-3d .ring-card { position: absolute; left: 50%; top: 50%; aspect-ratio: auto; overflow: visible; border-radius: 0; background: none; will-change: transform, clip-path; }
+.ring.is-3d .ring-card img { will-change: transform; }
 
-.home-quote-sec { border-top: 1px solid var(--line-soft); }
 .home-quote-inner { padding-top: clamp(60px, 7.5vw, 120px); padding-bottom: clamp(60px, 7.5vw, 120px); display: flex; flex-direction: column; align-items: center; gap: clamp(20px, 2.4vw, 34px); text-align: center; }
 .home-quote { margin: 0; max-width: 18ch; font-family: var(--serif); font-style: italic; font-weight: 300; font-size: clamp(38px, 6.4vw, 96px); line-height: 1.02; letter-spacing: -.02em; text-wrap: balance; }
 .home-quote-bar { width: 46px; height: 2px; background: var(--gold); }
@@ -326,7 +320,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
   .contact-city, .contact-city.no-edge { border-right: 0; padding-right: 0; border-top: 1px solid var(--ink-72); }
 }
 .contact-city-name { font-size: clamp(20px, 2vw, 26px); font-weight: 600; letter-spacing: -.01em; }
-.contact-city-meta { display: flex; flex-direction: column; gap: 5px; font-family: var(--mono); font-size: 10.5px; line-height: 1.7; letter-spacing: .06em; color: var(--ink-45); }
+.contact-city-meta { display: flex; flex-direction: column; gap: 5px; font-size: 12px; line-height: 1.7; letter-spacing: .02em; color: var(--ink-45); }
 
 /* ---------- Studios page ---------- */
 
@@ -382,7 +376,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .feature-facts { position: relative; width: 100%; display: flex; flex-direction: column; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
 .feature-fact { display: flex; flex-direction: column; gap: 5px; }
 .feature-fact dt { font-size: 9.5px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: rgba(10, 10, 10, .66); }
-.feature-fact dd { margin: 0; font-family: var(--mono); font-size: 10.5px; color: var(--ink-45); }
+.feature-fact dd { margin: 0; font-family: var(--serif); font-style: italic; font-size: 16px; line-height: 1.35; color: var(--ink-72); }
 .feature-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .btn-arrow { font-size: 12px; }
 
@@ -405,40 +399,62 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .prod-group { display: flex; flex-direction: column; gap: clamp(20px, 2.6vw, 36px); }
 .prod-group-head { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
 .prod-group-head h2 { margin: 0; font-size: clamp(22px, 2.4vw, 32px); font-weight: 500; letter-spacing: -.02em; }
-/* A row of cards that scrolls sideways (lib/behaviors/site.ts drives the arrows). --n is how
-   many cards show: 2, 3 or 4 by section on a desktop. Narrower, a part of the next card
-   shows, as a hint that the row moves. */
-.prod-row {
-  --n: 3; --gap: clamp(14px, 2vw, 32px);
-  display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n));
-  column-gap: var(--gap); overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
-  scrollbar-width: none;
+/* A row of projects (lib/behaviors/site.ts): --n large cards in the middle and, when there are
+   more, one small faded card on each side, the previous and the next, with the arrows over
+   them. It loops. --side is the room kept on each side for the small cards, which run on into
+   the page gutter. Without script, or when the cards all fit, a plain row of --n columns. */
+.prod-carousel {
+  --n: 3; --gap: clamp(14px, 2vw, 32px); --side: clamp(28px, 7vw, 140px);
+  position: relative; container-type: inline-size;
 }
-.prod-row::-webkit-scrollbar { display: none; }
-.prod-row > * { scroll-snap-align: start; min-width: 0; }
-.prod-row:focus-visible, .prod-row .prod-card:focus-visible { outline-offset: -2px; }
-.prod-row.per-2 { --n: 2; }
-.prod-row.per-4 { --n: 4; }
-.prod-row.per-4 .prod-title { font-size: clamp(19px, 1.7vw, 24px); }
+.prod-carousel.per-2 { --n: 2; }
+.prod-carousel.per-4 { --n: 4; }
+.prod-carousel.per-4 .prod-title { font-size: clamp(19px, 1.7vw, 24px); }
 @media (max-width: 1000px) {
-  .prod-row { --n: 2.2; }
-  .prod-row.per-2 { --n: 1.35; }
-  .prod-row.per-4 { --n: 3.1; }
+  .prod-carousel { --n: 2; }
+  .prod-carousel.per-2 { --n: 1; }
+  .prod-carousel.per-4 { --n: 3; }
 }
 @media (max-width: 600px) {
-  .prod-row { --n: 1.35; }
-  .prod-row.per-2 { --n: 1.08; }
-  .prod-row.per-4 { --n: 1.7; }
+  .prod-carousel, .prod-carousel.per-2, .prod-carousel.per-4 { --n: 1; }
 }
-.prod-nav { display: flex; gap: 8px; align-self: center; }
-.prod-nav[hidden] { display: none; }
-.prod-nav button {
-  appearance: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%;
-  background: transparent; color: var(--ink); font: inherit; font-size: 15px; line-height: 1; cursor: pointer;
-  transition: border-color .4s, background-color .4s, opacity .4s;
+/* The small cards reach past the content into the gutter: the page must not scroll sideways. */
+[data-page="productions"] main { overflow-x: clip; }
+.prod-row {
+  display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - (var(--n) - 1) * var(--gap)) / var(--n));
+  column-gap: var(--gap); overflow: hidden;
 }
-.prod-nav button:hover { border-color: var(--sky); background: var(--sky); }
-.prod-nav button[aria-disabled="true"] { opacity: .3; cursor: default; border-color: var(--line); background: transparent; }
+.prod-row > * { min-width: 0; }
+.prod-row:focus-visible, .prod-row .prod-card:focus-visible { outline-offset: -2px; }
+/* Laid out by script: every card placed by a transform, at the large cards' width. */
+.prod-carousel.is-looping .prod-row { display: block; position: relative; overflow: visible; padding: 0 var(--side); touch-action: pan-y; }
+.prod-carousel.is-looping .prod-card {
+  position: absolute; top: 0; left: 0;
+  transition: transform .85s var(--ease), opacity .6s var(--ease), scale .5s var(--ease), border-color .6s var(--ease);
+}
+.prod-carousel .prod-card.is-side { opacity: .32; cursor: pointer; }
+.prod-carousel .prod-card.is-side:hover { opacity: .62; scale: 1.06; border-bottom-color: var(--prod-line); }
+.prod-carousel .prod-card.is-side:hover .prod-arrow { color: var(--prod-line); transform: none; }
+.prod-carousel .prod-card.is-off { opacity: 0; pointer-events: none; }
+/* The arrows over the small cards, level with the middle of the thumbnails: a large card is
+   (100cqw - 2 sides - (n - 1) gaps) / n wide, its 16:9 thumbnail 9/16 of that. On a phone the
+   small cards are tapped or the row swiped. */
+.prod-nav {
+  display: none; position: absolute; z-index: 2;
+  top: calc((100cqw - 2 * var(--side) - (var(--n) - 1) * var(--gap)) / var(--n) * 9 / 32);
+  width: var(--side); height: 72px; margin-top: -36px; padding: 0;
+  align-items: center; justify-content: center;
+  appearance: none; border: 0; background: none; color: var(--ink); cursor: pointer;
+  transition: color .4s, transform .5s var(--ease);
+}
+.prod-nav svg { width: clamp(22px, 2.2vw, 34px); height: auto; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .9)); }
+.prod-nav.prev { left: 0; }
+.prod-nav.next { right: 0; }
+.prod-carousel.is-looping .prod-nav { display: flex; }
+.prod-nav:hover { color: var(--sky); }
+.prod-nav.prev:hover { transform: translateX(-3px); }
+.prod-nav.next:hover { transform: translateX(3px); }
+@media (max-width: 600px) { .prod-carousel.is-looping .prod-nav { display: none; } }
 .prod-card {
   /* The bottom rule's grey, which the arrow shares. */
   --prod-line: rgba(10, 10, 10, .12);
@@ -462,7 +478,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .prod-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
 .prod-client { font-size: 10.5px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: rgba(10, 10, 10, .66); }
 .prod-title { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.05; }
-.prod-meta { font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; color: var(--ink-45); }
+.prod-meta { font-size: 11px; letter-spacing: .04em; color: var(--ink-45); }
 
 /* ---------- About page ---------- */
 
@@ -595,7 +611,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .team-portrait .portrait-layer.prev { opacity: 1; z-index: 1; transition: none; }
 .team-portrait .portrait-layer.active { opacity: 1; z-index: 2; pointer-events: auto; }
 .team-portrait .portrait-layer img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.portrait-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--tile); font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; color: var(--ink-45); text-align: center; padding: 12px; }
+.portrait-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--tile); font-size: 11px; letter-spacing: .04em; color: var(--ink-45); text-align: center; padding: 12px; }
 .team-bio {
   position: absolute; inset: 0; z-index: 2; background: rgba(10, 10, 10, .78); color: var(--tile);
   opacity: 0; pointer-events: none; transition: opacity .4s ease;
@@ -608,9 +624,10 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .team-bio > :first-child { margin-top: auto; }
 .team-bio.open { opacity: 1; pointer-events: auto; }
 .team-bio-name { font-size: clamp(18px, 1.8vw, 26px); font-weight: 500; letter-spacing: -.02em; line-height: 1.1; }
-.team-bio-role, .team-bio-close { font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; color: rgba(242, 241, 239, .6); }
+.team-bio-role { font-family: var(--serif); font-style: italic; font-size: 16px; color: rgba(242, 241, 239, .7); }
+.team-bio-close { font-size: 11px; letter-spacing: .04em; color: rgba(242, 241, 239, .6); }
 .team-bio-text { margin: 0; font-size: clamp(12.5px, .92vw, 14px); line-height: 1.5; text-wrap: pretty; }
-.team-viewer-meta { display: flex; justify-content: space-between; gap: 12px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; color: var(--ink-45); }
+.team-viewer-meta { display: flex; justify-content: space-between; gap: 12px; font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--ink-72); }
 
 .team-lists { flex: 2 1 400px; display: flex; flex-direction: column; gap: clamp(36px, 4vw, 56px); }
 .ceo-block { display: flex; flex-direction: column; gap: 18px; }
@@ -634,20 +651,17 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
    inset, since the row runs the full width of its column. */
 .team-row:focus-visible { outline: 2px solid var(--sky); outline-offset: -2px; }
 .team-row .t-name, .board-lead .t-name { font-size: clamp(17px, 1.6vw, 23px); font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
-.team-row .t-role, .board-lead .t-role { font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; color: var(--ink-45); text-align: right; }
+.team-row .t-role, .board-lead .t-role { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--ink-72); text-align: right; }
 /* The role and "Learn more about …" share one cell: hovering a row with a bio swaps them
    (the viewer's caption still shows the role). Only for a mouse: on touch, a tap opens the
    bio straight away. */
 .team-row .t-side { display: grid; justify-items: end; }
 .team-row .t-side > * { grid-area: 1 / 1; transition: opacity .25s ease; }
-.team-row .t-more { opacity: 0; font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; color: var(--ink); text-align: right; white-space: nowrap; }
+.team-row .t-more { opacity: 0; font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--ink); text-align: right; white-space: nowrap; }
 @media (hover: hover) {
   .team-row:hover .t-more, .team-row:focus-visible .t-more { opacity: 1; }
   .team-row:hover .t-role:has(+ .t-more), .team-row:focus-visible .t-role:has(+ .t-more) { opacity: 0; }
 }
-/* Board names with a portrait show it in the viewer on hover (lib/behaviors/about.ts). */
-.board-person { cursor: default; transition: color .2s ease; }
-.board-names .board-person:hover, .board-lead.board-person:hover .t-name { color: var(--ink); }
 .team-group-end { border-top: 1px solid var(--line); }
 /* A compact group (the board): the chairman's line, then everyone else as a grid of names. */
 .board-lead { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 14px; padding: 15px 0; }
@@ -683,24 +697,32 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 /* The filters and the mosaic they drive, kept close together. */
 .network-browse { display: flex; flex-direction: column; gap: clamp(20px, 2.4vw, 32px); }
 
-/* A highlighted sector (the institutional partners): one row of equal tiles. */
+/* A highlighted sector (the institutional partners): one row of equal cards, like the
+   mosaic's, edged in gold. */
 .partner-band { display: flex; flex-direction: column; gap: clamp(16px, 2vw, 24px); }
 .partner-band-list {
-  list-style: none; margin: 0; padding: 0;
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
-  border-top: 2px solid var(--gold); border-left: 1px solid var(--line);
+  list-style: none; margin: 0; padding: 6px 0 18px;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(8px, 1.5vw, 22px);
 }
 @media (max-width: 899px) { .partner-band-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .partner-band-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .partner-band-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
 .partner-band-list li { display: flex; }
+/* Every logo as tall as the box allows, as SFF's square one is: the same margin above and
+   below on every card, a narrow one at the sides so wide wordmarks grow too. Shadow and edge
+   in a light gold, deepening on hover. */
 .partner-band-tile {
   flex: 1; display: flex; align-items: center; justify-content: center;
-  min-height: clamp(84px, 8vw, 120px); padding: clamp(14px, 1.8vw, 24px);
-  border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
-  background: var(--paper); color: var(--ink); transition: background-color .5s;
+  height: clamp(84px, 8vw, 124px); padding: clamp(18px, 2.2vw, 32px) clamp(12px, 1.4vw, 20px);
+  background: var(--paper); color: var(--ink);
+  border: 1px solid rgba(248, 196, 58, .5); border-radius: clamp(10px, 1.1vw, 18px);
+  box-shadow: 0 1px 2px rgba(248, 196, 58, .1), 0 8px 26px rgba(248, 196, 58, .1);
+  transition: box-shadow .5s var(--ease), border-color .5s;
 }
-a.partner-band-tile:hover { background-color: var(--paper-soft); text-decoration: none; }
-.partner-band-tile img { display: block; max-width: 100%; max-height: clamp(40px, 4.2vw, 60px); object-fit: contain; }
+a.partner-band-tile:hover {
+  border-color: rgba(248, 196, 58, .8); text-decoration: none;
+  box-shadow: 0 1px 2px rgba(248, 196, 58, .18), 0 16px 40px rgba(248, 196, 58, .28);
+}
+.partner-band-tile img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
 .partner-band-tile img.invert { filter: invert(1); }
 .partner-band-name { font-size: clamp(11px, .95vw, 13px); font-weight: 700; line-height: 1.35; letter-spacing: .14em; text-align: center; text-transform: uppercase; text-wrap: balance; }
 
@@ -715,40 +737,50 @@ a.partner-band-tile:hover { background-color: var(--paper-soft); text-decoration
 .legend-pill:hover { border-color: var(--ink); }
 .legend-pill[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 
+/* Each partner on a card of its own, apart from the others, as logos on rounded white tiles
+   with a soft shadow: the mosaic breathes rather than reading as a table. */
 .network-mosaic {
-  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-auto-rows: clamp(70px, 7vw, 110px); grid-auto-flow: dense;
-  background: var(--paper); border-top: 1px solid var(--line); border-left: 1px solid var(--line);
+  --tile-gap: clamp(8px, 1.5vw, 22px);
+  --tile-pad: clamp(18px, 2.4vw, 38px);
+  /* Read by lib/behaviors/about.ts, which packs the tiles into this many columns. */
+  --cols: 6;
+  display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: clamp(78px, 8vw, 124px); grid-auto-flow: dense;
+  gap: var(--tile-gap);
+  /* Room for the shadows of the outer tiles. */
+  padding: 6px 0 18px;
 }
 .net-tile {
-  background: var(--paper); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  background: var(--paper); border-radius: clamp(10px, 1.1vw, 18px);
+  box-shadow: 0 1px 2px rgba(10, 10, 10, .04), 0 8px 26px rgba(10, 10, 10, .07);
   /* Top-left origin so the FLIP transform in lib/behaviors/about.ts (translate from the old top-left
      corner, then scale) lands exactly; the hover scale lives on .net-tile-inner. */
   position: relative; transform-origin: 0 0;
-  padding: clamp(14px, 1.8vw, 28px); display: block; color: inherit; cursor: pointer;
-  transition: background-color .5s;
+  display: block; color: inherit; cursor: pointer;
+  transition: box-shadow .5s var(--ease);
 }
-.net-tile:hover { background-color: var(--paper-soft); text-decoration: none; }
+.net-tile:hover { box-shadow: 0 1px 2px rgba(10, 10, 10, .05), 0 16px 40px rgba(10, 10, 10, .12); text-decoration: none; }
 /* A partner without a site is not a link. */
 div.net-tile { cursor: default; }
+div.net-tile:hover { box-shadow: 0 1px 2px rgba(10, 10, 10, .04), 0 8px 26px rgba(10, 10, 10, .07); }
 /* Placed by inset rather than as height: 100% of a grid item, which not every engine
-   resolves: the logo box never depends on it. The inset is the tile's padding. */
-.net-tile-inner { position: absolute; inset: clamp(14px, 1.8vw, 28px); transition: transform .5s var(--ease); }
-.net-tile:hover .net-tile-inner { transform: scale(1.04); }
+   resolves: the logo box never depends on it. The margin grows with the tile, so a large
+   tile's logo keeps air around it rather than filling it. */
+.net-tile-inner { position: absolute; inset: max(var(--tile-pad), 24%) max(var(--tile-pad), 20%); transition: transform .5s var(--ease); }
+a.net-tile:hover .net-tile-inner { transform: scale(1.05); }
 .net-tile-inner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .net-tile-name {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   text-align: center; font-size: 10.5px; font-weight: 600; letter-spacing: .1em;
   text-transform: uppercase; color: var(--ink-45); text-wrap: balance;
 }
-/* The mosaic keeps six columns at every width, because the packing in lib/behaviors/about.ts assigns
-   fixed column numbers. On a phone that leaves each tile about 55px wide, and the padding
-   was eating half of it — wide wordmarks such as Tawuniya were drawing 7px tall. Trimming
-   the padding gives the logo most of the tile back. */
+/* Fewer columns on narrower screens, so each card keeps room around its logo: four on a
+   tablet, three on a phone (lib/behaviors/about.ts repacks the tiles when this changes). */
+@media (max-width: 899px) { .network-mosaic { --cols: 4; } }
 @media (max-width: 560px) {
-  .net-tile { padding: 5px; }
-  .net-tile-inner { inset: 5px; }
-  .net-tile-name { font-size: 8px; letter-spacing: .04em; }
+  .network-mosaic { --cols: 3; --tile-gap: 10px; --tile-pad: 12px; grid-auto-rows: 76px; }
+  .net-tile { border-radius: 10px; box-shadow: 0 1px 2px rgba(10, 10, 10, .05), 0 4px 14px rgba(10, 10, 10, .08); }
+  .net-tile-name { font-size: 9px; letter-spacing: .06em; }
 }
 
 /* About — contact */
@@ -764,7 +796,7 @@ div.net-tile { cursor: default; }
 /* communication@jsl-studios.com is wider than a 320px screen. */
 @media (max-width: 400px) { .contact-card .c-mail { white-space: normal; overflow-wrap: anywhere; } }
 .contact-card:hover .c-mail { text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
-.contact-card .c-phone { font-family: var(--mono); font-size: 11px; letter-spacing: .04em; color: var(--ink-45); white-space: nowrap; }
+.contact-card .c-phone { font-size: 12px; letter-spacing: .02em; color: var(--ink-45); white-space: nowrap; }
 
 /* ---------- Justin story page ---------- */
 
@@ -772,7 +804,7 @@ div.net-tile { cursor: default; }
 .back-link {
   display: inline-block;
   padding: 0 0 clamp(28px, 3.6vw, 52px); color: rgba(10, 10, 10, .5);
-  font-family: var(--mono); font-size: 10.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+  font-size: 10.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
   transition: color .35s;
 }
 .back-link:hover { color: var(--ink); text-decoration: none; }
@@ -824,5 +856,5 @@ div.net-tile { cursor: default; }
 .foot-bottom {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px;
   margin-top: clamp(40px, 5vw, 80px); padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, .16);
-  font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; color: rgba(255, 255, 255, .5);
+  font-size: 11px; letter-spacing: .04em; color: rgba(255, 255, 255, .5);
 }

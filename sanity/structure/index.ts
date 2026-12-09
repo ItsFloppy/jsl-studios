@@ -1,6 +1,8 @@
 import { DocumentVideoIcon } from '@sanity/icons/DocumentVideo'
 import { EarthGlobeIcon } from '@sanity/icons/EarthGlobe'
 import { FolderIcon } from '@sanity/icons/Folder'
+import { HomeIcon } from '@sanity/icons/Home'
+import { ImageIcon } from '@sanity/icons/Image'
 import { TagsIcon } from '@sanity/icons/Tags'
 import { UserIcon } from '@sanity/icons/User'
 import { UsersIcon } from '@sanity/icons/Users'
@@ -61,6 +63,12 @@ export const structure: StructureResolver = (S) =>
   S.list()
     .title('Contenu')
     .items([
+      S.listItem()
+        .title('Accueil')
+        .icon(HomeIcon)
+        .id('section-home')
+        .child(S.list().title('Accueil').items([ordered(S, 'homeFrame', 'Carrousel', ImageIcon)])),
+
       S.listItem()
         .title('Studios')
         .icon(DocumentVideoIcon)

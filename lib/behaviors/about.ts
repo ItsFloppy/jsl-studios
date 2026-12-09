@@ -84,7 +84,7 @@ function tabsBind() {
 
 type Person = { name: string; role: string };
 
-// A team row, a board name or the CEO block carries the person it shows as data- attributes.
+// A team row or the CEO block carries the person it shows as data- attributes.
 function personOf(el: Element): Person {
   return {
     name: el.getAttribute('data-name') || '',
@@ -109,11 +109,11 @@ function teamBind() {
   const metaName = document.querySelector('[data-active-name]');
 
   // Each person's portrait and bio, read once from their rows. Someone listed in several
-  // groups has a row in each, all carrying the same person's data. Board names
-  // (.board-person) bring a portrait, never a bio.
+  // groups has a row in each, all carrying the same person's data. The board (names only)
+  // takes no part in the viewer.
   const PHOTOS: Record<string, string> = {};
   const BIOS: Record<string, string> = {};
-  document.querySelectorAll('.team-row, .board-person').forEach(function (row) {
+  document.querySelectorAll('.team-row').forEach(function (row) {
     const name = row.getAttribute('data-name');
     if (!name) return;
     const photo = row.getAttribute('data-photo');
@@ -285,17 +285,6 @@ function teamBind() {
     });
   });
 
-  // Board names: hovering one shows its portrait (and closes an open bio, as the board has
-  // none). The chairman's line stands for the CEO, like their other rows.
-  document.querySelectorAll('.board-person').forEach(function (el) {
-    let person = personOf(el);
-    if (CEO && person.name === CEO.name) person = CEO;
-    el.addEventListener('mouseenter', function () {
-      setActive(person);
-      if (bioOpen) setBio(false);
-    });
-  });
-
   viewer.addEventListener('click', function () {
     if (bioOpen || hasBio(active)) setBio(!bioOpen, openRow);
   });
@@ -371,12 +360,14 @@ function rng(seed: number) {
   };
 }
 
-function sizeFor(t: number) { return t >= 8 ? [3, 2] : t > 6 ? [2, 2] : t >= 4 ? [2, 1] : [1, 1]; }
+// A tile never spans the whole width: with fewer columns, the widest are narrowed.
+function sizeFor(t: number, cols: number) {
+  const sz = t >= 8 ? [3, 2] : t > 6 ? [2, 2] : t >= 4 ? [2, 1] : [1, 1];
+  return [Math.min(sz[0], cols - 1), sz[1]];
+}
 function totalOf(n: Node) { return SCORE[n.rel] + n.vis; }
 
-const COLS = 6;
-
-function packMosaic(ALL: Node[], sector: number | null): Tile[] {
+function packMosaic(ALL: Node[], sector: number | null, COLS: number): Tile[] {
   const visible = sector == null ? ALL.slice() : ALL.filter(function (n) { return n.si === sector; });
   const mrnd = rng(41 + (sector == null ? 0 : sector + 1));
   // deterministic shuffle
@@ -385,7 +376,7 @@ function packMosaic(ALL: Node[], sector: number | null): Tile[] {
     const t = visible[k]; visible[k] = visible[r]; visible[r] = t;
   }
   const tiles: Tile[] = visible.map(function (n) {
-    const sz = sizeFor(totalOf(n));
+    const sz = sizeFor(totalOf(n), COLS);
     return Object.assign({}, n, { cs: sz[0], rs: sz[1], row: 0, col: 0 });
   });
   // Explicit dense-pack simulation (mirrors CSS grid-auto-flow:dense) so post-hoc hole
@@ -456,11 +447,16 @@ function networkBind(input: NetworkTile[]) {
     };
   });
 
-  // A filter always packs to the same layout, so each one is packed once and reused.
+  // The column count comes from site.css (--cols), by screen width.
+  const colsNow = function () { return parseInt(getComputedStyle(host!).getPropertyValue('--cols'), 10) || 6; };
+  let cols = colsNow();
+
+  // A filter always packs to the same layout at a given column count, so each one is packed
+  // once and reused.
   const mosaicCache: Record<string, readonly Tile[]> = {};
   function computeMosaic(sector: number | null) {
-    const k = sector == null ? 'all' : String(sector);
-    if (!mosaicCache[k]) mosaicCache[k] = Object.freeze(packMosaic(ALL, sector).map(function (t) { return Object.freeze(t); }));
+    const k = (sector == null ? 'all' : String(sector)) + '/' + cols;
+    if (!mosaicCache[k]) mosaicCache[k] = Object.freeze(packMosaic(ALL, sector, cols).map(function (t) { return Object.freeze(t); }));
     return mosaicCache[k];
   }
 
@@ -568,7 +564,7 @@ function networkBind(input: NetworkTile[]) {
     requestAnimationFrame(function () {
       moves.forEach(function (mv) {
         const el = mv[0], d = mv[1];
-        el.style.transition = 'transform .85s ' + ease + ' ' + d + 'ms, opacity .6s ' + ease + ' ' + d + 'ms, background-color .5s';
+        el.style.transition = 'transform .85s ' + ease + ' ' + d + 'ms, opacity .6s ' + ease + ' ' + d + 'ms, box-shadow .5s';
         el.style.transform = '';
         el.style.opacity = '';
         const inner = el.firstElementChild as HTMLElement | null;
@@ -612,6 +608,13 @@ function networkBind(input: NetworkTile[]) {
     built = true;
     render();
   };
+  // Crossing a width step changes the column count: repack, without animation.
+  window.addEventListener('resize', function () {
+    const c = colsNow();
+    if (c === cols) return;
+    cols = c;
+    if (built) render();
+  });
   if (currentTab() === 'network') ensureNetwork();
 }
 

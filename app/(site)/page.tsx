@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import { Behaviors } from '@/components/Behaviors'
 import { PageShell } from '@/components/PageShell'
+import { getHomeFrames } from '@/lib/sanity.queries'
 
 export const metadata: Metadata = {
   title: 'JSL Studios — Independent Film & Production Company',
@@ -9,7 +11,15 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
 }
 
-export default function HomePage() {
+// The carousel's frames come from Sanity: re-rendered at most once a minute (ISR).
+export const revalidate = 60
+
+// The card in front widens to 16:9, up to about a third of the screen's width (more on a
+// phone, where the ring is flatter and its cards larger).
+const RING_SIZES = '(max-width: 600px) 70vw, 34vw'
+
+export default async function HomePage() {
+  const frames = await getHomeFrames()
   return (
     <PageShell page="home">
       <section className="hero-split" data-hero="" role="group" aria-label="Choose a side: JSL Studios or JSL Productions. Left and right arrow keys pick a side, Enter opens it." tabIndex={0}>
@@ -51,48 +61,17 @@ export default function HomePage() {
       </section>
 
       <section className="reel-sec" aria-label="Selected frames">
-      <div className="reel-head kicker">
-      <span className="kicker-line sky"></span>
-      <span>Selected frames</span>
+      {/* A ring of frames seen from inside (lib/behaviors/site.ts lays it out in 3D and turns
+          it); before that, and without script, a plain row. */}
+      <div className="ring" data-ring="">
+      <div className="ring-stage">
+      {frames.map((f, i) => (
+        <figure key={i} className="ring-card" data-focus={f.focusX}>
+        <Image src={f.image.src} alt={f.image.alt} width={1920} height={1080} sizes={RING_SIZES} draggable={false} />
+        </figure>
+      ))}
       </div>
-      <div className="reel">
-      <div className="reel-item"><div className="reel-tile"><img src="/assets/crop/feat-dungeon-two.webp" alt="Back to the Present!" loading="lazy" decoding="async" /></div><div className="reel-cap"><i></i><span>Back to the Present!</span></div></div>
-      <div className="reel-item"><div className="reel-tile"><img className="op-22" src="/assets/crop/fash-red-suit.webp" alt="Fashion film — LAQUAN SMITH" loading="lazy" decoding="async" /></div><div className="reel-cap"><i className="sky"></i><span>Fashion film — LAQUAN SMITH</span></div></div>
-      <div className="reel-item"><div className="reel-tile"><img src="/assets/crop/feat-tgr-nyc.webp" alt="The Greatest Race" loading="lazy" decoding="async" /></div><div className="reel-cap"><i></i><span>The Greatest Race</span></div></div>
-      <div className="reel-item"><div className="reel-tile"><img className="op-30" src="/assets/crop/fash-runway-dark.webp" alt="Fashion film — GFC FW26" loading="lazy" decoding="async" /></div><div className="reel-cap"><i className="sky"></i><span>Fashion film — GFC FW26</span></div></div>
-      <div className="reel-item"><div className="reel-tile"><img src="/assets/crop/feat-friar-cardinal.webp" alt="Back to the Present!" loading="lazy" decoding="async" /></div><div className="reel-cap"><i></i><span>Back to the Present!</span></div></div>
-      <div className="reel-item"><div className="reel-tile"><img className="op-26" src="/assets/crop/fash-hats-trio.webp" alt="Fashion film — GFC SS27" loading="lazy" decoding="async" /></div><div className="reel-cap"><i className="sky"></i><span>Fashion film — GFC SS27</span></div></div>
-      <div className="reel-item"><div className="reel-tile"><img className="op-40" src="/assets/crop/feat-astronaut-shore.webp" alt="Planet of the Astronauts" loading="lazy" decoding="async" /></div><div className="reel-cap"><i></i><span>Planet of the Astronauts</span></div></div>
-      <div className="reel-item"><div className="reel-tile"><img src="/assets/crop/feat-tall-ship.webp" alt="Selected frame" loading="lazy" decoding="async" /></div><div className="reel-cap"><i></i><span>Selected frame</span></div></div>
-      <div className="reel-item"><div className="reel-tile"><img className="op-30" src="/assets/crop/fash-kid-runway.webp" alt="Fashion film — GFC FW26" loading="lazy" decoding="async" /></div><div className="reel-cap"><i className="sky"></i><span>Fashion film — GFC FW26</span></div></div>
-      <div className="reel-item"><div className="reel-tile"><img src="/assets/crop/feat-tgr-nyc.webp" alt="The Greatest Race" loading="lazy" decoding="async" /></div><div className="reel-cap"><i></i><span>The Greatest Race</span></div></div>
-      <div className="reel-item"><div className="reel-tile"><img className="op-34" src="/assets/crop/bts-steadicam-nyc.webp" alt="On set — fashion film" loading="lazy" decoding="async" /></div><div className="reel-cap"><i className="sky"></i><span>On set — fashion film</span></div></div>
-      <div className="reel-item"><div className="reel-tile"><img src="/assets/crop/feat-underwater.webp" alt="Back to the Present!" loading="lazy" decoding="async" /></div><div className="reel-cap"><i></i><span>Back to the Present!</span></div></div>
-      <div className="reel-item"><div className="reel-tile"><img className="op-45" src="/assets/crop/feat-cigarette-man.webp" alt="Back to the Present!" loading="lazy" decoding="async" /></div><div className="reel-cap"><i></i><span>Back to the Present!</span></div></div>
-      <div className="reel-item"><div className="reel-tile"><img className="op-26" src="/assets/crop/fash-hats-crew.webp" alt="Fashion film — GFC SS27" loading="lazy" decoding="async" /></div><div className="reel-cap"><i className="sky"></i><span>Fashion film — GFC SS27</span></div></div>
-      <div className="reel-item"><div className="reel-tile"><img src="/assets/crop/feat-hiding-field.webp" alt="Back to the Present!" loading="lazy" decoding="async" /></div><div className="reel-cap"><i></i><span>Back to the Present!</span></div></div>
-      <div className="reel-item"><div className="reel-tile"><img className="op-34" src="/assets/crop/bts-apartment-shoot.webp" alt="Fashion film — PUBLIC SERV-CE" loading="lazy" decoding="async" /></div><div className="reel-cap"><i className="sky"></i><span>Fashion film — PUBLIC SERV-CE</span></div></div>
-      <div className="reel-item"><div className="reel-tile"><img src="/assets/crop/feat-cowgirls.webp" alt="Selected frame" loading="lazy" decoding="async" /></div><div className="reel-cap"><i></i><span>Selected frame</span></div></div>
-      <div className="reel-item" aria-hidden="true"><div className="reel-tile"><img src="/assets/crop/feat-dungeon-two.webp" alt="" loading="lazy" decoding="async" /></div><div className="reel-cap"><i></i><span>Back to the Present!</span></div></div>
-      <div className="reel-item" aria-hidden="true"><div className="reel-tile"><img className="op-22" src="/assets/crop/fash-red-suit.webp" alt="" loading="lazy" decoding="async" /></div><div className="reel-cap"><i className="sky"></i><span>Fashion film — LAQUAN SMITH</span></div></div>
-      <div className="reel-item" aria-hidden="true"><div className="reel-tile"><img src="/assets/crop/feat-tgr-nyc.webp" alt="" loading="lazy" decoding="async" /></div><div className="reel-cap"><i></i><span>The Greatest Race</span></div></div>
-      <div className="reel-item" aria-hidden="true"><div className="reel-tile"><img className="op-30" src="/assets/crop/fash-runway-dark.webp" alt="" loading="lazy" decoding="async" /></div><div className="reel-cap"><i className="sky"></i><span>Fashion film — GFC FW26</span></div></div>
-      <div className="reel-item" aria-hidden="true"><div className="reel-tile"><img src="/assets/crop/feat-friar-cardinal.webp" alt="" loading="lazy" decoding="async" /></div><div className="reel-cap"><i></i><span>Back to the Present!</span></div></div>
-      <div className="reel-item" aria-hidden="true"><div className="reel-tile"><img className="op-26" src="/assets/crop/fash-hats-trio.webp" alt="" loading="lazy" decoding="async" /></div><div className="reel-cap"><i className="sky"></i><span>Fashion film — GFC SS27</span></div></div>
-      <div className="reel-item" aria-hidden="true"><div className="reel-tile"><img className="op-40" src="/assets/crop/feat-astronaut-shore.webp" alt="" loading="lazy" decoding="async" /></div><div className="reel-cap"><i></i><span>Planet of the Astronauts</span></div></div>
-      <div className="reel-item" aria-hidden="true"><div className="reel-tile"><img src="/assets/crop/feat-tall-ship.webp" alt="" loading="lazy" decoding="async" /></div><div className="reel-cap"><i></i><span>Selected frame</span></div></div>
-      <div className="reel-item" aria-hidden="true"><div className="reel-tile"><img className="op-30" src="/assets/crop/fash-kid-runway.webp" alt="" loading="lazy" decoding="async" /></div><div className="reel-cap"><i className="sky"></i><span>Fashion film — GFC FW26</span></div></div>
-      <div className="reel-item" aria-hidden="true"><div className="reel-tile"><img src="/assets/crop/feat-tgr-nyc.webp" alt="" loading="lazy" decoding="async" /></div><div className="reel-cap"><i></i><span>The Greatest Race</span></div></div>
-      <div className="reel-item" aria-hidden="true"><div className="reel-tile"><img className="op-34" src="/assets/crop/bts-steadicam-nyc.webp" alt="" loading="lazy" decoding="async" /></div><div className="reel-cap"><i className="sky"></i><span>On set — fashion film</span></div></div>
-      <div className="reel-item" aria-hidden="true"><div className="reel-tile"><img src="/assets/crop/feat-underwater.webp" alt="" loading="lazy" decoding="async" /></div><div className="reel-cap"><i></i><span>Back to the Present!</span></div></div>
-      <div className="reel-item" aria-hidden="true"><div className="reel-tile"><img className="op-45" src="/assets/crop/feat-cigarette-man.webp" alt="" loading="lazy" decoding="async" /></div><div className="reel-cap"><i></i><span>Back to the Present!</span></div></div>
-      <div className="reel-item" aria-hidden="true"><div className="reel-tile"><img className="op-26" src="/assets/crop/fash-hats-crew.webp" alt="" loading="lazy" decoding="async" /></div><div className="reel-cap"><i className="sky"></i><span>Fashion film — GFC SS27</span></div></div>
-      <div className="reel-item" aria-hidden="true"><div className="reel-tile"><img src="/assets/crop/feat-hiding-field.webp" alt="" loading="lazy" decoding="async" /></div><div className="reel-cap"><i></i><span>Back to the Present!</span></div></div>
-      <div className="reel-item" aria-hidden="true"><div className="reel-tile"><img className="op-34" src="/assets/crop/bts-apartment-shoot.webp" alt="" loading="lazy" decoding="async" /></div><div className="reel-cap"><i className="sky"></i><span>Fashion film — PUBLIC SERV-CE</span></div></div>
-      <div className="reel-item" aria-hidden="true"><div className="reel-tile"><img src="/assets/crop/feat-cowgirls.webp" alt="" loading="lazy" decoding="async" /></div><div className="reel-cap"><i></i><span>Selected frame</span></div></div>
       </div>
-      <span className="reel-fade-l"></span>
-      <span className="reel-fade-r"></span>
       </section>
 
       <section className="home-quote-sec">

@@ -9,6 +9,13 @@ export type SiteImage = {
   alt: string
 }
 
+/** One image of the home page carousel: a 16:9 frame, shown upright until it comes in front.
+ *  `focusX` is where its focal point sits across the frame, in percent (centred without it). */
+export type HomeFrame = {
+  image: SiteImage
+  focusX?: number
+}
+
 export type Film = {
   id: string
   title: string
