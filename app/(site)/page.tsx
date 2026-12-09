@@ -49,10 +49,6 @@ export default async function HomePage() {
       <section className="home-intro">
       <div className="wrap home-intro-inner">
       <div className="home-intro-col" data-reveal="">
-      <div className="kicker">
-      <span className="kicker-line"></span>
-      <span>Who we are</span>
-      </div>
       <div className="home-intro-copy">JSL Studios is a New York City and Paris-based independent film and commercial production company that produces narrative independent feature films, commercials, campaigns, advertising films, and branded content. <br />Since our inception in 2020, JSL has been a harbor for joy, entertainment, and escapism, from our feature films to our commercial productions. Every project is part of a larger journey to spread joy and imagination across the world.</div>
       <p className="home-intro-quote">Joy is why we started. Craft is how we keep it.</p>
       <a className="btn" href="/about">Learn more about us</a>
@@ -84,10 +80,6 @@ export default async function HomePage() {
       <section className="newsletter-sec">
       <div className="wrap newsletter-inner" data-reveal="">
       <div className="newsletter-head">
-      <div className="kicker">
-      <span className="kicker-line sky"></span>
-      <span>Newsletter</span>
-      </div>
       <h2>Stay up to date with the JSL Studios newsletter!</h2>
       </div>
       <form className="newsletter-form" data-newsletter="">
@@ -105,10 +97,6 @@ export default async function HomePage() {
 
       <section className="contact-sec">
       <div className="wrap contact-inner">
-      <div className="kicker contact-kicker">
-      <span className="kicker-line"></span>
-      <span>Contact</span>
-      </div>
       <div className="contact-grid">
       <div className="contact-city" data-reveal="">
       <span className="contact-city-name">New York</span>

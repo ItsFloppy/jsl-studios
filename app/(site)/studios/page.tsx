@@ -25,10 +25,6 @@ export default async function StudiosPage() {
     <PageShell page="studios">
       <section className="studios-hero">
         <div className="studios-hero-inner">
-          <div className="kicker">
-            <span className="kicker-line"></span>
-            <span>JSL Studios</span>
-          </div>
           <div className="studios-hero-row">
             <h1>The magic of cinema is what defines our destiny</h1>
             <div className="studios-hero-copy">

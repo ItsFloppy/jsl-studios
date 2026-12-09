@@ -20,10 +20,6 @@ export default async function ProductionPage() {
   return (
     <PageShell page="productions">
       <section className="wrap prod-hero">
-        <div className="kicker">
-          <span className="kicker-line sky"></span>
-          <span>JSL Productions</span>
-        </div>
         <div className="prod-hero-row">
           <h1>Cinematic storytelling for brands, companies &amp; cultural partners</h1>
           <p>We bring our cinematic expertise to projects of every scale, from fashion and luxury to food &amp; beverage, real estate and beyond.</p>

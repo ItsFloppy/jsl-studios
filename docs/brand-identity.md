@@ -202,7 +202,7 @@ pas chargées sur le site ; ne pas les employer sans décision.
 | Titre de section (h2) | Syne 500 | 22 → 32 px | — | −0,02 em | Phrase |
 | Chapeau (lede) | Syne 400–500 | 18 → 24 px | 1,4 | −0,015 em | Phrase |
 | Corps | Syne 400 | 15 → 17,5 px | 1,7 | 0 | Phrase |
-| Étiquette, kicker, nav, bouton | Syne 600 | 10 → 11,5 px | — | +0,16 à +0,24 em | Capitales |
+| Étiquette, nav, bouton | Syne 600 | 10 → 11,5 px | — | +0,16 à +0,24 em | Capitales |
 | Métadonnée | Mono | 10,5 px | 1,7 | +0,06 em | Phrase |
 | Citation / titre de film | Cormorant Italic 300–400 | 22 → 96 px | 1 → 1,25 | −0,02 em | Phrase |
 
@@ -257,8 +257,6 @@ vectoriels finaux et intégrer le logo au système.
 - Responsive vérifié à 360, 390, 768 px et en paysage 844 × 390.
 
 ### Signes récurrents
-- **Le kicker** : un trait de 26 × 2 px en couleur d'accent, suivi d'une étiquette en petites
-  capitales. Ouvre les sections.
 - **Le trait d'accent** : 56 × 2 px de jaune (ou de bleu) posé au départ d'un filet gris de
   1 px. C'est la touche de couleur la plus fréquente du site.
 - **Les filets** : 1 px gris pour séparer ; 2 px jaune ou bleu pour ouvrir un groupe (équipe,

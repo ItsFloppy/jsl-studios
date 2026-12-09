@@ -54,10 +54,6 @@ export default async function AboutPage() {
   return (
     <PageShell page="about">
       <section className="wrap about-head">
-      <div className="kicker">
-      <span className="kicker-line sky"></span>
-      <span>About</span>
-      </div>
       <h1>Let&rsquo;s change the world, one film at a time.</h1>
       </section>
 
@@ -245,10 +241,6 @@ export default async function AboutPage() {
       <div id="panel-network" role="tabpanel" aria-labelledby="tab-network" hidden>
       <section className="wrap network-sec">
       <div className="network-head">
-      <div className="kicker">
-      <span className="kicker-line sky"></span>
-      <span>Network</span>
-      </div>
       <h2>Connected by cinema</h2>
       <div className="network-copy">
       <p>JSL Studios works across industries, markets and creative communities — building relationships with brands, institutions, talent and organizations that share an appreciation for powerful storytelling and cinematic craft.</p>

@@ -10,13 +10,8 @@ const LOGO_WIDTH = 640
  * A tile shows the partner's logo, or its name in type, and links to its site if it has one.
  */
 export function PartnerBand({ sector }: { sector: NetworkSector }) {
-  const labelId = `band-${sector.id}`
   return (
-    <div className="partner-band" role="group" aria-labelledby={labelId}>
-      <div className="kicker">
-        <span className="kicker-line"></span>
-        <span id={labelId}>{sector.title}</span>
-      </div>
+    <div className="partner-band" role="group" aria-label={sector.title}>
       <ul className="partner-band-list">
         {sector.partners.map((p) => {
           const body = p.logo ? (
