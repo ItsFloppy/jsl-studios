@@ -410,6 +410,10 @@ function ringBind() {
 // wrap round from one end to the other to do it out of sight. A row that fits stays a plain
 // row, with no arrows.
 const SMALL = 0.62;
+// A move still shifts a screenful, but the cards set off one after the other, leading card
+// first: STAGGER ms apart, at most STAGGER_SPAN ms between the first and the last.
+const STAGGER = 90;
+const STAGGER_SPAN = 360;
 
 function carouselBind() {
   document.querySelectorAll<HTMLElement>('[data-carousel]').forEach(function (row) {
@@ -423,6 +427,7 @@ function carouselBind() {
     let cards: HTMLElement[] = originals.slice();
     let n = 0, start = 0;
     const slots: number[] = [];
+    let unstagger = 0;
 
     const perView = function () { return Math.max(1, parseInt(getComputedStyle(box).getPropertyValue('--n'), 10) || 3); };
 
@@ -449,15 +454,18 @@ function carouselBind() {
       return r < N - (n + 1) ? r : r - N;
     };
 
-    function place(animate: boolean) {
+    // `dir`: the way the row moves (1 to the next cards, -1 back), 0 for no stagger.
+    function place(animate: boolean, dir = 0) {
       if (!box) return;
+      const step = Math.min(STAGGER, STAGGER_SPAN / (n + 1));
       const cs = getComputedStyle(row);
       const side = parseFloat(cs.paddingLeft) || 0;
       // column-gap resolves to pixels whatever the row's display.
       const gapPx = parseFloat(cs.columnGap) || 0;
       const C = row.clientWidth;
       const big = (C - 2 * side - (n - 1) * gapPx) / n;
-      const thumbMid = big * 9 / 32;
+      // The middle of a 4:3 card: small cards shrink towards it, level with the arrows.
+      const thumbMid = big * 3 / 8;
       let tallest = 0;
       cards.forEach(function (c, i) {
         const slot = slotOf(i);
@@ -478,10 +486,17 @@ function carouselBind() {
         // A card wrapping round from one end to the other jumps there out of sight.
         const jump = !animate || (slots[i] !== undefined && Math.abs(slot - slots[i]) > n + 1);
         if (jump) c.style.transition = 'none';
+        // The order a card sets off in: from the side the row moves towards, small cards
+        // included, those out of sight with the nearest small one.
+        const rank = dir > 0 ? slot + 1 : n - slot;
+        c.style.transitionDelay = !jump && dir ? Math.max(0, Math.min(n + 1, rank)) * step + 'ms' : '';
         c.style.width = big + 'px';
         c.style.transformOrigin = '50% ' + thumbMid + 'px';
         c.style.transform = 'translate3d(' + x + 'px,0,0) scale(' + k + ')';
         c.classList.toggle('is-side', state === 'side');
+        // Which side: the arrow over it fades it on hover (site.css).
+        c.classList.toggle('is-prev', state === 'side' && slot < 0);
+        c.classList.toggle('is-next', state === 'side' && slot >= 0);
         c.classList.toggle('is-off', state === 'off');
         // Only the large cards are read out and reached by keyboard.
         if (state === 'large') {
@@ -499,6 +514,13 @@ function carouselBind() {
         slots[i] = slot;
       });
       row.style.height = tallest + 'px';
+      // The delays only stagger this move: cleared once it is over, so hover stays immediate.
+      clearTimeout(unstagger);
+      if (dir) {
+        unstagger = window.setTimeout(function () {
+          cards.forEach(function (c) { c.style.transitionDelay = ''; });
+        }, 900 + (n + 1) * step);
+      }
     }
 
     function setup() {
@@ -511,8 +533,8 @@ function carouselBind() {
         start = 0;
         row.style.height = '';
         originals.forEach(function (c) {
-          ['width', 'transform', 'transform-origin', 'transition'].forEach(function (p) { c.style.removeProperty(p); });
-          c.classList.remove('is-side', 'is-off');
+          ['width', 'transform', 'transform-origin', 'transition', 'transition-delay'].forEach(function (p) { c.style.removeProperty(p); });
+          c.classList.remove('is-side', 'is-prev', 'is-next', 'is-off');
           c.removeAttribute('aria-hidden');
           if (c.tagName === 'A') c.removeAttribute('tabindex');
         });
@@ -528,7 +550,7 @@ function carouselBind() {
       if (!box || !box.classList.contains('is-looping')) return;
       const N = cards.length;
       start = (((start + dir * n) % N) + N) % N;
-      place(true);
+      place(true, dir);
     };
     prev.addEventListener('click', function () { move(-1); });
     next.addEventListener('click', function () { move(1); });

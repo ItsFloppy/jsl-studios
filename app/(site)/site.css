@@ -423,6 +423,9 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
   column-gap: var(--gap); overflow: hidden;
 }
 .prod-row > * { min-width: 0; }
+/* A row that fits (no carousel) still clips what overflows it: room around the cards, taken
+   back by a negative margin, so their shadows (hover included) are not cut off. */
+.prod-carousel:not(.is-looping) .prod-row { padding: 24px 32px 64px; margin: -24px -32px -64px; }
 .prod-row:focus-visible, .prod-row .prod-card:focus-visible { outline-offset: -2px; }
 /* Laid out by script: every card placed by a transform, at the large cards' width. */
 .prod-carousel.is-looping .prod-row { display: block; position: relative; overflow: visible; padding: 0 var(--side); touch-action: pan-y; }
@@ -430,29 +433,42 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
   position: absolute; top: 0; left: 0;
   transition: transform .85s var(--ease), opacity .6s var(--ease), scale .5s var(--ease), box-shadow .6s var(--ease);
 }
-.prod-carousel .prod-card.is-side { opacity: .32; cursor: pointer; }
-.prod-carousel .prod-card.is-side:hover { opacity: .62; scale: 1.06; }
-.prod-carousel .prod-card.is-side:hover .prod-arrow { color: rgba(255, 255, 255, .55); transform: none; }
-.prod-carousel .prod-card.is-side:hover .prod-thumb img { transform: none; }
+/* The small cards do not react to hover: the arrow over each does, fading the card under it
+   so the arrow stands out on white. */
+.prod-carousel .prod-card.is-side { opacity: .32; cursor: pointer; box-shadow: none; }
+.prod-carousel .prod-card.is-side .prod-arrow { transform: none; }
+.prod-carousel .prod-card.is-side .prod-thumb img { transform: none; }
+.prod-carousel:has(.prod-nav.prev:hover) .prod-card.is-prev,
+.prod-carousel:has(.prod-nav.next:hover) .prod-card.is-next { opacity: .1; }
 .prod-carousel .prod-card.is-off { opacity: 0; pointer-events: none; }
-/* The arrows over the small cards, level with the middle of the cards: a large card is
-   (100cqw - 2 sides - (n - 1) gaps) / n wide, and 3/4 of that high. On a phone the
-   small cards are tapped or the row swiped. */
+/* Each arrow is the whole side of the row: as high as the large cards, from the small card's
+   edge out to the screen's edge (through the page gutter). Hovering it lights the side up:
+   the small card fades out under a white veil, the arrow moves outwards. The veil is a
+   gradient, white at the screen's edge and clear towards the large cards, so it has no
+   hard edge for the cards to cross as they move. A large card is
+   (100cqw - 2 sides - (n - 1) gaps) / n wide, and 3/4 of that high. On a phone the small
+   cards are tapped or the row swiped. */
 .prod-nav {
-  display: none; position: absolute; z-index: 2;
-  top: calc((100cqw - 2 * var(--side) - (var(--n) - 1) * var(--gap)) / var(--n) * 3 / 8);
-  width: var(--side); height: 72px; margin-top: -36px; padding: 0;
+  display: none; position: absolute; z-index: 2; top: 0;
+  height: calc((100cqw - 2 * var(--side) - (var(--n) - 1) * var(--gap)) / var(--n) * 3 / 4);
+  width: calc(var(--side) + var(--gutter)); padding: 0;
   align-items: center; justify-content: center;
   appearance: none; border: 0; background: none; color: var(--ink); cursor: pointer;
-  transition: color .4s, transform .5s var(--ease);
 }
-.prod-nav svg { width: clamp(22px, 2.2vw, 34px); height: auto; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .9)); }
-.prod-nav.prev { left: 0; }
-.prod-nav.next { right: 0; }
+.prod-nav::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0;
+  transition: opacity .5s var(--ease);
+}
+.prod-nav.prev::before { background: linear-gradient(to left, rgba(255, 255, 255, 0), rgba(255, 255, 255, .4) 45%, rgba(255, 255, 255, .6)); }
+.prod-nav.next::before { background: linear-gradient(to right, rgba(255, 255, 255, 0), rgba(255, 255, 255, .4) 45%, rgba(255, 255, 255, .6)); }
+.prod-nav svg { width: clamp(22px, 2.2vw, 34px); height: auto; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .9)); transition: transform .5s var(--ease); }
+.prod-nav.prev { left: calc(-1 * var(--gutter)); padding-left: var(--gutter); }
+.prod-nav.next { right: calc(-1 * var(--gutter)); padding-right: var(--gutter); }
 .prod-carousel.is-looping .prod-nav { display: flex; }
-.prod-nav:hover { color: var(--sky); }
-.prod-nav.prev:hover { transform: translateX(-3px); }
-.prod-nav.next:hover { transform: translateX(3px); }
+.prod-nav:hover::before { opacity: 1; }
+.prod-nav.prev:hover svg { transform: translateX(-4px); }
+.prod-nav.next:hover svg { transform: translateX(4px); }
+.prod-nav:focus-visible { outline-offset: -4px; }
 @media (max-width: 600px) { .prod-carousel.is-looping .prod-nav { display: none; } }
 .prod-card {
   /* A rounded card, 4:3: the image fills it and fades, through a progressive blur and a dark
@@ -486,7 +502,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
   position: absolute; right: clamp(16px, 1.7vw, 26px); bottom: clamp(16px, 1.7vw, 26px); display: block; width: 16px; height: 16px;
   color: rgba(255, 255, 255, .55); transition: color .6s var(--ease), transform .5s var(--ease);
 }
-.prod-card:hover .prod-arrow { color: var(--sky); transform: translate(3px, -3px); }
+.prod-card:hover .prod-arrow { color: #fff; transform: translate(3px, -3px); }
 /* Brand and season on one line each, cut short if they must be. */
 .prod-client, .prod-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .prod-client { font-size: 10.5px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: rgba(255, 255, 255, .78); }
