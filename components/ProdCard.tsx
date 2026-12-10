@@ -1,18 +1,34 @@
 import Image from 'next/image'
 import type { PerRow, ProductionProject } from '@/lib/types'
 
-// The width the image is drawn at, by how many cards its row shows (the .prod-row steps in
-// site.css): a 16:9 image covering a 4:3 card is 4/3 of the card's width.
-const SIZES = {
-  2: '(max-width: 600px) 123vw, (max-width: 1000px) 96vw, min(61vw, 853px)',
-  3: '(max-width: 600px) 96vw, (max-width: 1000px) 60vw, min(40vw, 560px)',
-  4: '(max-width: 600px) 77vw, (max-width: 1000px) 43vw, min(29vw, 413px)',
+// The width a card's image is drawn at, from the same values as its row in site.css: the
+// content width (.wrap), --gap, --side, and --n large cards by breakpoint. A row with more
+// projects than it shows is a carousel (lib/behaviors/site.ts), which keeps --side free on
+// each side; one that fits is a plain row. A 16:9 image covering a 4:3 card is 4/3 of the
+// card's width.
+const CONTENT = 'min(100vw, 1440px) - 2 * clamp(18px, 4.4vw, 72px)'
+const GAP = 'clamp(14px, 2vw, 32px)'
+const SIDE = 'clamp(28px, 7vw, 140px)'
+const PER_VIEW: Record<PerRow, [phone: number, tablet: number, desktop: number]> = {
+  2: [1, 1, 2],
+  3: [1, 2, 3],
+  4: [1, 3, 4],
+}
+
+function drawnWidth(n: number, loops: boolean): string {
+  const taken = [loops && `2 * ${SIDE}`, n > 1 && `${n - 1} * ${GAP}`].filter(Boolean)
+  return `calc((${[CONTENT, ...taken].join(' - ')}) * 4 / ${3 * n})`
+}
+
+function sizesFor(perRow: PerRow, count: number): string {
+  const [phone, tablet, desktop] = PER_VIEW[perRow].map((n) => drawnWidth(n, count > n))
+  return `(max-width: 600px) ${phone}, (max-width: 1000px) ${tablet}, ${desktop}`
 }
 
 /** One project of /productions, as a card: the image fades into its lower part, which holds
  *  brand, title, then its season, or the category's singular
  *  name (`label`) for a project without one. */
-export function ProdCard({ project, label, perRow, eager }: { project: ProductionProject; label: string; perRow: PerRow; eager: boolean }) {
+export function ProdCard({ project, label, perRow, count, eager }: { project: ProductionProject; label: string; perRow: PerRow; count: number; eager: boolean }) {
   const meta = project.season ?? label
   const body = (
     <>
@@ -22,7 +38,7 @@ export function ProdCard({ project, label, perRow, eager }: { project: Productio
           alt={project.thumbnail.alt}
           width={1920}
           height={1080}
-          sizes={SIZES[perRow]}
+          sizes={sizesFor(perRow, count)}
           loading={eager ? 'eager' : 'lazy'}
         />
       </div>

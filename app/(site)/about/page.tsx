@@ -3,7 +3,7 @@ import { Behaviors } from '@/components/Behaviors'
 import { NetworkLegend } from '@/components/NetworkLegend'
 import { PageShell } from '@/components/PageShell'
 import { PartnerBand } from '@/components/PartnerBand'
-import { TeamGroup } from '@/components/TeamGroup'
+import { PORTRAIT_SIZES, TeamGroup, portraitSources } from '@/components/TeamGroup'
 import type { NetworkTile } from '@/lib/behaviors/about'
 import { optimisedSrc } from '@/lib/sanity.image'
 import { getNetwork, getTeamGroups } from '@/lib/sanity.queries'
@@ -23,14 +23,13 @@ export const revalidate = 60
 const CEO_NAME = 'Justin Souriau-Levine'
 const CEO_ROLE = 'Founder & CEO'
 const CEO_PORTRAIT_FALLBACK = '/assets/team/justin-souriau-levine.webp'
-const PORTRAIT_WIDTH = 828
 const LOGO_WIDTH = 640
 
 export default async function AboutPage() {
   const [team, network] = await Promise.all([getTeamGroups(), getNetwork()])
 
   const ceo = team.flatMap((g) => g.members).find((m) => m.name === CEO_NAME && m.photo)
-  const ceoPortrait = optimisedSrc(ceo?.photo?.src ?? CEO_PORTRAIT_FALLBACK, PORTRAIT_WIDTH)
+  const ceoPortrait = portraitSources(ceo?.photo?.src ?? CEO_PORTRAIT_FALLBACK)
 
   // Highlighted sectors (the institutional partners) get a row of their own above the
   // mosaic; the others are its filters.
@@ -186,12 +185,12 @@ export default async function AboutPage() {
       <div className="team-layout">
 
       <div className="team-viewer">
-      <div className="team-portrait" title="Click to open the bio">
+      <div className="team-portrait" title="Click to open the bio" data-sizes={PORTRAIT_SIZES}>
       <div className="portrait-layers">
       <div className="portrait-layer active" data-person-layer="">
       {/* Not lazy: it sits in a tab that is hidden on load, and must be there the moment the
           tab opens. */}
-      <img decoding="async" src={ceoPortrait} alt="Justin Souriau-Levine — portrait" />
+      <img decoding="async" src={ceoPortrait.src} srcSet={ceoPortrait.srcSet} sizes={PORTRAIT_SIZES} alt="Justin Souriau-Levine — portrait" />
       </div>
       </div>
       <div className="team-bio" id="team-bio" tabIndex={-1}>

@@ -1,10 +1,18 @@
-import { optimisedSrc } from '@/lib/sanity.image'
+import { optimisedSrc, optimisedSrcSet } from '@/lib/sanity.image'
 import type { TeamGroup as Group, TeamMember } from '@/lib/types'
 
-// Portraits show in a 4:5 frame up to 420px wide: 828 covers it at 2x.
-const PORTRAIT_WIDTH = 828
+// Portraits show in the 4:5 frame of .team-viewer (site.css): at most 420px wide beside the
+// list, the content width once the list wraps under it (820px and below). The browser picks
+// the width from these; the largest is the size Sanity crops them to (lib/sanity.queries.ts).
+const PORTRAIT_WIDTHS = [384, 640, 828, 1080, 1200] as const
+export const PORTRAIT_SIZES = '(max-width: 820px) calc(100vw - 2 * clamp(18px, 4.4vw, 72px)), 420px'
 
-const photoOf = (m: TeamMember) => (m.photo ? optimisedSrc(m.photo.src, PORTRAIT_WIDTH) : undefined)
+/** A portrait's src (for browsers without srcset) and srcset. */
+export function portraitSources(src: string) {
+  return { src: optimisedSrc(src, 828), srcSet: optimisedSrcSet(src, PORTRAIT_WIDTHS) }
+}
+
+const photoOf = (m: TeamMember) => (m.photo ? portraitSources(m.photo.src) : undefined)
 const firstName = (name: string) => name.split(' ')[0]
 
 /**
@@ -32,7 +40,8 @@ export function TeamGroup({ group, index }: { group: Group; index: number }) {
           data-delay={i ? i * 70 : undefined}
           data-name={m.name}
           data-role={m.role}
-          data-photo={photoOf(m)}
+          data-photo={photoOf(m)?.src}
+          data-photo-srcset={photoOf(m)?.srcSet}
           data-bio={m.bio}
         >
           <span className="t-name">{m.name}</span>

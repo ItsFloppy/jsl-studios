@@ -99,6 +99,7 @@ function teamBind() {
   const viewer = document.querySelector<HTMLElement>('.team-portrait');
   if (!viewer) return;
   const layersHost = viewer.querySelector('.portrait-layers');
+  const portraitSizes = viewer.getAttribute('data-sizes');
   const bioEl = viewer.querySelector<HTMLElement>('.team-bio');
   if (!layersHost || !bioEl) return;
   const bio = bioEl;
@@ -112,13 +113,16 @@ function teamBind() {
   // groups has a row in each, all carrying the same person's data. The board (names only)
   // takes no part in the viewer.
   const PHOTOS: Record<string, string> = {};
+  const SRCSETS: Record<string, string> = {};
   const BIOS: Record<string, string> = {};
   document.querySelectorAll('.team-row').forEach(function (row) {
     const name = row.getAttribute('data-name');
     if (!name) return;
     const photo = row.getAttribute('data-photo');
+    const srcset = row.getAttribute('data-photo-srcset');
     const text = row.getAttribute('data-bio');
     if (photo) PHOTOS[name] = photo;
+    if (srcset) SRCSETS[name] = srcset;
     if (text) BIOS[name] = text;
   });
 
@@ -136,6 +140,12 @@ function teamBind() {
       const img = document.createElement('img');
       img.alt = name + ' — portrait';
       img.decoding = 'async';
+      // The frame's width by screen comes with the markup (data-sizes on .team-portrait):
+      // the browser picks the portrait's width from the srcset, Team tab hidden or not.
+      if (SRCSETS[name] && portraitSizes) {
+        img.sizes = portraitSizes;
+        img.srcset = SRCSETS[name];
+      }
       img.src = PHOTOS[name];
       // A portrait that fails to load falls back to the slot rather than a broken image.
       img.addEventListener('error', function () {

@@ -39,3 +39,12 @@ export function fullUrl(source: SanityImageSource, width: number): string {
 export function optimisedSrc(src: string, width: number): string {
   return `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=${IMAGE_QUALITY}`
 }
+
+/**
+ * A `srcset` of optimisedSrc() URLs, for a script-swapped image whose frame changes size
+ * with the screen: the script sets it with a `sizes`, and the browser picks the width.
+ * Same rule for `widths` as optimisedSrc().
+ */
+export function optimisedSrcSet(src: string, widths: readonly number[]): string {
+  return widths.map((w) => `${optimisedSrc(src, w)} ${w}w`).join(', ')
+}

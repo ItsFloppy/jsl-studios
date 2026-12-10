@@ -36,7 +36,7 @@ export default async function ProductionPage() {
               <div className="prod-row" data-carousel="" role="group" aria-label={category.title} tabIndex={0}>
                 {category.projects.map((project, i) => (
                   // Only the first row's first screenful is above the fold: the rest load lazily.
-                  <ProdCard key={project.id} project={project} label={category.label} perRow={category.perRow} eager={ci === 0 && i < category.perRow} />
+                  <ProdCard key={project.id} project={project} label={category.label} perRow={category.perRow} count={category.projects.length} eager={ci === 0 && i < category.perRow} />
                 ))}
               </div>
               {/* Shown by lib/behaviors/site.ts once the row overflows, which also makes it loop. */}

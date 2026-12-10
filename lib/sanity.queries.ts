@@ -27,7 +27,9 @@ const REVALIDATE = { next: { revalidate: 60 } }
 // Source sizes asked of Sanity, with the crop and hotspot applied. next/image then serves
 // each visitor a smaller copy, so these only need to cover the largest display at 2x.
 const STILL = { width: 1920, height: 1080 } // 16:9 frames: feature stills, production thumbs
-const PORTRAIT = { width: 960, height: 1200 } // 4:5 team portraits
+// 4:5 team portraits. The width is the largest in PORTRAIT_WIDTHS (components/TeamGroup.tsx):
+// a phone's full-width frame at 3x.
+const PORTRAIT = { width: 1200, height: 1500 }
 const LOGO_WIDTH = 1200 // logos are never cropped
 
 // The fields urlFor() needs to honour the editor's crop and hotspot.
