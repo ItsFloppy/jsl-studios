@@ -28,7 +28,10 @@ export function SiteFooter() {
         </div>
         <div className="foot-bottom">
           <span>© 2026 Justin Souriau-Levine Studios LLC</span>
-          <span>Legal mentions · Privacy</span>
+          <span className="foot-legal">
+            <a className="foot-link" href="/legal">Legal notice</a>
+            <a className="foot-link" href="/privacy">Privacy</a>
+          </span>
         </div>
       </div>
     </footer>

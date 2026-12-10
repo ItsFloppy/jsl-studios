@@ -313,8 +313,8 @@ function ringBind() {
       if (shown[i] !== key) {
         shown[i] = key;
         const cut = (wide - cw) / 2;
-        const radius = Math.max(8, Math.min(14, W * 0.009));
-        c.style.clipPath = 'inset(0 ' + cut.toFixed(2) + 'px round ' + radius + 'px)';
+        // The same corner as the other framed cards (--radius in site.css).
+        c.style.clipPath = 'inset(0 ' + cut.toFixed(2) + 'px round 2px)';
         const img = images[i];
         if (img) {
           const slide = Math.max(-cut, Math.min(cut, (0.5 - focus[i]) * wide));

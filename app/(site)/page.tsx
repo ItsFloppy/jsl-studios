@@ -83,7 +83,7 @@ export default async function HomePage() {
       <h2>Stay up to date with the JSL Studios newsletter!</h2>
       </div>
       <form className="newsletter-form" data-newsletter="">
-      <p>Sign up for our newsletter by providing us with your email address.</p>
+      <p>Sign up for our newsletter by providing us with your email address. See our <a href="/privacy">privacy policy</a>.</p>
       <input type="email" name="email" required maxLength={254} autoComplete="email" placeholder="your@email.com" aria-label="Email address" />
       {/* Trap for bots (app/api/newsletter/route.ts): hidden from people and from screen readers. */}
       <div className="newsletter-trap" aria-hidden="true">
