@@ -19,7 +19,7 @@ export default async function StudiosPage() {
   const films = await getFilms()
   // The hero's background image (set in site.css) is found late by the browser, after the
   // stylesheet: ask for it up front, as the static site did.
-  preload('/assets/crop/feat-tall-ship.webp', { as: 'image', type: 'image/webp', fetchPriority: 'high' })
+  preload('/assets/crop/TOP_STUDIO.png', { as: 'image', type: 'image/webp', fetchPriority: 'high' })
 
   return (
     <PageShell page="studios">

@@ -71,7 +71,7 @@ export default async function AboutPage() {
       <div id="panel-story" role="tabpanel" aria-labelledby="tab-story">
 
       <section className="story-hero">
-      <img src="/assets/crop/feat-cowgirls.webp" alt="Feature still" fetchPriority="high" />
+      <img src="/assets/TOP.png" alt="Feature still" fetchPriority="high" />
       <div className="story-hero-grad"></div>
       <div className="story-hero-inner">
       <h2>We make<br />absolute cinema.</h2>
@@ -126,7 +126,7 @@ export default async function AboutPage() {
       </section>
 
       <section className="story-divider">
-      <img loading="lazy" decoding="async" src="/assets/crop/sunrise-desert.webp" alt="Feature still — sun low over the desert" />
+      <img loading="lazy" decoding="async" src="/assets/MIDDLE.png" alt="Feature still. Monument valley desert" />
       </section>
 
       <section className="wrap vision-sec">
@@ -136,7 +136,7 @@ export default async function AboutPage() {
       </div>
       <div className="vision-grid">
       <figure className="vision-card" data-reveal="">
-      <img loading="lazy" decoding="async" src="/assets/crop/feat-tall-ship.webp" alt="Feature still" />
+      <img loading="lazy" decoding="async" src="/assets/TRIO1.png" alt="Feature still" />
       <div className="vision-grad"></div>
       <figcaption>
       <span className="v-label">Spectacular</span>
@@ -144,7 +144,7 @@ export default async function AboutPage() {
       </figcaption>
       </figure>
       <figure className="vision-card" data-reveal="" data-delay="120">
-      <img loading="lazy" decoding="async" src="/assets/crop/bts-apartment-shoot.webp" alt="Feature still" />
+      <img loading="lazy" decoding="async" src="/assets/TRIO2.png" alt="Feature still" />
       <div className="vision-grad"></div>
       <figcaption>
       <span className="v-label">Ambitious</span>
@@ -152,7 +152,7 @@ export default async function AboutPage() {
       </figcaption>
       </figure>
       <figure className="vision-card pos-30" data-reveal="" data-delay="240">
-      <img loading="lazy" decoding="async" src="/assets/crop/fash-hats-crew.webp" alt="Feature still" />
+      <img loading="lazy" decoding="async" src="/assets/TRIO3.png" alt="Feature still" />
       <div className="vision-grad"></div>
       <figcaption>
       <span className="v-label">Modern</span>
