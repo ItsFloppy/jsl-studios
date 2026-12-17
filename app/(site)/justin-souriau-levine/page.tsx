@@ -83,7 +83,7 @@ export default function JustinPage() {
       <p className="chapter-quote" data-reveal="">Across film, dance and music, a common thread runs through Justin's work: rhythm, spectacle, performance and emotion.</p>
       </div>
 
-      <a className="btn btn-sky justin-back" href="/about#team">← Back to team</a>
+      <a className="btn btn-sky justin-back" href="/about#team">Back to team</a>
       </section>
 
       <Behaviors />

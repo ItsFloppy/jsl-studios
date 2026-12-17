@@ -12,12 +12,12 @@ function Actions({ film }: { film: Film }) {
   const buttons = [
     film.imdbUrl && (
       <a key="imdb" className="btn btn-sm" href={film.imdbUrl} target="_blank" rel="noopener">
-        View on IMDb<span className="btn-arrow">↗</span>
+        View on IMDb
       </a>
     ),
     film.trailerUrl && (
       <a key="trailer" className="btn btn-sm" href={film.trailerUrl} target="_blank" rel="noopener">
-        Watch the trailer<span className="btn-arrow">↗</span>
+        Watch the trailer
       </a>
     ),
     film.watchUrl ? (

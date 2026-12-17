@@ -108,7 +108,7 @@ export const PRODUCTION_STATIC: ProductionCategory[] = [
   },
   {
     id: 'runway-films',
-    perRow: 4,
+    perRow: 2,
     title: 'Runway films',
     label: 'Runway film',
     projects: [

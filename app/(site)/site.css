@@ -25,8 +25,8 @@
   --ink-45: rgba(10, 10, 10, .45);
   --serif: 'Cormorant Garamond', serif;
   --ease: cubic-bezier(.16, 1, .3, 1);
-  /* One corner for the framed cards (home carousel, Production cards, Network tiles):
-     almost square, as a film frame is. */
+  /* One corner for every card and framed image (home carousel, film stills, Production
+     cards, vision trio, team portraits, Network tiles): almost square, as a film frame is. */
   --radius: 2px;
   --accent: var(--gold);
   /* Page gutter, and the heights of the two sticky bars (header, About tabs): the hero's
@@ -89,8 +89,6 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
   display: inline-flex; align-items: center; gap: 8px;
   border: 1px solid var(--ink); border-radius: 999px;
   padding: 16px 32px;
-  /* Not the body's font stack: the arrows (→ ↗ ←) aren't in Syne, and this short fallback
-     is what sets their glyph, and so the button's height. */
   font-family: Syne, sans-serif; font-size: 11.5px; font-weight: 600; letter-spacing: .18em;
   text-transform: uppercase; white-space: nowrap;
   transition: background-color .55s var(--ease), border-color .55s;
@@ -242,7 +240,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 
 /* ---------- Home: sections ---------- */
 
-.home-intro { border-top: 1px solid var(--line-soft); }
+.home-intro { border-top: 1px solid var(--line-soft); padding-bottom: 2em; }
 /* Less room below: the carousel follows, with its own margin. */
 .home-intro-inner { padding-top: clamp(56px, 7vw, 104px); padding-bottom: clamp(28px, 3.5vw, 56px); display: flex; flex-wrap: wrap; gap: clamp(28px, 5vw, 90px); }
 .home-intro-col { flex: 2 1 460px; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(24px, 3vw, 40px); justify-content: flex-start; }
@@ -356,7 +354,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .features-head h2 { margin: 0; font-size: clamp(22px, 2.4vw, 32px); font-weight: 500; letter-spacing: -.02em; }
 
 .feature-card { display: flex; flex-wrap: wrap; gap: clamp(22px, 3.4vw, 56px); align-items: flex-start; }
-.feature-media { flex: 2 1 420px; position: relative; aspect-ratio: 16/9; background: var(--tile); min-width: 260px; overflow: hidden; }
+.feature-media { flex: 2 1 420px; position: relative; aspect-ratio: 16/9; background: var(--tile); min-width: 260px; overflow: hidden; border-radius: var(--radius); }
 .feature-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 1.8s cubic-bezier(.4, 0, .2, 1); }
 .feature-media img[data-cycle-img="1"] { opacity: 0; }
 .feature-media.order-2 { order: 2; }
@@ -375,7 +373,6 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .feature-fact dt { font-size: 9.5px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: rgba(10, 10, 10, .66); }
 .feature-fact dd { margin: 0; font-family: var(--serif); font-style: italic; font-size: 16px; line-height: 1.35; color: var(--ink-72); }
 .feature-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.btn-arrow { font-size: 12px; }
 
 /* ---------- Production page ---------- */
 
@@ -416,7 +413,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .prod-carousel.per-4 .prod-card { padding: clamp(12px, 1.2vw, 20px); padding-right: clamp(34px, 2.8vw, 44px); gap: 4px; }
 .prod-carousel.per-4 .prod-arrow { right: clamp(12px, 1.2vw, 20px); bottom: clamp(12px, 1.2vw, 20px); }
 .prod-carousel.per-4 .prod-client { font-size: 9.5px; letter-spacing: .18em; }
-.prod-carousel.per-4 .prod-blur { height: 72%; }
+.prod-carousel.per-4 .prod-blur { height: 64%; }
 @media (max-width: 1000px) {
   .prod-carousel { --n: 2; }
   .prod-carousel.per-2 { --n: 1; }
@@ -495,16 +492,19 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .prod-thumb { position: absolute; inset: 0; z-index: -2; background: var(--tile); }
 .prod-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transition: transform 1.1s var(--ease); }
 .prod-card:hover .prod-thumb img { transform: scale(1.04); }
-/* Progressive blur: layers blurred more and more, each shown over a lower band of the card,
-   under a gradient that darkens towards the bottom. */
-.prod-blur { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; z-index: -1; pointer-events: none; }
+/* Progressive blur over the lower half: five layers, each blurred twice as much as the one
+   before and shown over a band a little lower, overlapping so no step shows; under a
+   gradient that darkens slowly towards the bottom. */
+.prod-blur { position: absolute; left: 0; right: 0; bottom: 0; height: 54%; z-index: -1; pointer-events: none; }
 .prod-blur i { position: absolute; inset: 0; }
-.prod-blur i:nth-child(1) { -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 25%, #000 50%, transparent 75%); mask-image: linear-gradient(to bottom, transparent 0%, #000 25%, #000 50%, transparent 75%); }
-.prod-blur i:nth-child(2) { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); -webkit-mask-image: linear-gradient(to bottom, transparent 25%, #000 50%, #000 75%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 25%, #000 50%, #000 75%, transparent 100%); }
-.prod-blur i:nth-child(3) { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-mask-image: linear-gradient(to bottom, transparent 50%, #000 75%); mask-image: linear-gradient(to bottom, transparent 50%, #000 75%); }
+.prod-blur i:nth-child(1) { -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 15%, #000 30%, transparent 45%); mask-image: linear-gradient(to bottom, transparent 0%, #000 15%, #000 30%, transparent 45%); }
+.prod-blur i:nth-child(2) { -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); -webkit-mask-image: linear-gradient(to bottom, transparent 15%, #000 30%, #000 45%, transparent 60%); mask-image: linear-gradient(to bottom, transparent 15%, #000 30%, #000 45%, transparent 60%); }
+.prod-blur i:nth-child(3) { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); -webkit-mask-image: linear-gradient(to bottom, transparent 30%, #000 45%, #000 60%, transparent 75%); mask-image: linear-gradient(to bottom, transparent 30%, #000 45%, #000 60%, transparent 75%); }
+.prod-blur i:nth-child(4) { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); -webkit-mask-image: linear-gradient(to bottom, transparent 45%, #000 60%, #000 75%, transparent 90%); mask-image: linear-gradient(to bottom, transparent 45%, #000 60%, #000 75%, transparent 90%); }
+.prod-blur i:nth-child(5) { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); -webkit-mask-image: linear-gradient(to bottom, transparent 60%, #000 78%); mask-image: linear-gradient(to bottom, transparent 60%, #000 78%); }
 .prod-blur::after {
   content: ""; position: absolute; inset: 0;
-  background: linear-gradient(to bottom, rgba(10, 10, 10, 0) 0%, rgba(10, 10, 10, .38) 38%, rgba(10, 10, 10, .72) 72%, rgba(10, 10, 10, .86) 100%);
+  background: linear-gradient(to bottom, rgba(10, 10, 10, 0) 0%, rgba(10, 10, 10, .12) 20%, rgba(10, 10, 10, .34) 42%, rgba(10, 10, 10, .6) 66%, rgba(10, 10, 10, .78) 84%, rgba(10, 10, 10, .86) 100%);
 }
 /* Every card carries the arrow in its bottom-right corner, link or not yet. */
 .prod-arrow {
@@ -603,7 +603,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .vision-head .vision-title { font-size: clamp(36px, 5vw, 84px); font-weight: 500; line-height: .95; letter-spacing: -.045em; }
 .vision-head p { margin: 0; max-width: 64ch; font-size: clamp(16px, 1.35vw, 19px); line-height: 1.65; color: var(--ink-72); text-wrap: pretty; }
 .vision-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 4px; }
-.vision-card { margin: 0; position: relative; aspect-ratio: 3/4; overflow: hidden; background: var(--tile); display: flex; align-items: flex-end; }
+.vision-card { margin: 0; position: relative; aspect-ratio: 3/4; overflow: hidden; border-radius: var(--radius); background: var(--tile); display: flex; align-items: flex-end; }
 .vision-card > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
 .vision-card.pos-30 > img { object-position: 50% 30%; }
 /* Three 3:4 cards stacked make a long scroll on a phone: square there. */
@@ -641,7 +641,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 }
 /* flex: none: in the viewer's column a frame sized by its aspect ratio alone must never be
    shrunk away by the flex layout. */
-.team-portrait { position: relative; flex: none; width: 100%; max-height: calc(100% - 40px); aspect-ratio: 4/5; background: var(--tile); overflow: hidden; cursor: pointer; }
+.team-portrait { position: relative; flex: none; width: 100%; max-height: calc(100% - 40px); aspect-ratio: 4/5; background: var(--tile); overflow: hidden; border-radius: var(--radius); cursor: pointer; }
 .team-portrait .portrait-layers { position: absolute; inset: 0; isolation: isolate; }
 .team-portrait .portrait-layer { position: absolute; inset: 0; opacity: 0; transition: opacity .4s ease; pointer-events: none; }
 /* The outgoing portrait stays under the incoming one while it fades in (lib/behaviors/about.ts). */
@@ -737,6 +737,8 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 /* A highlighted sector (the institutional partners): one row of equal cards, like the
    mosaic's, edged in gold. */
 .partner-band { display: flex; flex-direction: column; gap: clamp(16px, 2vw, 24px); }
+/* Opens the group as the team groups do: a 2px gold rule under the title. */
+.partner-band-title { margin: 0; padding-bottom: 14px; border-bottom: 2px solid var(--gold); font-size: clamp(22px, 2.4vw, 32px); font-weight: 500; letter-spacing: -.02em; }
 .partner-band-list {
   list-style: none; margin: 0; padding: 6px 0 18px;
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(8px, 1.5vw, 22px);
@@ -744,12 +746,16 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 @media (max-width: 899px) { .partner-band-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .partner-band-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
 .partner-band-list li { display: flex; }
-/* Every logo as tall as the box allows, as SFF's square one is: the same margin above and
-   below on every card, a narrow one at the sides so wide wordmarks grow too. Shadow and edge
+/* Every logo as tall as the box allows, as SFF's compact one is: the same margin above and
+   below on every card, a narrow one at the sides so wide wordmarks grow too. The logos'
+   transparent canvas is trimmed by lib/behaviors/about.ts (partnerLogosBind). Shadow and edge
    in a light gold, deepening on hover. */
 .partner-band-tile {
   flex: 1; display: flex; align-items: center; justify-content: center;
-  height: clamp(84px, 8vw, 124px); padding: clamp(18px, 2.2vw, 32px) clamp(12px, 1.4vw, 20px);
+  height: clamp(84px, 8vw, 124px); padding: clamp(14px, 1.7vw, 24px) clamp(12px, 1.4vw, 20px);
+  /* about.ts sizes each logo by its drawn part: the rest of its canvas, transparent, may
+     spill past the padding, and must not reach over the next tile's link. */
+  overflow: hidden;
   background: var(--paper); color: var(--ink);
   border: 1px solid rgba(248, 196, 58, .5); border-radius: var(--radius);
   box-shadow: 0 1px 2px rgba(248, 196, 58, .1), 0 8px 26px rgba(248, 196, 58, .1);
@@ -837,7 +843,7 @@ a.net-tile:hover .net-tile-inner { transform: scale(1.05); }
 
 /* ---------- Justin story page ---------- */
 
-.justin-head { padding-top: clamp(56px, 7vw, 110px); padding-bottom: clamp(30px, 4vw, 52px); }
+.justin-head { padding-top: clamp(28px, 3.5vw, 56px); padding-bottom: clamp(30px, 4vw, 52px); }
 .back-link {
   display: inline-block;
   padding: 0 0 clamp(28px, 3.6vw, 52px); color: rgba(10, 10, 10, .5);
@@ -846,7 +852,7 @@ a.net-tile:hover .net-tile-inner { transform: scale(1.05); }
 }
 .back-link:hover { color: var(--ink); text-decoration: none; }
 .justin-intro { display: flex; flex-wrap: wrap; gap: clamp(28px, 4vw, 72px); align-items: flex-start; }
-.justin-photo { flex: 1 1 320px; max-width: 460px; position: relative; width: 100%; aspect-ratio: 4/5; background: var(--tile); overflow: hidden; }
+.justin-photo { flex: 1 1 320px; max-width: 460px; position: relative; width: 100%; aspect-ratio: 4/5; background: var(--tile); overflow: hidden; border-radius: var(--radius); }
 .justin-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .justin-intro-body { flex: 2 1 440px; display: flex; flex-direction: column; gap: 22px; }
 .justin-title { display: flex; flex-direction: column; gap: 10px; }

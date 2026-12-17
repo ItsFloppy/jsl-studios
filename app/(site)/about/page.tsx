@@ -224,7 +224,7 @@ export default async function AboutPage() {
       <p data-reveal="" data-delay="160">A three-time New York Emmy recipient as Executive Producer, Justin brings a background in both filmmaking and performance to his work. Before cinema, he performed with American Ballet Theatre at major venues including the Metropolitan Opera House, Lincoln Center and the Kennedy Center.</p>
       <p data-reveal="" data-delay="240">Today, he is building JSL with a broader ambition: to grow an international film studio where original cinema, creative production and global collaboration come together.</p>
       </div>
-      <a className="btn" href="/justin-souriau-levine">Discover Justin's story →</a>
+      <a className="btn" href="/justin-souriau-levine">Discover Justin's story</a>
       </div>
 
       {team.map((group, i) => (

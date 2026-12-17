@@ -42,7 +42,7 @@ export function ProdCard({ project, label, perRow, count, eager }: { project: Pr
           loading={eager ? 'eager' : 'lazy'}
         />
       </div>
-      <span className="prod-blur" aria-hidden="true"><i /><i /><i /></span>
+      <span className="prod-blur" aria-hidden="true"><i /><i /><i /><i /><i /></span>
       <span className="prod-client">{project.client}</span>
       <span className="prod-title">{project.title}</span>
       <span className="prod-meta">{meta}</span>

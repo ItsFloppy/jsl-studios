@@ -628,6 +628,78 @@ function networkBind(input: NetworkTile[]) {
   if (currentTab() === 'network') ensureNetwork();
 }
 
+/* ---------- Institutional partners: logos at full height ---------- */
+
+// The logos are uploaded on a fixed transparent canvas (about 1200 × 560): a wide wordmark
+// fills its width and leaves empty bands above and below, so it shows smaller than a compact
+// logo (SFF's) that fills the height. Each logo's drawn part is measured once, then the image
+// is sized and shifted so that part, rather than the canvas, fits the tile: as tall as the
+// tile allows, or as wide for the widest. Without the script the canvas fits, as before.
+type Ink = { x: number; y: number; w: number; h: number; ar: number };
+
+function inkOf(img: HTMLImageElement): Ink | null {
+  const W = 240, H = Math.max(1, Math.round((W * img.naturalHeight) / img.naturalWidth));
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return null;
+  ctx.drawImage(img, 0, 0, W, H);
+  let data: Uint8ClampedArray;
+  try { data = ctx.getImageData(0, 0, W, H).data; } catch { return null; }
+  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (data[(y * W + x) * 4 + 3] > 8) {
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+    }
+  }
+  if (x1 < 0) return null;
+  // As fractions of the image, so they hold at any size.
+  const ink = { x: x0 / W, y: y0 / H, w: (x1 + 1 - x0) / W, h: (y1 + 1 - y0) / H, ar: 0 };
+  ink.ar = (ink.w * img.naturalWidth) / (ink.h * img.naturalHeight);
+  return ink;
+}
+
+function partnerLogosBind() {
+  document.querySelectorAll<HTMLElement>('.partner-band-tile').forEach(function (tile) {
+    const img = tile.querySelector('img');
+    if (!img) return;
+    let ink: Ink | null = null;
+    const fit = function () {
+      if (!ink) return;
+      const cs = getComputedStyle(tile);
+      const cw = tile.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const ch = tile.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      if (cw <= 0 || ch <= 0) return;
+      const inkH = Math.min(ch, cw / ink.ar);
+      const h = inkH / ink.h;
+      const w = (h * img.naturalWidth) / img.naturalHeight;
+      // Shift the image so its drawn part, not the canvas, sits in the middle.
+      const dx = (0.5 - (ink.x + ink.w / 2)) * w;
+      const dy = (0.5 - (ink.y + ink.h / 2)) * h;
+      img.style.maxWidth = 'none';
+      img.style.maxHeight = 'none';
+      img.style.width = w + 'px';
+      img.style.height = h + 'px';
+      img.style.flex = 'none';
+      img.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    };
+    const measure = function () {
+      ink = inkOf(img);
+      if (!ink) return;
+      fit();
+      // The tile has no size while its tab is hidden: fit again when it gets one.
+      if ('ResizeObserver' in window) new ResizeObserver(fit).observe(tile);
+    };
+    if (img.complete && img.naturalWidth) measure();
+    else img.addEventListener('load', measure, { once: true });
+  });
+}
+
 /* ---------- Init ---------- */
 
 // React runs effects twice in development (StrictMode); listeners must still be bound once.
@@ -639,4 +711,5 @@ export function initAbout(network: NetworkTile[]) {
   tabsBind();
   teamBind();
   networkBind(network);
+  partnerLogosBind();
 }
