@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { preload } from 'react-dom'
 import { Behaviors } from '@/components/Behaviors'
-import { FeatureCard } from '@/components/FeatureCard'
+import { FilmStory } from '@/components/FilmStory'
 import { PageShell } from '@/components/PageShell'
 import { getFilms } from '@/lib/sanity.queries'
 
@@ -19,7 +19,7 @@ export default async function StudiosPage() {
   const films = await getFilms()
   // The hero's background image (set in site.css) is found late by the browser, after the
   // stylesheet: ask for it up front, as the static site did.
-  preload('/assets/crop/TOP_STUDIO.png', { as: 'image', type: 'image/webp', fetchPriority: 'high' })
+  preload('/assets/TOP_STUDIO.png', { as: 'image', type: 'image/png', fetchPriority: 'high' })
 
   return (
     <PageShell page="studios">
@@ -38,14 +38,13 @@ export default async function StudiosPage() {
         </div>
       </section>
 
-      <section className="wrap features-sec">
+      <div className="wrap features-top">
         <div className="features-head" data-reveal="">
           <h2>Our features</h2>
+          <span className="features-hint">Scroll to step through each film</span>
         </div>
-        {films.map((film, i) => (
-          <FeatureCard key={film.id} film={film} index={i} />
-        ))}
-      </section>
+      </div>
+      <FilmStory films={films} />
 
       <Behaviors />
     </PageShell>

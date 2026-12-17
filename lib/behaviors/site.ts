@@ -2,6 +2,8 @@
    Plain DOM code, started by components/Behaviors.tsx once React has hydrated the page:
    before that, React owns the markup and any change made to it would be undone. */
 
+import { filmsBind } from './studios';
+
 export function reduced(): boolean {
   return !!window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches;
 }
@@ -68,73 +70,6 @@ export function reveal() {
     const dl = parseFloat(el.getAttribute('data-delay') || '0') || 0;
     el.style.transitionDelay = (dl / 1000) + 's';
     observer.observe(el);
-  });
-}
-
-/* ---------- Feature card image cycling ---------- */
-
-// A film with several stills cross-fades through them on its own while its card is on
-// screen, and stops once the card scrolls away or the browser tab is hidden. Each card
-// holds its first still a while before moving on, cards a beat apart from one another, so
-// two cards on screen never change at the same moment. Reduced motion keeps the first still.
-const CYCLE_MS = 3600;
-
-function cycleBind() {
-  if (reduced()) return;
-  const cards: { start: () => void; stop: () => void; inView: boolean }[] = [];
-  document.querySelectorAll<HTMLElement>('[data-cycle]').forEach(function (el, n) {
-    const srcs = (el.getAttribute('data-cycle') || '').split(',');
-    if (srcs.length < 2) return;
-    const imgs = [el.querySelector<HTMLImageElement>('[data-cycle-img="0"]'), el.querySelector<HTMLImageElement>('[data-cycle-img="1"]')];
-    if (!imgs[0] || !imgs[1]) return;
-    const pair = imgs as HTMLImageElement[];
-    let i = 0, active = 0, busy = false;
-    let timer: ReturnType<typeof setInterval> | undefined;
-    let wait: ReturnType<typeof setTimeout> | undefined;
-    const advance = function () {
-      if (busy) return;
-      busy = true;
-      i = (i + 1) % srcs.length;
-      const next = pair[1 - active], prev = pair[active];
-      next.src = srcs[i];
-      // Cross-fade only once the incoming frame is decoded, so the fade never runs
-      // toward a frame that hasn't arrived yet.
-      const swap = function () {
-        busy = false;
-        next.style.opacity = '1';
-        prev.style.opacity = '0';
-        active = 1 - active;
-      };
-      if (next.decode) next.decode().then(swap, swap); else swap();
-    };
-    const card = {
-      inView: false,
-      start: function () {
-        if (timer || wait) return;
-        wait = setTimeout(function () {
-          wait = undefined;
-          advance();
-          timer = setInterval(advance, CYCLE_MS);
-        }, CYCLE_MS + (n % 3) * 1100);
-      },
-      stop: function () {
-        clearTimeout(wait); wait = undefined;
-        clearInterval(timer); timer = undefined;
-      }
-    };
-    cards.push(card);
-    if (!('IntersectionObserver' in window)) { card.inView = true; card.start(); return; }
-    new IntersectionObserver(function (ents) {
-      // Several crossings can queue up before the callback runs; the last one is current.
-      card.inView = ents[ents.length - 1].isIntersecting;
-      if (card.inView && !document.hidden) card.start(); else card.stop();
-    }, { threshold: 0.35 }).observe(el);
-  });
-  if (!cards.length) return;
-  document.addEventListener('visibilitychange', function () {
-    cards.forEach(function (c) {
-      if (document.hidden || !c.inView) c.stop(); else c.start();
-    });
   });
 }
 
@@ -744,7 +679,7 @@ export function initSite() {
   if (started) return;
   started = true;
   heroBind();
-  cycleBind();
+  filmsBind();
   newsletterBind();
   ringBind();
   carouselBind();

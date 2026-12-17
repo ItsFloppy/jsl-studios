@@ -24,7 +24,7 @@ export const film = defineType({
       title: 'Images',
       type: 'array',
       description:
-        'Format 16:9. Pour en ajouter plusieurs d’un coup : « Ajouter plusieurs images », ou glissez-déposez les fichiers sur la liste. La première s’affiche sur la carte ; avec plusieurs images, elles défilent toutes seules tant que la carte est à l’écran. Utilisez le point focal (hotspot) pour choisir ce qui reste visible au recadrage.',
+        'Format 16:9. Pour en ajouter plusieurs d’un coup : « Ajouter plusieurs images », ou glissez-déposez les fichiers sur la liste. De 2 à 5 images : sur la page Studios, elles défilent au fil du scroll, dans l’ordre de la liste. Utilisez le point focal (hotspot) pour choisir ce qui reste visible au recadrage.',
       components: { input: StillsInput },
       of: [
         defineArrayMember({
@@ -47,7 +47,7 @@ export const film = defineType({
           },
         }),
       ],
-      validation: (Rule) => Rule.required().min(1),
+      validation: (Rule) => Rule.required().min(2).max(5),
     }),
     defineField({
       name: 'genres',

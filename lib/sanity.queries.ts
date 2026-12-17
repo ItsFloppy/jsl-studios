@@ -131,8 +131,9 @@ function normaliseFilms(raw: unknown): Film[] {
     const id = str(f.id)
     const title = str(f.title)
     if (!id || !title) return []
-    const stills = list(f.stills).flatMap((s) => cropped(s as RawImage, STILL, stillAlt(title)) ?? [])
-    // A card is built around its stills: one without any cannot be laid out.
+    // At most five (the Studio's limit): each one is a step of scroll on /studios.
+    const stills = list(f.stills).flatMap((s) => cropped(s as RawImage, STILL, stillAlt(title)) ?? []).slice(0, 5)
+    // A film is told through its stills: one without any cannot be laid out.
     if (!stills.length) return []
     return [
       {

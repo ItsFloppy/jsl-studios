@@ -19,7 +19,7 @@ export type HomeFrame = {
 export type Film = {
   id: string
   title: string
-  /** At least one. With two or more, the card cross-fades through them on its own. */
+  /** One to five. /studios steps through them as the page scrolls. */
   stills: SiteImage[]
   genres: string[]
   /** Shown as it is: a classification (PG-13) or a rating. */

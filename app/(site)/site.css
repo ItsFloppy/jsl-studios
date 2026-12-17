@@ -342,37 +342,98 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .studios-hero-copy { flex: 1 1 440px; max-width: 580px; display: flex; flex-direction: column; gap: 12px; }
 .studios-hero-copy p { margin: 0; font-size: clamp(15px, 1.25vw, 18px); line-height: 1.6; color: rgba(255, 255, 255, .88); text-wrap: pretty; }
 
-.features-sec { padding-top: clamp(44px, 5.4vw, 84px); padding-bottom: clamp(48px, 6vw, 92px); display: flex; flex-direction: column; gap: clamp(44px, 5.4vw, 88px); }
+.features-top { padding-top: clamp(44px, 5.4vw, 84px); }
 .features-head { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
 /* A short stroke of the page's accent where a grey rule starts: the site's recurring
    gold (Studios) or sky (Productions) touch. */
-.features-head::after, .prod-group-head::after, .feature-facts::before {
-  content: ''; position: absolute; left: 0; width: 56px; height: 2px; background: var(--accent);
+.features-head::after, .prod-group-head::after {
+  content: ''; position: absolute; left: 0; bottom: -1px; width: 56px; height: 2px; background: var(--accent);
 }
-.features-head::after, .prod-group-head::after { bottom: -1px; }
-.feature-facts::before { top: -1px; width: 32px; }
 .features-head h2 { margin: 0; font-size: clamp(22px, 2.4vw, 32px); font-weight: 500; letter-spacing: -.02em; }
+.features-hint { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 18px; line-height: 1.3; color: var(--ink-72); }
 
-.feature-card { display: flex; flex-wrap: wrap; gap: clamp(22px, 3.4vw, 56px); align-items: flex-start; }
-.feature-media { flex: 2 1 420px; position: relative; aspect-ratio: 16/9; background: var(--tile); min-width: 260px; overflow: hidden; border-radius: var(--radius); }
-.feature-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 1.8s cubic-bezier(.4, 0, .2, 1); }
-.feature-media img[data-cycle-img="1"] { opacity: 0; }
-.feature-media.order-2 { order: 2; }
-.feature-info { flex: 1 1 260px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
-.feature-info.order-1 { order: 1; }
-/* Below 800px the card stacks, image first on every card: the alternating order only
-   reads side by side. The width matches SIZES in components/FeatureCard.tsx. */
-@media (max-width: 799px) {
-  .feature-media, .feature-info { flex-basis: 100%; }
-  .feature-media.order-2, .feature-info.order-1 { order: 0; }
+/* The films (components/FilmStory.tsx). In the flow, each film's text then its stills: the
+   page as it reads before the script starts, or without it. */
+.films { max-width: 1440px; margin: 0 auto; padding: clamp(36px, 4vw, 60px) var(--gutter) clamp(48px, 6vw, 92px); }
+.films-inner { display: flex; flex-direction: column; gap: clamp(44px, 5.4vw, 88px); }
+.film { display: flex; flex-direction: column; gap: clamp(22px, 3vw, 40px); }
+.film-stills { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.film-still { margin: 0; aspect-ratio: 16/9; overflow: hidden; border-radius: var(--radius); background: var(--tile); }
+.film-still img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.film-info { display: flex; flex-direction: column; align-items: flex-start; gap: 30px; max-width: 560px; }
+.film-title { margin: 0; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(32px, 3.6vw, 52px); line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
+.film-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Progress through the film's stills, in gold (--fill, 0 to 1, set by the script). It stands
+   where a grey rule would, and only shows while the story runs. */
+.film-bar { display: none; width: 100%; height: 2px; margin-bottom: -6px; background: rgba(10, 10, 10, .12); }
+.film-bar span { display: block; height: 100%; background: var(--gold); transform-origin: 0 50%; transform: scaleX(var(--fill, 0)); }
+.film-facts { width: 100%; margin: 0; display: flex; flex-direction: column; gap: 20px; }
+.film-fact { display: flex; flex-direction: column; gap: 7px; }
+.film-fact dt { font-size: 9.5px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: rgba(10, 10, 10, .66); }
+.film-fact dd { margin: 0; font-family: var(--serif); font-style: italic; font-size: 17px; line-height: 1.45; color: var(--ink-72); }
+.film-acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.film-acts .btn { min-height: 44px; }
+
+/* The story (lib/behaviors/studios.ts adds is-narrative): the section is as tall as its
+   scroll, the stage pins under the header, and every still of every film is placed on one
+   arc, in 3D, the texts over one another beside it. The wrappers step aside (display:
+   contents) so the stills share the stage's perspective. */
+.films.is-narrative { position: relative; max-width: none; padding: 0; overflow: clip; }
+.films.is-narrative .films-stage {
+  position: sticky; top: var(--head-h); max-width: 1440px; margin: 0 auto;
+  height: clamp(520px, calc(100vh - var(--head-h)), 900px);
+  height: clamp(520px, calc(100svh - var(--head-h)), 900px);
 }
-.feature-title { margin: 0; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(30px, 3.2vw, 42px); line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
-.feature-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-.feature-facts { position: relative; width: 100%; display: flex; flex-direction: column; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
-.feature-fact { display: flex; flex-direction: column; gap: 5px; }
-.feature-fact dt { font-size: 9.5px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: rgba(10, 10, 10, .66); }
-.feature-fact dd { margin: 0; font-family: var(--serif); font-style: italic; font-size: 16px; line-height: 1.35; color: var(--ink-72); }
-.feature-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.films.is-narrative .films-inner { display: block; position: absolute; inset: 0; perspective: 1500px; }
+.films.is-narrative .film, .films.is-narrative .film-stills { display: contents; }
+.films.is-narrative .film-still {
+  position: absolute; left: 0; top: 0; visibility: hidden;
+  box-shadow: 0 30px 60px -30px rgba(10, 10, 10, .45); will-change: transform, opacity;
+}
+.films.is-narrative .film-info {
+  position: absolute; top: 50%; z-index: 200; max-width: none; visibility: hidden;
+  width: calc((100% - 2 * var(--gutter)) * .32);
+}
+.films.is-narrative .film-info.is-left { left: var(--gutter); transform-origin: 0 50%; }
+.films.is-narrative .film-info.is-right { right: var(--gutter); transform-origin: 100% 50%; }
+.films.is-narrative .film-bar { display: block; }
+/* A short landscape screen: the stage takes what there is, and the texts lose the director of
+   photography and some air (the script scales down what still does not fit). */
+@media (min-width: 721px) and (max-height: 600px) {
+  .films.is-narrative .films-stage {
+    height: max(280px, calc(100vh - var(--head-h)));
+    height: max(280px, calc(100svh - var(--head-h)));
+  }
+  .films.is-narrative .film-info { gap: 14px; width: calc((100% - 2 * var(--gutter)) * .38); }
+  .films.is-narrative .film-facts { gap: 10px; }
+  .films.is-narrative .film-fact { gap: 4px; }
+  .films.is-narrative .film-fact dd { font-size: 16px; line-height: 1.35; }
+  .films.is-narrative .film-acts { margin-top: 2px; gap: 8px; }
+  .films.is-narrative .film-acts .btn { min-height: 38px; padding: 10px 16px; letter-spacing: .14em; }
+  .films.is-narrative .film-fact.is-dop { display: none; }
+}
+/* Phone: the carousel at the top, straight, the text below it on white (its top is set by
+   the script, under the carousel). */
+@media (max-width: 720px) {
+  .films.is-narrative .film-info {
+    top: 0; left: 0; right: 0; width: auto;
+    padding: 36px 20px 24px; background: var(--paper); gap: 16px;
+  }
+  .films.is-narrative .film-info.is-left, .films.is-narrative .film-info.is-right { left: 0; right: 0; }
+  .films.is-narrative .film-facts { gap: 12px; }
+  .films.is-narrative .film-acts { margin-top: 4px; }
+  .films.is-narrative .film-fact.is-dop { display: none; }
+}
+/* A short phone: less air round the text, smaller buttons (the script scales down what
+   still does not fit, from the top). */
+@media (max-width: 720px) and (max-height: 760px) {
+  .films.is-narrative .film-info { padding-top: 24px; gap: 12px; }
+  .films.is-narrative .film-facts { gap: 8px; }
+  .films.is-narrative .film-fact { gap: 4px; }
+  .films.is-narrative .film-acts { gap: 8px; }
+  .films.is-narrative .film-acts .btn { min-height: 38px; padding: 10px 16px; letter-spacing: .14em; }
+}
+@media (max-width: 720px) { .films.is-narrative .film-info.is-left, .films.is-narrative .film-info.is-right { transform-origin: 50% 0; } }
 
 /* ---------- Production page ---------- */
 

@@ -85,7 +85,8 @@ and copy it, unless a constraint below says otherwise.
 ## Constraints
 
 - **Page scripts run after hydration.** `lib/behaviors/site.ts` and `about.ts` (ported from the
-  static site's JS) change the DOM directly. They are started by `components/Behaviors.tsx` in a
+  static site's JS), and `studios.ts` (the scroll story of `/studios`, started by `initSite()`)
+  change the DOM directly. They are started by `components/Behaviors.tsx` in a
   `useEffect`, placed last in each page. Never let them run before hydration, and keep their
   `started` guards (React StrictMode runs effects twice in dev).
 - **Data reaches the scripts through markup or props**, never through hard-coded tables: team
