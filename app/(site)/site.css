@@ -495,7 +495,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 /* Progressive blur over the lower half: five layers, each blurred twice as much as the one
    before and shown over a band a little lower, overlapping so no step shows; under a
    gradient that darkens slowly towards the bottom. */
-.prod-blur { position: absolute; left: 0; right: 0; bottom: 0; height: 54%; z-index: -1; pointer-events: none; }
+.prod-blur { position: absolute; left: 0; right: 0; bottom: 0; height: 45%; z-index: -1; pointer-events: none; }
 .prod-blur i { position: absolute; inset: 0; }
 .prod-blur i:nth-child(1) { -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 15%, #000 30%, transparent 45%); mask-image: linear-gradient(to bottom, transparent 0%, #000 15%, #000 30%, transparent 45%); }
 .prod-blur i:nth-child(2) { -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); -webkit-mask-image: linear-gradient(to bottom, transparent 15%, #000 30%, #000 45%, transparent 60%); mask-image: linear-gradient(to bottom, transparent 15%, #000 30%, #000 45%, transparent 60%); }
