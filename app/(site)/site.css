@@ -324,9 +324,10 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .studios-hero {
   width: 100%; margin: 0 auto;
   /* As tall as the 16:9 still where the screen allows, so the whole ship shows, masts to
-     hull; capped below the screen's height, and the crop then takes sky rather than hull. */
-  min-height: min(56.25vw, calc(100vh - var(--head-h)));
-  min-height: min(56.25vw, calc(100svh - var(--head-h)));
+     hull; capped a little short of the screen's height, so the top of "Our features" shows
+     below it and invites the scroll (the crop then takes sky rather than hull). */
+  min-height: min(56.25vw, calc(100vh - var(--head-h) - 96px));
+  min-height: min(56.25vw, calc(100svh - var(--head-h) - clamp(64px, 12svh, 120px)));
   display: flex; flex-direction: column; justify-content: flex-end;
   padding: clamp(90px, 11vw, 150px) var(--gutter) clamp(56px, 6vw, 96px);
   /* Darker on the left, where the title sits over bright sky; the ship, centred, stays clear. */
@@ -341,6 +342,17 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .studios-hero h1 { margin: 0; max-width: 16ch; font-size: clamp(38px, 5.8vw, 92px); font-weight: 500; line-height: 1; letter-spacing: -.04em; text-wrap: balance; color: var(--paper); }
 .studios-hero-copy { flex: 1 1 440px; max-width: 580px; display: flex; flex-direction: column; gap: 12px; }
 .studios-hero-copy p { margin: 0; font-size: clamp(15px, 1.25vw, 18px); line-height: 1.6; color: rgba(255, 255, 255, .88); text-wrap: pretty; }
+/* A short screen: less air above and below the title, so the hero stays within it. */
+@media (max-height: 760px) {
+  .studios-hero { padding-top: clamp(40px, 7vw, 90px); padding-bottom: clamp(32px, 4vw, 56px); }
+}
+/* A phone on its side: title and copy side by side, smaller, or they would not fit. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .studios-hero { padding-top: 28px; padding-bottom: 24px; }
+  .studios-hero h1 { font-size: clamp(28px, 4.4vw, 44px); }
+  .studios-hero-copy { flex-basis: 300px; }
+  .studios-hero-copy p { font-size: 13.5px; line-height: 1.5; }
+}
 
 .features-top { padding-top: clamp(44px, 5.4vw, 84px); }
 .features-head { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
