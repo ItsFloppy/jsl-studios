@@ -182,7 +182,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
      vh line is for browsers without it). */
   height: max(240px, calc(100vh - var(--head-h) - var(--hero-peek)));
   height: max(240px, calc(100svh - var(--head-h) - var(--hero-peek)));
-  overflow: hidden; background: var(--ink); border-bottom: 1px solid rgba(10, 10, 10, .12);
+  overflow: hidden; background: var(--ink);
   /* The captions follow the hero's own shape (the @container rule below), not the
      screen's: they turn upright only once the hero is taller than wide. */
   container: hero / size;
@@ -244,7 +244,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 
 /* ---------- Home: sections ---------- */
 
-.home-intro { border-top: 1px solid var(--line-soft); padding-bottom: 2em; }
+.home-intro { padding-bottom: 2em; }
 /* At least the hero's peek above: the section's edge shows on the first screen, its text only
    once scrolled. Less room below: the carousel follows, with its own margin. */
 .home-intro-inner { padding-top: max(var(--hero-peek), clamp(56px, 7vw, 104px)); padding-bottom: clamp(28px, 3.5vw, 56px); display: flex; flex-wrap: wrap; gap: clamp(28px, 5vw, 90px); }
@@ -962,7 +962,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
    in a light gold, deepening on hover. */
 .partner-band-tile {
   flex: 1; display: flex; align-items: center; justify-content: center;
-  height: clamp(100px, 9.4vw, 160px); padding: clamp(20px, 2vw, 40px) clamp(16px, 2vw, 36px);
+  height: clamp(84px, 8vw, 124px); padding: clamp(20px, 2vw, 40px) clamp(16px, 2vw, 36px);
   /* about.ts sizes each logo by its drawn part: the rest of its canvas, transparent, may
      spill past the padding, and must not reach over the next tile's link. */
   overflow: hidden;
