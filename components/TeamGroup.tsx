@@ -1,91 +1,117 @@
 import { optimisedSrc, optimisedSrcSet } from '@/lib/sanity.image'
 import type { TeamGroup as Group, TeamMember } from '@/lib/types'
 
-// Portraits show in the 4:5 frame of .team-viewer (site.css): at most 420px wide beside the
-// list, the content width once the list wraps under it (820px and below). The browser picks
-// the width from these; the largest is the size Sanity crops them to (lib/sanity.queries.ts).
+// Portraits fill the 4:5 cards of .team-car, whose width is --w in site.css: keep the two in
+// step. The browser picks from these widths; the largest is the size Sanity crops portraits to
+// (lib/sanity.queries.ts).
 const PORTRAIT_WIDTHS = [384, 640, 828, 1080, 1200] as const
-export const PORTRAIT_SIZES = '(max-width: 820px) calc(100vw - 2 * clamp(18px, 4.4vw, 72px)), 420px'
+const PORTRAIT_SIZES = '(max-width: 640px) 74vw, (max-width: 900px) 40vw, min(21.5vw, 340px)'
 
-/** A portrait's src (for browsers without srcset) and srcset. */
-export function portraitSources(src: string) {
-  return { src: optimisedSrc(src, 828), srcSet: optimisedSrcSet(src, PORTRAIT_WIDTHS) }
+/** "Film Development Consultant (In memoriam)": the mention gets a line of its own. */
+function splitRole(role: string) {
+  const m = role.match(/^(.*?)\s*\((in memoriam)\)$/i)
+  return m ? { role: m[1], mention: m[2] } : { role, mention: undefined }
 }
 
-const photoOf = (m: TeamMember) => (m.photo ? portraitSources(m.photo.src) : undefined)
-const firstName = (name: string) => name.split(' ')[0]
-
 /**
- * One group of the Team tab. Each row carries everything the viewer needs to show that
- * person (lib/behaviors/about.ts reads the data- attributes): name, role, portrait and bio.
- * A compact group (the board) is names only.
+ * One group of the Team tab: a carousel of portraits whose cards open on a biography
+ * (lib/behaviors/team.ts), or, for a compact group (the board), a grid of names.
+ * `without`: someone shown elsewhere on the page, left out of the carousels.
  */
-export function TeamGroup({ group, index }: { group: Group; index: number }) {
-  if (group.compact) return <CompactGroup group={group} index={index} />
+export function TeamGroup({ group, index, without }: { group: Group; index: number; without?: string }) {
+  if (group.compact) return <Board group={group} index={index} />
+  const members = group.members.filter((m) => m.name !== without)
+  if (!members.length) return null
   return (
-    <div className={`team-group${index % 2 === 1 ? ' alt' : ''}`}>
-      <div className="team-group-head">
-        <h2>{group.title}</h2>
+    <section className="team-group">
+      <div className="wrap">
+        <GroupHead title={group.title} index={index} hint={members.some((m) => m.bio) ? 'Click on a card to learn more' : undefined} />
       </div>
-      {group.members.map((m, i) => (
-        <div
-          key={`${m.name}-${i}`}
-          className="team-row"
-          role="button"
-          tabIndex={0}
-          // Only a row with a bio opens the panel (lib/behaviors/about.ts).
-          aria-expanded={m.bio ? false : undefined}
-          aria-controls={m.bio ? 'team-bio' : undefined}
-          data-reveal=""
-          data-delay={i ? i * 70 : undefined}
-          data-name={m.name}
-          data-role={m.role}
-          data-photo={photoOf(m)?.src}
-          data-photo-srcset={photoOf(m)?.srcSet}
-          data-bio={m.bio}
-        >
-          <span className="t-name">{m.name}</span>
-          <span className="t-side">
-            <span className="t-role">{m.role}</span>
-            {/* Takes the role's place while the row is hovered (site.css), telling visitors
-                the name opens a bio. */}
-            {m.bio && (
-              <span className="t-more" aria-hidden="true">
-                Learn more about {firstName(m.name)} →
-              </span>
-            )}
-          </span>
-        </div>
-      ))}
-      <div className="team-group-end"></div>
+      <div className="team-car" role="group" aria-roledescription="carousel" aria-label={group.title}>
+        {members.map((m, i) => (
+          <Card key={`${m.name}-${i}`} member={m} bioId={`bio-${group.id}-${i}`} />
+        ))}
+        {members.length > 1 && (
+          <>
+            <button type="button" className="team-arrow prev" aria-label="Previous profile">
+              <svg width="16" height="28" viewBox="0 0 16 28" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M14 2 2 14l12 12" /></svg>
+            </button>
+            <button type="button" className="team-arrow next" aria-label="Next profile">
+              <svg width="16" height="28" viewBox="0 0 16 28" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2 2l12 12L2 26" /></svg>
+            </button>
+          </>
+        )}
+      </div>
+    </section>
+  )
+}
+
+function GroupHead({ title, index, hint }: { title: string; index: number; hint?: string }) {
+  return (
+    <div className={`team-head${index % 2 === 1 ? ' sky' : ''}`}>
+      <h2>{title}</h2>
+      {hint && <p>{hint}</p>}
     </div>
   )
 }
 
-/**
- * A long list kept short: the first member with their role (the chairman), then everyone
- * else as a grid of names. Names only: no portrait or bio, and nothing on hover, since the
- * board's portraits are not all there.
- */
-function CompactGroup({ group, index }: { group: Group; index: number }) {
-  const [lead, ...others] = group.members
+function Card({ member, bioId }: { member: TeamMember; bioId: string }) {
+  const { role, mention } = splitRole(member.role)
+  const src = member.photo?.src
   return (
-    <div className={`team-group team-group-compact${index % 2 === 1 ? ' alt' : ''}`}>
-      <div className="team-group-head">
-        <h2>{group.title}</h2>
-      </div>
-      <div className="board-lead" data-reveal="">
-        <span className="t-name">{lead.name}</span>
-        <span className="t-role">{lead.role}</span>
-      </div>
-      {others.length > 0 && (
-        <ul className="board-names" data-reveal="" data-delay="80">
-          {others.map((m) => (
-            <li key={m.name}>{m.name}</li>
-          ))}
-        </ul>
+    <div className="team-card">
+      {src && (
+        <img
+          className="team-photo"
+          src={optimisedSrc(src, 828)}
+          srcSet={optimisedSrcSet(src, PORTRAIT_WIDTHS)}
+          sizes={PORTRAIT_SIZES}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+        />
       )}
-      <div className="team-group-end"></div>
+      <span className="team-veil"></span>
+      <button
+        type="button"
+        className="team-open"
+        // Only a card with a biography opens.
+        aria-expanded={member.bio ? false : undefined}
+        aria-controls={member.bio ? bioId : undefined}
+      >
+        <span className="team-caption">
+          {mention && <span className="team-mention">{mention}</span>}
+          <span className="team-role">{role}</span>
+          <span className="team-name">{member.name}</span>
+        </span>
+      </button>
+      {member.bio && (
+        <div className="team-bio" id={bioId} inert>
+          {/* No close button: a click anywhere, Escape, or Enter on the card closes it. */}
+          <div className="team-bio-head">
+            {mention && <span className="team-mention">{mention}</span>}
+            <span className="team-role">{role}</span>
+            <h3 className="team-name">{member.name}</h3>
+          </div>
+          <p lang="en">{member.bio}</p>
+        </div>
+      )}
     </div>
+  )
+}
+
+/** Names only, on white cards, the first (the chairman) twice as wide: no portrait or bio,
+ *  since the board's portraits are not all there. */
+function Board({ group, index }: { group: Group; index: number }) {
+  return (
+    <section className="wrap team-board">
+      <GroupHead title={group.title} index={index} />
+      <ul className="board-grid">
+        {group.members.map((m) => (
+          <li key={m.name}><span>{m.name}</span></li>
+        ))}
+      </ul>
+    </section>
   )
 }

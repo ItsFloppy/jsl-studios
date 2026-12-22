@@ -1,10 +1,10 @@
-/* JSL Studios — About page: tabs, team credits viewer, network mosaic.
-   Ported from the data script of the JSL Studios Claude Design file. The content (people,
-   partners) now comes from Sanity: team rows carry their photo and bio as data-
-   attributes, and the mosaic receives its tiles from components/Behaviors.tsx. */
+/* JSL Studios — About page: tabs, office clocks, network mosaic; the Team tab is in team.ts.
+   Ported from the data script of the JSL Studios Claude Design file. The partners come from
+   Sanity: the mosaic receives its tiles from components/Behaviors.tsx. */
 
 import type { Relationship } from '../types';
 import { reduced as reducedMotion, reveal } from './site';
+import { teamBind } from './team';
 
 /* ---------- Tabs (hash-driven) ---------- */
 
@@ -80,246 +80,19 @@ function tabsBind() {
   showTab(currentTab(), false);
 }
 
-/* ---------- Team credits viewer ---------- */
+/* ---------- Office clocks (Contact tab) ---------- */
 
-type Person = { name: string; role: string };
-
-// A team row or the CEO block carries the person it shows as data- attributes.
-function personOf(el: Element): Person {
-  return {
-    name: el.getAttribute('data-name') || '',
-    role: el.getAttribute('data-role') || ''
+function clocksBind() {
+  const clocks = document.querySelectorAll('[data-tz]');
+  const tick = function () {
+    clocks.forEach(function (el) {
+      const time = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: el.getAttribute('data-tz') || undefined });
+      el.textContent = time.format(new Date()) + ' local time';
+    });
   };
-}
-
-// Scrolled less than this from the top, the team viewer shows the CEO again.
-const TOP_RESET = 450;
-
-function teamBind() {
-  const viewer = document.querySelector<HTMLElement>('.team-portrait');
-  if (!viewer) return;
-  const layersHost = viewer.querySelector('.portrait-layers');
-  const portraitSizes = viewer.getAttribute('data-sizes');
-  const bioEl = viewer.querySelector<HTMLElement>('.team-bio');
-  if (!layersHost || !bioEl) return;
-  const bio = bioEl;
-  const bioName = bio.querySelector('.team-bio-name');
-  const bioRole = bio.querySelector('.team-bio-role');
-  const bioText = bio.querySelector('.team-bio-text');
-  const metaRole = document.querySelector('[data-active-role]');
-  const metaName = document.querySelector('[data-active-name]');
-
-  // Each person's portrait and bio, read once from their rows. Someone listed in several
-  // groups has a row in each, all carrying the same person's data. The board (names only)
-  // takes no part in the viewer.
-  const PHOTOS: Record<string, string> = {};
-  const SRCSETS: Record<string, string> = {};
-  const BIOS: Record<string, string> = {};
-  document.querySelectorAll('.team-row').forEach(function (row) {
-    const name = row.getAttribute('data-name');
-    if (!name) return;
-    const photo = row.getAttribute('data-photo');
-    const srcset = row.getAttribute('data-photo-srcset');
-    const text = row.getAttribute('data-bio');
-    if (photo) PHOTOS[name] = photo;
-    if (srcset) SRCSETS[name] = srcset;
-    if (text) BIOS[name] = text;
-  });
-
-  const layers: Record<string, HTMLElement> = {};
-  const portraits: Record<string, HTMLImageElement> = {};
-
-  function layerFor(name: string) {
-    if (layers[name]) return layers[name];
-    const div = document.createElement('div');
-    div.className = 'portrait-layer';
-    // Without a portrait the frame stays empty.
-    const slot = document.createElement('div');
-    slot.className = 'portrait-ph';
-    if (PHOTOS[name]) {
-      const img = document.createElement('img');
-      img.alt = name + ' — portrait';
-      img.decoding = 'async';
-      // The frame's width by screen comes with the markup (data-sizes on .team-portrait):
-      // the browser picks the portrait's width from the srcset, Team tab hidden or not.
-      if (SRCSETS[name] && portraitSizes) {
-        img.sizes = portraitSizes;
-        img.srcset = SRCSETS[name];
-      }
-      img.src = PHOTOS[name];
-      // A portrait that fails to load falls back to the slot rather than a broken image.
-      img.addEventListener('error', function () {
-        if (img.parentNode === div) div.removeChild(img);
-        div.appendChild(slot);
-      });
-      div.appendChild(img);
-      portraits[name] = img;
-    } else {
-      div.appendChild(slot);
-    }
-    layersHost!.appendChild(div);
-    layers[name] = div;
-    return div;
-  }
-
-  // Settles once someone's layer can be shown without a blank frame: their portrait is
-  // decoded, has failed (the slot replaced it), or there is none. A decode that never
-  // settles (some Safari builds, for an image not yet painted) must not keep the frame on
-  // the previous person: after a short wait the layer is shown anyway, and the portrait
-  // paints in as it arrives.
-  function ready(name: string): Promise<void> {
-    const img = portraits[name];
-    if (!img || !img.decode) return Promise.resolve();
-    const decoded = img.decode().then(function () {}, function () {});
-    const late = new Promise<void>(function (resolve) { setTimeout(resolve, 700); });
-    return Promise.race([decoded, late]);
-  }
-
-  // The CEO, shown by default: the block above the groups describes them, and the HTML
-  // ships their portrait layer.
-  const ceoBlock = document.querySelector('.ceo-block');
-  const CEO = ceoBlock ? personOf(ceoBlock) : null;
-  const staticLayer = layersHost.querySelector<HTMLElement>('[data-person-layer]');
-  if (CEO && staticLayer) layers[CEO.name] = staticLayer;
-
-  // Portraits load ahead, once the list comes near the screen (the Team tab may still be
-  // hidden), so a name's photo is usually there before its first hover.
-  const preload = function () { Object.keys(PHOTOS).forEach(layerFor); };
-  const lists = document.querySelector('.team-lists');
-  if (lists && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver(function (entries) {
-      if (!entries.some(function (e) { return e.isIntersecting; })) return;
-      io.disconnect();
-      preload();
-    }, { rootMargin: '400px 0px' });
-    io.observe(lists);
-  } else {
-    preload();
-  }
-
-  // The layer on top, and the person asked for last: moving fast down the list asks for
-  // several portraits, and only the last one may still take the frame once it is ready.
-  let shown: HTMLElement | null = staticLayer;
-  let wanted = '';
-
-  // The incoming layer fades in over the outgoing one, which stays fully visible underneath
-  // (.prev) until then: the frame never dips to its grey background between two people.
-  function showPortrait(name: string) {
-    wanted = name;
-    const layer = layerFor(name);
-    ready(name).then(function () {
-      if (wanted !== name || layer === shown) return;
-      if (layer.classList.contains('prev')) {
-        // Back to the previous person: drop their layer out of sight at once so it can
-        // fade in again rather than snap.
-        layer.style.transition = 'none';
-        layer.classList.remove('prev');
-        void layer.offsetWidth;
-        layer.style.transition = '';
-      }
-      Object.keys(layers).forEach(function (k) {
-        const l = layers[k];
-        l.classList.toggle('prev', l === shown);
-        l.classList.toggle('active', l === layer);
-      });
-      shown = layer;
-    });
-  }
-
-  let active: Person | null = null;
-  let bioOpen = false;
-
-  // Someone without a bio has nothing to open: the panel stays closed rather than empty.
-  function hasBio(person: Person | null) {
-    return !!person && !!BIOS[person.name];
-  }
-
-  function setActive(person: Person) {
-    if (active && active.name === person.name && active.role === person.role) return;
-    active = person;
-    showPortrait(person.name);
-    if (metaRole) metaRole.textContent = person.role;
-    if (metaName) metaName.textContent = person.name;
-    if (bioName) bioName.textContent = person.name;
-    if (bioRole) bioRole.textContent = person.role;
-    if (bioText) bioText.textContent = BIOS[person.name] || '';
-  }
-
-  // Which row's bio is showing, so only that row reports aria-expanded="true".
-  let openRow: Element | null = null;
-
-  function setBio(open: boolean, row?: Element | null) {
-    bioOpen = open;
-    openRow = open ? (row || openRow) : null;
-    bio.classList.toggle('open', open);
-    document.querySelectorAll('.team-row[data-bio]').forEach(function (r) {
-      r.setAttribute('aria-expanded', open && r === openRow ? 'true' : 'false');
-    });
-  }
-
-  if (ceoBlock && CEO) {
-    setActive(CEO);
-    ceoBlock.addEventListener('mouseenter', function () { setActive(CEO); });
-  }
-
-  document.querySelectorAll<HTMLElement>('.team-row').forEach(function (row) {
-    let person = personOf(row);
-    if (CEO && person.name === CEO.name) person = CEO;
-    // While a bio is open, hovering or focusing another row shows that person's bio, so
-    // that row becomes the expanded one — and Enter on it then closes what it shows. Over
-    // someone without a bio, the panel closes.
-    const over = function () {
-      setActive(person);
-      if (bioOpen) setBio(hasBio(person), row);
-    };
-    // moveFocus only for keyboard activation: the bio that just appeared is elsewhere in
-    // the DOM and nothing would announce it otherwise. Doing it on mouse clicks too would
-    // yank focus away from where the pointer is.
-    const open = function (moveFocus: boolean) {
-      const same = active && active.name === person.name;
-      const willOpen = hasBio(person) && (same ? !bioOpen : true);
-      setActive(person);
-      setBio(willOpen, row);
-      if (moveFocus) (willOpen ? bio : row).focus();
-      // On narrow screens the viewer is not sticky and sits above the whole list, so a
-      // tapped name's portrait (and bio) would change off screen: bring it into view.
-      else if (viewer.parentElement && getComputedStyle(viewer.parentElement).position === 'static') {
-        viewer.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
-      }
-    };
-    row.addEventListener('mouseenter', over);
-    row.addEventListener('focus', over);
-    row.addEventListener('click', function () { open(false); });
-    row.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(true); }
-    });
-  });
-
-  viewer.addEventListener('click', function () {
-    if (bioOpen || hasBio(active)) setBio(!bioOpen, openRow);
-  });
-
-  // Back near the top of the page, the viewer returns to the CEO, whom the block beside it
-  // describes, rather than keeping the last name hovered further down. Only while the
-  // viewer is sticky: once it sits above the list (narrow screens), a tapped name scrolls
-  // it into view near the top, and resetting it there would undo the tap.
-  if (CEO) {
-    const ceo = CEO;
-    const viewerBox = viewer.parentElement;
-    let queued = false;
-    window.addEventListener('scroll', function () {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(function () {
-        queued = false;
-        if (window.scrollY >= TOP_RESET || !viewerBox || viewerBox.offsetParent === null) return;
-        if (getComputedStyle(viewerBox).position !== 'sticky') return;
-        if (active && active.name === ceo.name && active.role === ceo.role) return;
-        if (bioOpen) setBio(false);
-        setActive(ceo);
-      });
-    }, { passive: true });
-  }
+  if (!clocks.length) return;
+  tick();
+  setInterval(tick, 30000);
 }
 
 /* ---------- Network mosaic ---------- */
@@ -710,6 +483,7 @@ export function initAbout(network: NetworkTile[]) {
   started = true;
   tabsBind();
   teamBind();
+  clocksBind();
   networkBind(network);
   partnerLogosBind();
 }

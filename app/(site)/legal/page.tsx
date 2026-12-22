@@ -25,7 +25,7 @@ export default function LegalPage() {
           <br />
           Paris office: 6 rue d’Armaille, 75017 Paris, France
           <br />
-          <a href="mailto:communication@jsl-studios.com">communication@jsl-studios.com</a>, <a href="tel:+13479620268">+1 (347) 962-0268</a>
+          <a href="mailto:team@jsl-studios.com">team@jsl-studios.com</a>, <a href="tel:+13479620268">+1 (347) 962-0268</a>
         </p>
         <p>Director of publication: Justin Souriau-Levine, Founder &amp; CEO.</p>
 
@@ -35,6 +35,11 @@ export default function LegalPage() {
         </p>
 
         <h2>Content and credits</h2>
+        <p>
+          Copywriter: Hugo Bonnain
+          <br />
+          Webmaster: Martin Cornu-Mansuy
+        </p>
         <p>
           Film stills, photographs, logos and texts on this site belong to JSL Studios or to their respective owners, and
           are shown with their permission. Partner logos are trademarks of their owners. No part of the site may be

@@ -23,7 +23,7 @@ export default function PrivacyPage() {
         <p>
           Justin Souriau-Levine Studios LLC, 172E, 95th Street, New York, NY 10128, United States, with an office at 6 rue
           d’Armaille, 75017 Paris, France. For any question about your data, write to{' '}
-          <a href="mailto:communication@jsl-studios.com">communication@jsl-studios.com</a>.
+          <a href="mailto:team@jsl-studios.com">team@jsl-studios.com</a>.
         </p>
 
         <h2>What we collect</h2>

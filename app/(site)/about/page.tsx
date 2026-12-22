@@ -1,9 +1,11 @@
 import type { Metadata } from 'next'
 import { Behaviors } from '@/components/Behaviors'
+import { CeoFeature } from '@/components/CeoFeature'
+import { ContactPanel } from '@/components/ContactPanel'
 import { NetworkLegend } from '@/components/NetworkLegend'
 import { PageShell } from '@/components/PageShell'
 import { PartnerBand } from '@/components/PartnerBand'
-import { PORTRAIT_SIZES, TeamGroup, portraitSources } from '@/components/TeamGroup'
+import { TeamGroup } from '@/components/TeamGroup'
 import type { NetworkTile } from '@/lib/behaviors/about'
 import { optimisedSrc } from '@/lib/sanity.image'
 import { getNetwork, getTeamGroups } from '@/lib/sanity.queries'
@@ -18,18 +20,11 @@ export const metadata: Metadata = {
 // Team and network come from Sanity: re-rendered at most once a minute (ISR).
 export const revalidate = 60
 
-// The CEO block and the viewer's default portrait are about Justin. His portrait is taken
-// from his team entry, so replacing it in the Studio replaces it here too.
 const CEO_NAME = 'Justin Souriau-Levine'
-const CEO_ROLE = 'Founder & CEO'
-const CEO_PORTRAIT_FALLBACK = '/assets/team/justin-souriau-levine.webp'
 const LOGO_WIDTH = 640
 
 export default async function AboutPage() {
   const [team, network] = await Promise.all([getTeamGroups(), getNetwork()])
-
-  const ceo = team.flatMap((g) => g.members).find((m) => m.name === CEO_NAME && m.photo)
-  const ceoPortrait = portraitSources(ceo?.photo?.src ?? CEO_PORTRAIT_FALLBACK)
 
   // Highlighted sectors (the institutional partners) get a row of their own above the
   // mosaic; the others are its filters.
@@ -181,59 +176,11 @@ export default async function AboutPage() {
 
       {/* ============ Team ============ */}
       <div id="panel-team" role="tabpanel" aria-labelledby="tab-team" hidden>
-      <section className="wrap team-sec">
-      <div className="team-layout">
-
-      <div className="team-viewer">
-      <div className="team-portrait" title="Click to open the bio" data-sizes={PORTRAIT_SIZES}>
-      <div className="portrait-layers">
-      <div className="portrait-layer active" data-person-layer="">
-      {/* Not lazy: it sits in a tab that is hidden on load, and must be there the moment the
-          tab opens. */}
-      <img decoding="async" src={ceoPortrait.src} srcSet={ceoPortrait.srcSet} sizes={PORTRAIT_SIZES} alt="Justin Souriau-Levine — portrait" />
-      </div>
-      </div>
-      <div className="team-bio" id="team-bio" tabIndex={-1}>
-      <div>
-      <div className="team-bio-name">Justin Souriau-Levine</div>
-      <div className="team-bio-role">Founder &amp; CEO</div>
-      </div>
-      <p className="team-bio-text"></p>
-      <span className="team-bio-close">click to close</span>
-      </div>
-      </div>
-      {/* The person shown: role on the left, name on the right (lib/behaviors/about.ts). */}
-      <div className="team-viewer-meta" aria-hidden="true">
-      <span data-active-role="">{CEO_ROLE}</span>
-      <span data-active-name="">{CEO_NAME}</span>
-      </div>
-      </div>
-
-      <div className="team-lists">
-
-      {/* The viewer's default person (lib/behaviors/about.ts), shown again when hovering here;
-          it stands in for Justin's own rows too. */}
-      <div className="ceo-block" data-name={CEO_NAME} data-role={CEO_ROLE}>
-      <div className="ceo-head">
-      <h2>Our CEO</h2>
-      </div>
-      <h3 className="ceo-name">Justin Souriau-Levine</h3>
-      <div className="ceo-copy">
-      <p className="lede" data-reveal="">Justin Souriau-Levine is an award-winning director, producer, writer and actor, and the Founder &amp; CEO of JSL Studios.</p>
-      <p data-reveal="" data-delay="80">Since founding the studio in New York in 2020, he has led JSL across independent feature films, commercial production, fashion and branded content.</p>
-      <p data-reveal="" data-delay="160">A three-time New York Emmy recipient as Executive Producer, Justin brings a background in both filmmaking and performance to his work. Before cinema, he performed with American Ballet Theatre at major venues including the Metropolitan Opera House, Lincoln Center and the Kennedy Center.</p>
-      <p data-reveal="" data-delay="240">Today, he is building JSL with a broader ambition: to grow an international film studio where original cinema, creative production and global collaboration come together.</p>
-      </div>
-      <a className="btn" href="/justin-souriau-levine">Discover Justin's story</a>
-      </div>
-
+      <CeoFeature />
+      {/* Justin has the section above to himself: he is left out of the portrait carousels. */}
       {team.map((group, i) => (
-        <TeamGroup key={group.id} group={group} index={i} />
+        <TeamGroup key={group.id} group={group} index={i} without={CEO_NAME} />
       ))}
-
-      </div>
-      </div>
-      </section>
       </div>
 
       {/* ============ Network ============ */}
@@ -261,29 +208,7 @@ export default async function AboutPage() {
 
       {/* ============ Contact ============ */}
       <div id="panel-contact" role="tabpanel" aria-labelledby="tab-contact" hidden>
-      <section className="wrap about-contact-sec">
-      <p className="about-contact-lede" data-reveal="">Get in touch with us.</p>
-      <div className="about-contact-grid">
-      <a className="contact-card" data-reveal="" href="mailto:jsl@jsl-studios.com">
-      <span className="c-bar"></span>
-      <span className="c-title">Projects</span>
-      <span className="c-mail">jsl@jsl-studios.com →</span>
-      <span className="c-phone">+1 (347) 962-0268</span>
-      </a>
-      <a className="contact-card sky" data-reveal="" data-delay="80" href="mailto:communication@jsl-studios.com">
-      <span className="c-bar"></span>
-      <span className="c-title">Press</span>
-      <span className="c-mail">communication@jsl-studios.com →</span>
-      <span className="c-phone">+33 7 81 27 68 75</span>
-      </a>
-      <a className="contact-card" data-reveal="" data-delay="160" href="mailto:team@jsl-studios.com">
-      <span className="c-bar"></span>
-      <span className="c-title">Careers</span>
-      <span className="c-mail">team@jsl-studios.com →</span>
-      <span className="c-phone">+1 (203) 690-6011</span>
-      </a>
-      </div>
-      </section>
+      <ContactPanel />
       </div>
 
       <Behaviors network={tiles} />

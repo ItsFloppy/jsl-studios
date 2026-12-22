@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { NextResponse } from 'next/server'
 
 /**
- * Newsletter sign-ups from the home page form (newsletterBind() in lib/behaviors/site.ts),
+ * Newsletter sign-ups from the sign-up form (components/Newsletter.tsx, newsletterBind() in lib/behaviors/site.ts),
  * passed on to Mailchimp from the server: the visitor's browser only ever talks to this
  * site, and the site CSP stays first party.
  *

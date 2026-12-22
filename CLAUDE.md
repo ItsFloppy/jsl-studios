@@ -89,8 +89,9 @@ and copy it, unless a constraint below says otherwise.
   change the DOM directly. They are started by `components/Behaviors.tsx` in a
   `useEffect`, placed last in each page. Never let them run before hydration, and keep their
   `started` guards (React StrictMode runs effects twice in dev).
-- **Data reaches the scripts through markup or props**, never through hard-coded tables: team
-  rows carry `data-photo` / `data-bio`, the mosaic receives `NetworkTile[]` from `/about`.
+- **Data reaches the scripts through markup or props**, never through hard-coded tables: the
+  team carousels are rendered whole (`components/TeamGroup.tsx`) and only posed by script
+  (`lib/behaviors/team.ts`), the mosaic receives `NetworkTile[]` from `/about`.
 - **Plain `<a>` for internal links**, not `next/link`: full page loads, as the scripts expect,
   and no background prefetch spending Netlify requests.
 - **`data-page` lives on `.page-root`** (`components/PageShell.tsx`, `display: contents`), not on

@@ -138,7 +138,7 @@ the frames of `lib/data.ts`. Deploy the code first, then `npm run content:v5` (d
 | `components/` | Header, footer, page shell, cards, team group, network filter and partner row, `Behaviors` |
 | `lib/sanity.queries.ts` | `getFilms()`, `getProductionCategories()`, `getTeamGroups()`, `getNetwork()` |
 | `lib/data.ts`, `lib/types.ts` | Static fallback content, and the shapes pages render |
-| `lib/behaviors/` | The page scripts (hero, reveal, cycling stills, tabs, team viewer, mosaic) |
+| `lib/behaviors/` | The page scripts (hero, reveal, cycling stills, tabs, team carousels, mosaic) |
 | `sanity/` | Studio schema, structure and navbar; `sanity.config.ts` at the root |
 | `scripts/seed.ts`, `content-v2.ts` … `content-v5.ts` | Dataset seed and content updates (`shared.ts`: their client, image uploads and document IDs) |
 | `public/` | Fonts, images (crops, team portraits, partner logos, the header and footer logo) |
@@ -199,12 +199,13 @@ Behaviour ported from the design's component class:
   a click on a small card, a swipe or the arrow keys move it by a screenful, in a loop (enough
   copies of the cards for those wrapping round to do it out of sight). A row that fits is a
   plain row, with no arrows.
-- **Team credits** (`lib/behaviors/about.ts`): a sticky portrait viewer; hovering or focusing a
-  name swaps the portrait, clicking opens the bio, and a "Learn more" label on the portrait
-  says so while the person shown has one. On a phone the viewer sits above the list, and a
-  tapped name scrolls it into view. Each row carries its person's portrait and bio
-  as `data-` attributes, and the CEO block carries the default person the same way. A person
-  with no photo shows an empty 4:5 frame; one with no bio has no panel to open.
+- **Team** (`lib/behaviors/team.ts`): Justin's section with its pile of cards, the board as a
+  grid of names, then one carousel per group. Every card is rendered with its portrait and bio
+  (`components/TeamGroup.tsx`); the script only places them. The arrows or a click on a faded
+  neighbour move the row, in a loop; a click on a card widens it over the row,
+  its photo going out of focus behind the bio. A click anywhere, Escape or Enter closes it, and
+  the row is then as it was: opening a card never moves it. Whoever has their own section above
+  (Justin) is left out of the carousels.
 - **Network mosaic**: the scoring (relationship + visibility → tile size), the seeded shuffle,
   the explicit dense-pack simulation with its two hole-patching passes, and the FLIP animation on
   filter change, as in the design. With the content seeded before V2, the layout was
@@ -215,9 +216,9 @@ Behaviour ported from the design's component class:
 
 Accessibility additions: the About tabs follow the ARIA tabs pattern (`role="tablist"`,
 `aria-selected`, panels labelled by their tab, only the selected tab in the Tab order, arrow
-keys/Home/End to move between tabs), the network filters use `aria-pressed`, team rows are
-keyboard-focusable and respond to Enter/Space, and the split hero is reachable by keyboard
-(left and right arrows pick a side, Enter or Space opens it).
+keys/Home/End to move between tabs), the network filters use `aria-pressed`, team cards are
+buttons (Enter opens and closes them), and the split hero is reachable by keyboard (left and
+right arrows pick a side, Enter or Space opens it).
 
 Search engines get a canonical URL on every page and `/sitemap.xml` (listed in `/robots.txt`),
 both built on the site's main address (`lib/site.ts`: Netlify's `URL` at build time), so the
