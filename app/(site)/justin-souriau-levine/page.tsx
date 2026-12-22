@@ -93,7 +93,6 @@ export default function JustinPage() {
               <p data-reveal="">The philosophy behind this expansion is simple: the same attention to storytelling, performance, music, visual language and production value can be brought to a feature film, a fashion show, a campaign or a commercial. This has become an increasingly important part of Justin's vision for JSL — building a studio where cinema and creative production can exist within the same ecosystem.</p>
             </div>
           </div>
-          <blockquote className="jst-quote gold" data-reveal="">Cinema should not be confined to cinema.</blockquote>
         </section>
 
         <section className="jst-music">
