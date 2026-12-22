@@ -70,6 +70,11 @@ function ceoBind() {
 
 const CLOSE_MS = 720; // a card has closed before another one opens (.team-card in site.css)
 const SWIPE = 40; // px
+// On a phone the row moves like those of /productions (carouselBind in site.ts): the cards set
+// off STAGGER ms apart, the one leading the move first. The media query is site.css's.
+const STAGGER = 90;
+const SLIDE_MS = 850;
+const PHONE = '(max-width: 640px)';
 
 function carouselBind(car: HTMLElement) {
   const cards = Array.from(car.querySelectorAll<HTMLElement>('.team-card'));
@@ -80,18 +85,21 @@ function carouselBind(car: HTMLElement) {
   let openAt = -1;
   let freeAt = 0; // when the last card closed will be back in its place
   let pending: ReturnType<typeof setTimeout> | undefined;
+  let sliding: ReturnType<typeof setTimeout> | undefined;
+  const phone = window.matchMedia(PHONE);
 
   const opener = function (k: number) { return cards[k].querySelector<HTMLElement>('.team-open')!; };
   const bioOf = function (k: number) { return cards[k].querySelector<HTMLElement>('.team-bio'); };
 
   // A card's place, counted from the middle: -1 and 1 beside it, ±2 the faded ones at the
-  // edges, further out of sight. The row is a loop.
+  // edges (out of sight on a phone), further out of sight. The row is a loop.
   function place(k: number) {
     const p = ((k - index) % N + N) % N;
     return p > N / 2 ? p - N : p;
   }
 
-  function pose(first?: boolean) {
+  // `dir`: the way the row moves (1 to the next card, -1 back).
+  function pose(dir: number, first?: boolean) {
     cards.forEach(function (card, k) {
       const p = place(k);
       const before = Number(card.style.getPropertyValue('--p'));
@@ -99,6 +107,8 @@ function carouselBind(car: HTMLElement) {
       const jump = first || Math.abs(p - before) > 1;
       if (jump) card.classList.add('jump');
       card.style.setProperty('--p', String(p));
+      card.style.setProperty('--d', Math.max(0, Math.min(2, 1 + p * dir)) * STAGGER + 'ms');
+      card.classList.toggle('near', Math.abs(p) === 1);
       card.classList.toggle('side', Math.abs(p) === 2);
       card.classList.toggle('out', Math.abs(p) > 2);
       if (jump) { void card.offsetWidth; card.classList.remove('jump'); }
@@ -152,14 +162,18 @@ function carouselBind(car: HTMLElement) {
   function go(d: number) {
     close();
     index = (index + d + N) % N;
-    pose();
+    car.classList.add('sliding');
+    clearTimeout(sliding);
+    sliding = setTimeout(function () { car.classList.remove('sliding'); }, SLIDE_MS + 2 * STAGGER);
+    pose(d);
   }
 
   cards.forEach(function (card, k) {
     opener(k).addEventListener('click', function () {
       if (openAt >= 0) { close(); return; }
       const p = place(k);
-      if (Math.abs(p) >= 2 || !bioOf(k)) { if (p) go(Math.sign(p)); return; }
+      // The small cards of a phone lead to their side, they do not open.
+      if (Math.abs(p) >= (phone.matches ? 1 : 2) || !bioOf(k)) { if (p) go(Math.sign(p)); return; }
       open(k);
     });
     // Anywhere on an open card closes it, unless its text is being selected.
@@ -198,7 +212,7 @@ function carouselBind(car: HTMLElement) {
     if (Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(e.clientY - y0)) go(dx < 0 ? 1 : -1);
   });
 
-  pose(true);
+  pose(0, true);
 }
 
 export function teamBind() {

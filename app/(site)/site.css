@@ -926,9 +926,20 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
   .team-arrow.prev { left: 8px; }
   .team-arrow.next { right: 8px; }
 }
-/* A phone: one card in front. */
+/* A phone: the same row as /productions (.prod-carousel): one large card, a small faded one on
+   each side running into the gutter, no arrows. A swipe or a tap on a small card moves it, the
+   cards setting off one after the other (--d, set by the script while the row slides). */
 @media (max-width: 640px) {
-  .team-car { --w: min(74vw, 340px); }
+  .team-car { --w: min(100vw - 2 * var(--gutter) - 2 * clamp(28px, 7vw, 140px), 340px); --g: 14px; --small: .62; }
+  .team-card { left: calc(50% - var(--w) / 2 + var(--p) * (var(--w) * (1 + var(--small)) / 2 + var(--g))); }
+  .team-card:is(.near, .side):not(.open) { transform: scale(var(--small)); box-shadow: none; }
+  .team-card.near { opacity: .32; }
+  .team-card.side, .team-car.open .team-card.side { opacity: 0; }
+  .team-car .team-card.near .team-photo { transform: none; }
+  .team-car.sliding .team-card:not(.jump) {
+    transition: left .85s var(--ease) var(--d, 0s), transform .85s var(--ease) var(--d, 0s), opacity .6s var(--ease) var(--d, 0s), box-shadow .6s var(--ease) var(--d, 0s);
+  }
+  .team-arrow { display: none; }
 }
 /* Nothing left waiting for a movement that does not take place. */
 @media (prefers-reduced-motion: reduce) {
@@ -1037,8 +1048,7 @@ a.net-tile:hover .net-tile-inner { transform: scale(1.05); }
 }
 
 /* About — contact */
-/* Clipped sideways only: the side phones lean over the edge of a narrow screen. */
-.about-contact-sec { padding-top: clamp(40px, 5.3vw, 90px); padding-bottom: clamp(56px, 7.6vw, 124px); overflow-x: clip; }
+.about-contact-sec { padding-top: clamp(40px, 5.3vw, 90px); padding-bottom: clamp(56px, 7.6vw, 124px); }
 .about-contact-lede { margin: 0; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(42px, 6.2vw, 100px); line-height: 1.05; letter-spacing: -.005em; }
 .about-contact-grid { display: flex; justify-content: space-between; gap: 40px clamp(14px, 1.4vw, 24px); margin-top: clamp(48px, 7.6vw, 124px); padding: 0 clamp(0px, 2.9vw, 48px); }
 .contact-card { --c: var(--gold); display: flex; flex-direction: column; align-items: flex-start; }
@@ -1076,47 +1086,13 @@ a.net-tile:hover .net-tile-inner { transform: scale(1.05); }
 }
 .follow-links a:hover { text-decoration: none; transform: translateY(-2px); box-shadow: 0 14px 28px -16px rgba(10, 10, 10, .4); }
 
-/* Three phones, drawn in proportion of the middle one's width, --cw. */
-.phones { --cw: clamp(130px, min(18vw, 24vh), 290px); position: relative; height: calc(var(--cw) * 2.12); margin-top: clamp(26px, 2.6vw, 44px); }
-@media (max-width: 820px) { .phones { --cw: clamp(130px, 38vw, 230px); } }
-.phone {
-  position: absolute; left: 50%; padding: calc(var(--cw) * .02); border-radius: calc(var(--cw) * .15);
-  background: linear-gradient(145deg, #3a3a3e 0%, #111113 30%, #0b0b0c 70%, #2c2c30 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), 0 60px 90px -50px rgba(10, 10, 10, .6), 0 24px 40px -26px rgba(10, 10, 10, .4);
+/* On a phone the four buttons share one line: sized in em, off a font that follows the
+   screen's width. */
+@media (max-width: 640px) {
+  .follow-links { flex-wrap: nowrap; gap: 5px; }
+  .follow-links a { gap: .4em; padding: 0 .7em 0 .6em; font-size: min(13px, (100vw - 62px) / 28.2); white-space: nowrap; }
+  .follow-links svg { flex: none; width: 1.3em; height: 1.3em; }
 }
-.phone.centre { --s: 1; top: 0; width: var(--cw); transform: translateX(-50%); }
-.phone.left, .phone.right { --s: .84; top: calc(var(--cw) * .16); width: calc(var(--cw) * .84); }
-.phone.left { transform: translateX(calc(-50% - var(--cw) * .82)) rotate(-8deg); }
-.phone.right { transform: translateX(calc(-50% + var(--cw) * .82)) rotate(8deg); }
-/* Everything on a screen is in em, off a font size that follows the phone's width. */
-.phone-screen {
-  position: relative; aspect-ratio: 9 / 19.5; overflow: hidden; border-radius: calc(var(--cw) * .13); background: #000; color: #fff;
-  font-family: system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif; font-size: calc(var(--cw) * var(--s) * .068); text-align: left;
-}
-.phone-screen > img { object-fit: cover; }
-.phone-screen::before { content: ''; position: absolute; z-index: 2; top: .5em; left: 50%; width: 31%; height: calc(var(--cw) * .075); border-radius: 999px; background: #000; transform: translateX(-50%); }
-.phone-screen::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, .42) 0, rgba(0, 0, 0, 0) 20%, rgba(0, 0, 0, 0) 80%, rgba(0, 0, 0, .18) 100%); }
-.phone-screen > div { position: absolute; z-index: 1; }
-.phone-shorts { top: 2.5em; left: .75em; display: flex; align-items: center; gap: .3em; font-size: .9em; font-weight: 700; }
-.phone-shorts svg { width: 1.3em; }
-.phone-feeds { top: 3.2em; left: 0; right: 0; display: flex; justify-content: center; gap: .875em; font-size: .81em; }
-.phone-feeds span { opacity: .65; }
-.phone-feeds b { padding-bottom: .19em; border-bottom: .125em solid #fff; }
-.phone-rail { right: .5em; bottom: 18%; display: flex; flex-direction: column; align-items: center; gap: .95em; }
-.phone-rail > svg { width: 1.62em; height: 1.62em; fill: #fff; filter: drop-shadow(0 .06em .19em rgba(0, 0, 0, .35)); }
-.phone-follow { position: relative; margin-bottom: .4em; }
-.phone-follow img { display: block; width: 2.1em; height: 2.1em; border: .09em solid #fff; border-radius: 50%; }
-.phone-follow i { position: absolute; left: 50%; bottom: -.5em; display: grid; place-items: center; width: 1em; height: 1em; border-radius: 50%; background: #FE2C55; transform: translateX(-50%); }
-.phone-follow i svg { width: .7em; height: .7em; }
-.phone-bars { top: 2.4em; left: .75em; right: .75em; display: flex; gap: .2em; }
-.phone-bars i { flex: 1; height: .13em; border-radius: 1em; background: rgba(255, 255, 255, .4); overflow: hidden; }
-.phone-bars i:first-child { background: #fff; }
-.phone-bars i:nth-child(2)::before { content: ''; display: block; height: 100%; background: #fff; transform-origin: 0 50%; animation: storyBar 5s linear infinite; }
-@keyframes storyBar { from { transform: scaleX(0); } }
-.phone-account { top: 3em; left: .75em; right: .75em; display: flex; align-items: center; gap: .4em; white-space: nowrap; }
-.phone-account img { flex: none; width: 1.75em; height: 1.75em; border-radius: 50%; }
-.phone-account b { font-size: .75em; font-weight: 600; }
-.phone-account span { font-size: .7em; opacity: .75; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- Justin story page ---------- */
 

@@ -5,7 +5,7 @@ import type { TeamGroup as Group, TeamMember } from '@/lib/types'
 // step. The browser picks from these widths; the largest is the size Sanity crops portraits to
 // (lib/sanity.queries.ts).
 const PORTRAIT_WIDTHS = [384, 640, 828, 1080, 1200] as const
-const PORTRAIT_SIZES = '(max-width: 640px) 74vw, (max-width: 900px) 40vw, min(21.5vw, 340px)'
+const PORTRAIT_SIZES = '(max-width: 640px) min(77vw, 340px), (max-width: 900px) 40vw, min(21.5vw, 340px)'
 
 /** "Film Development Consultant (In memoriam)": the mention gets a line of its own. */
 function splitRole(role: string) {
