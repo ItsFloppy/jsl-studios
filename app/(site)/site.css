@@ -561,8 +561,12 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
    cards are tapped or the row swiped. */
 .prod-nav {
   display: none; position: absolute; z-index: 2; top: 0;
-  height: calc((100cqw - 2 * var(--side) - (var(--n) - 1) * var(--gap)) / var(--n) * 3 / 4);
-  width: calc(var(--side) + var(--gutter)); padding: 0;
+  --card: calc((100cqw - 2 * var(--side) - (var(--n) - 1) * var(--gap)) / var(--n));
+  /* From the content's edge to the screen's: the gutter, plus the margin either side of the
+     1440px column on a wider screen, where the small card shows whole; no further than it. */
+  --edge: min(var(--gutter) + max(0px, (100vw - 1440px) / 2), max(var(--gutter), var(--card)));
+  height: calc(var(--card) * 3 / 4);
+  width: calc(var(--side) + var(--edge)); padding: 0;
   align-items: center; justify-content: center;
   appearance: none; border: 0; background: none; color: var(--ink); cursor: pointer;
 }
@@ -573,8 +577,8 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .prod-nav.prev::before { background: linear-gradient(to left, rgba(255, 255, 255, 0), rgba(255, 255, 255, .4) 45%, rgba(255, 255, 255, .6)); }
 .prod-nav.next::before { background: linear-gradient(to right, rgba(255, 255, 255, 0), rgba(255, 255, 255, .4) 45%, rgba(255, 255, 255, .6)); }
 .prod-nav svg { width: clamp(22px, 2.2vw, 34px); height: auto; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .9)); transition: transform .5s var(--ease); }
-.prod-nav.prev { left: calc(-1 * var(--gutter)); padding-left: var(--gutter); }
-.prod-nav.next { right: calc(-1 * var(--gutter)); padding-right: var(--gutter); }
+.prod-nav.prev { left: calc(-1 * var(--edge)); padding-left: var(--edge); }
+.prod-nav.next { right: calc(-1 * var(--edge)); padding-right: var(--edge); }
 .prod-carousel.is-looping .prod-nav { display: flex; }
 .prod-nav:hover::before { opacity: 1; }
 .prod-nav.prev:hover svg { transform: translateX(-4px); }
