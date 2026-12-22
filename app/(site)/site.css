@@ -32,7 +32,10 @@
   /* Page gutter, and the heights of the two sticky bars (header, About tabs): the hero's
      height and every sticky offset below are worked out from these. */
   --gutter: clamp(18px, 4.4vw, 72px);
-  --head-h: 74px;
+  --head-h: 64px;
+  /* What the heroes (home, Studios, About) leave of the next section at the foot of the
+     screen: a share of its height, never a capped one, so every desktop shows the same page. */
+  --hero-peek: max(24px, 4vh);
   --tabs-h: 56px;
 }
 @media (max-width: 640px) { :root { --head-h: 60px; --tabs-h: 48px; } }
@@ -177,11 +180,11 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
   /* A little short of the screen, like the Studios hero, so the introduction shows below it
      and invites the scroll. svh: the height with the mobile browser's toolbars showing (the
      vh line is for browsers without it). */
-  height: clamp(240px, calc(100vh - var(--head-h) - 96px), 860px);
-  height: clamp(240px, calc(100svh - var(--head-h) - clamp(64px, 12svh, 120px)), 860px);
+  height: max(240px, calc(100vh - var(--head-h) - var(--hero-peek)));
+  height: max(240px, calc(100svh - var(--head-h) - var(--hero-peek)));
   overflow: hidden; background: var(--ink); border-bottom: 1px solid rgba(10, 10, 10, .12);
   /* The captions follow the hero's own shape (the @container rule below), not the
-     screen's: a tall tablet whose hero is capped at 860px keeps the side-by-side layout. */
+     screen's: they turn upright only once the hero is taller than wide. */
   container: hero / size;
   /* Where the split line sits, in percent of the hero's width (of its height when upright).
      lib/behaviors/site.ts moves it; the layers, the line and the captions follow. */
@@ -242,9 +245,9 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 /* ---------- Home: sections ---------- */
 
 .home-intro { border-top: 1px solid var(--line-soft); padding-bottom: 2em; }
-/* Little room above, so the first line shows under the hero; less below too: the carousel
-   follows, with its own margin. */
-.home-intro-inner { padding-top: clamp(32px, 3.4vw, 52px); padding-bottom: clamp(28px, 3.5vw, 56px); display: flex; flex-wrap: wrap; gap: clamp(28px, 5vw, 90px); }
+/* At least the hero's peek above: the section's edge shows on the first screen, its text only
+   once scrolled. Less room below: the carousel follows, with its own margin. */
+.home-intro-inner { padding-top: max(var(--hero-peek), clamp(56px, 7vw, 104px)); padding-bottom: clamp(28px, 3.5vw, 56px); display: flex; flex-wrap: wrap; gap: clamp(28px, 5vw, 90px); }
 .home-intro-col { flex: 2 1 460px; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(24px, 3vw, 40px); justify-content: flex-start; }
 .home-intro-copy { margin: 0; font-size: clamp(21px, 2.5vw, 34px); font-weight: 400; line-height: 1.32; letter-spacing: -.015em; text-align: justify; text-wrap: pretty; }
 /* Justified, a phone-width column of this size opens wide gaps between the words. */
@@ -343,11 +346,10 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 
 .studios-hero {
   width: 100%; margin: 0 auto;
-  /* As tall as the 16:9 still where the screen allows, so the whole ship shows, masts to
-     hull; capped a little short of the screen's height, so the top of "Our features" shows
-     below it and invites the scroll (the crop then takes sky rather than hull). */
-  min-height: min(56.25vw, calc(100vh - var(--head-h) - 96px));
-  min-height: min(56.25vw, calc(100svh - var(--head-h) - clamp(64px, 12svh, 120px)));
+  /* A little short of the screen, like the home hero, so the edge of the next section
+     shows below it and invites the scroll (the crop takes sky rather than hull). */
+  min-height: calc(100vh - var(--head-h) - var(--hero-peek));
+  min-height: calc(100svh - var(--head-h) - var(--hero-peek));
   display: flex; flex-direction: column; justify-content: flex-end;
   padding: clamp(90px, 11vw, 150px) var(--gutter) clamp(56px, 6vw, 96px);
   /* Darker on the left, where the title sits over bright sky; the ship, centred, stays clear. */
@@ -362,9 +364,14 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .studios-hero h1 { margin: 0; max-width: 16ch; font-size: clamp(38px, 5.8vw, 92px); font-weight: 500; line-height: 1; letter-spacing: -.04em; text-wrap: balance; color: var(--paper); }
 .studios-hero-copy { flex: 1 1 440px; max-width: 580px; display: flex; flex-direction: column; gap: 12px; }
 .studios-hero-copy p { margin: 0; font-size: clamp(15px, 1.25vw, 18px); line-height: 1.6; color: rgba(255, 255, 255, .88); text-wrap: pretty; }
+/* An upright screen: no taller than the 16:9 still, so the whole ship shows. */
+@media (orientation: portrait) {
+  .studios-hero { min-height: min(56.25vw, calc(100vh - var(--head-h) - var(--hero-peek))); }
+}
 /* A short screen: less air above and below the title, so the hero stays within it. */
 @media (max-height: 760px) {
-  .studios-hero { padding-top: clamp(40px, 7vw, 90px); padding-bottom: clamp(32px, 4vw, 56px); }
+  .studios-hero { padding-top: clamp(28px, 8vh, 90px); padding-bottom: clamp(32px, 4vw, 56px); }
+  .studios-hero h1 { font-size: clamp(38px, min(5.8vw, 10vh), 92px); }
 }
 /* A phone on its side: title and copy side by side, smaller, or they would not fit. */
 @media (max-height: 500px) and (orientation: landscape) {
@@ -375,6 +382,10 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 }
 
 .features-top { padding-top: clamp(44px, 5.4vw, 84px); }
+/* The hero fills the screen but for its peek: the title starts below, not cut by the edge. */
+@media (orientation: landscape) {
+  .features-top { padding-top: max(var(--hero-peek), clamp(44px, 5.4vw, 84px)); }
+}
 .features-head { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
 /* A short stroke of the page's accent where a grey rule starts: the site's recurring
    gold (Studios) or sky (Productions) touch. */
@@ -645,7 +656,9 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 
 /* About — story */
 .story-hero {
-  position: relative; width: 100%; min-height: clamp(480px, 78vh, 820px); min-height: clamp(480px, 78svh, 820px);
+  position: relative; width: 100%;
+  min-height: max(480px, calc(100vh - var(--head-h) - var(--tabs-h) - var(--hero-peek)));
+  min-height: max(480px, calc(100svh - var(--head-h) - var(--tabs-h) - var(--hero-peek)));
   background: var(--ink); color: var(--paper);
   display: flex; align-items: flex-end; overflow: hidden;
 }
