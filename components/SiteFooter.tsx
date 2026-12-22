@@ -35,7 +35,7 @@ export function SiteFooter() {
           <div className="foot-social">
             {SOCIALS.map((s) => (
               <a key={s.name} href={s.url} target="_blank" rel="noopener" aria-label={`JSL Studios on ${s.name}`} title={s.name}>
-                <svg viewBox={s.viewBox ?? '0 0 24 24'} width={s.width ?? 24} height={24} fill="currentColor" fillRule="evenodd" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width={24} height={24} fill="currentColor" fillRule="evenodd" aria-hidden="true">
                   <path d={s.icon} />
                 </svg>
               </a>

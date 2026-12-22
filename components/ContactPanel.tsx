@@ -51,7 +51,7 @@ export function ContactPanel() {
           <h2>Follow our adventures</h2>
           <p className="follow-sub">Behind the camera, every day.</p>
           <div className="follow-links">
-            {SOCIALS.filter((s) => s.name !== 'IMDb').map((s) => (
+            {SOCIALS.map((s) => (
               <a key={s.name} href={s.url} target="_blank" rel="noopener">
                 <SocialIcon name={s.name} icon={s.icon} />
                 {s.name}
