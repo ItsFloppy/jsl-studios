@@ -264,10 +264,10 @@ export default async function AboutPage() {
       <section className="wrap about-contact-sec">
       <p className="about-contact-lede" data-reveal="">Get in touch with us.</p>
       <div className="about-contact-grid">
-      <a className="contact-card" data-reveal="" href="mailto:dj@jsl-studios.com">
+      <a className="contact-card" data-reveal="" href="mailto:jsl@jsl-studios.com">
       <span className="c-bar"></span>
       <span className="c-title">Projects</span>
-      <span className="c-mail">dj@jsl-studios.com →</span>
+      <span className="c-mail">jsl@jsl-studios.com →</span>
       <span className="c-phone">+1 (347) 962-0268</span>
       </a>
       <a className="contact-card sky" data-reveal="" data-delay="80" href="mailto:communication@jsl-studios.com">

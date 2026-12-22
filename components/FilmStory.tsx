@@ -7,6 +7,8 @@ import type { Film } from '@/lib/types'
 const SIZES = '(max-width: 720px) min(78vw, 460px), min(34vw, 560px)'
 
 function Actions({ film }: { film: Film }) {
+  // One yellow button a film: the movie once there is one to watch, the trailer until then.
+  const hasMovie = Boolean(film.watchUrl || film.watchSoon)
   const buttons = [
     film.imdbUrl && (
       <a key="imdb" className="btn btn-sm" href={film.imdbUrl} target="_blank" rel="noopener">
@@ -14,7 +16,7 @@ function Actions({ film }: { film: Film }) {
       </a>
     ),
     film.trailerUrl && (
-      <a key="trailer" className="btn btn-sm" href={film.trailerUrl} target="_blank" rel="noopener">
+      <a key="trailer" className={`btn btn-sm${hasMovie ? '' : ' btn-fill'}`} href={film.trailerUrl} target="_blank" rel="noopener">
         Watch the trailer
       </a>
     ),

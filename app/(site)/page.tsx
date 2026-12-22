@@ -115,7 +115,7 @@ export default async function HomePage() {
       <div className="contact-city no-edge" data-reveal="">
       <span className="contact-city-name">Write to us</span>
       <div className="contact-city-meta">
-      <span>projects — <a href="mailto:dj@jsl-studios.com">dj@jsl-studios.com</a></span>
+      <span>projects — <a href="mailto:jsl@jsl-studios.com">jsl@jsl-studios.com</a></span>
       <span>press — <a href="mailto:communication@jsl-studios.com">communication@jsl-studios.com</a></span>
       <span>careers — <a href="mailto:team@jsl-studios.com">team@jsl-studios.com</a></span>
       </div>

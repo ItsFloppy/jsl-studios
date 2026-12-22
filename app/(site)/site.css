@@ -174,10 +174,11 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 
 .hero-split {
   cursor: pointer; position: relative; width: 100%;
-  height: clamp(320px, calc(100vh - var(--head-h)), 860px);
-  /* svh: the height with the mobile browser's toolbars showing, so the hero never runs
-     under them (the vh line above is for browsers without it). */
-  height: clamp(320px, calc(100svh - var(--head-h)), 860px);
+  /* A little short of the screen, like the Studios hero, so the introduction shows below it
+     and invites the scroll. svh: the height with the mobile browser's toolbars showing (the
+     vh line is for browsers without it). */
+  height: clamp(240px, calc(100vh - var(--head-h) - 96px), 860px);
+  height: clamp(240px, calc(100svh - var(--head-h) - clamp(64px, 12svh, 120px)), 860px);
   overflow: hidden; background: var(--ink); border-bottom: 1px solid rgba(10, 10, 10, .12);
   /* The captions follow the hero's own shape (the @container rule below), not the
      screen's: a tall tablet whose hero is capped at 860px keeps the side-by-side layout. */
@@ -241,8 +242,9 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 /* ---------- Home: sections ---------- */
 
 .home-intro { border-top: 1px solid var(--line-soft); padding-bottom: 2em; }
-/* Less room below: the carousel follows, with its own margin. */
-.home-intro-inner { padding-top: clamp(56px, 7vw, 104px); padding-bottom: clamp(28px, 3.5vw, 56px); display: flex; flex-wrap: wrap; gap: clamp(28px, 5vw, 90px); }
+/* Little room above, so the first line shows under the hero; less below too: the carousel
+   follows, with its own margin. */
+.home-intro-inner { padding-top: clamp(32px, 3.4vw, 52px); padding-bottom: clamp(28px, 3.5vw, 56px); display: flex; flex-wrap: wrap; gap: clamp(28px, 5vw, 90px); }
 .home-intro-col { flex: 2 1 460px; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(24px, 3vw, 40px); justify-content: flex-start; }
 .home-intro-copy { margin: 0; font-size: clamp(21px, 2.5vw, 34px); font-weight: 400; line-height: 1.32; letter-spacing: -.015em; text-align: justify; text-wrap: pretty; }
 /* Justified, a phone-width column of this size opens wide gaps between the words. */
@@ -294,8 +296,8 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
   text-transform: uppercase; white-space: nowrap;
   transition: background-color .4s, border-color .4s, color .4s;
 }
-.newsletter-form button:hover { background-color: var(--ink); border-color: var(--ink); color: var(--paper); }
-.newsletter-form button:disabled { background-color: var(--ink); border-color: var(--ink); color: var(--paper); cursor: default; }
+.newsletter-form button:hover, .newsletter-form button:disabled { background-color: var(--gold); border-color: var(--gold); }
+.newsletter-form button:disabled { cursor: default; }
 .newsletter-form .newsletter-status:empty { display: none; }
 .newsletter-form .newsletter-status.error { color: #B3261E; }
 .newsletter-trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -318,6 +320,24 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 }
 .contact-city-name { font-size: clamp(20px, 2vw, 26px); font-weight: 600; letter-spacing: -.01em; }
 .contact-city-meta { display: flex; flex-direction: column; gap: 5px; font-size: 12px; line-height: 1.7; letter-spacing: .02em; color: var(--ink-45); }
+
+/* Contact links, here and in About's Contact tab: the underline draws itself from the left on
+   hover, and leaves by the right. --rule is its colour: alternately gold and sky down the
+   home list, the column's own in About. */
+.contact-city-meta a, .contact-card .c-mail {
+  --rule: var(--gold);
+  padding-bottom: 3px;
+  background: linear-gradient(var(--rule), var(--rule)) 100% 100% / 0 1.5px no-repeat;
+  transition: background-size .55s var(--ease);
+}
+.contact-city:nth-child(2) .contact-city-meta a,
+.contact-city-meta span:nth-child(2) a,
+.contact-card.sky .c-mail { --rule: var(--sky); }
+.contact-city:first-child .contact-city-meta a { --rule: var(--gold); }
+.contact-city-meta a:hover { text-decoration: none; }
+.contact-city-meta a:is(:hover, :focus-visible), .contact-card:is(:hover, :focus-visible) .c-mail {
+  background-position: 0 100%; background-size: 100% 1.5px;
+}
 
 /* ---------- Studios page ---------- */
 
@@ -810,8 +830,10 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 /* A highlighted sector (the institutional partners): one row of equal cards, like the
    mosaic's, edged in gold. */
 .partner-band { display: flex; flex-direction: column; gap: clamp(16px, 2vw, 24px); }
-/* Opens the group as the team groups do: a 2px gold rule under the title. */
-.partner-band-title { margin: 0; padding-bottom: 14px; border-bottom: 2px solid var(--gold); font-size: clamp(22px, 2.4vw, 32px); font-weight: 500; letter-spacing: -.02em; }
+/* A step below "Connected by cinema", in the same hand, opened by the short gold bar of the
+   contact cards. */
+.partner-band-title { margin: 0; font-size: clamp(26px, 3.2vw, 46px); font-weight: 500; line-height: 1.05; letter-spacing: -.03em; text-wrap: balance; }
+.partner-band-title::before { content: ''; display: block; width: 40px; height: 2px; margin-bottom: clamp(16px, 1.6vw, 22px); background: var(--gold); }
 .partner-band-list {
   list-style: none; margin: 0; padding: 6px 0 18px;
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(8px, 1.5vw, 22px);
@@ -908,10 +930,9 @@ a.net-tile:hover .net-tile-inner { transform: scale(1.05); }
 .contact-card .c-bar { display: block; width: 40px; height: 2px; background: var(--gold); }
 .contact-card.sky .c-bar { background: var(--sky); }
 .contact-card .c-title { font-size: clamp(26px, 3.2vw, 40px); font-weight: 600; letter-spacing: -.02em; }
-.contact-card .c-mail { font-family: Syne, sans-serif; font-size: clamp(15px, 1.3vw, 18px); font-weight: 500; letter-spacing: -.01em; color: rgba(10, 10, 10, .6); white-space: nowrap; }
+.contact-card .c-mail { align-self: flex-start; font-family: Syne, sans-serif; font-size: clamp(15px, 1.3vw, 18px); font-weight: 500; letter-spacing: -.01em; color: rgba(10, 10, 10, .6); white-space: nowrap; }
 /* communication@jsl-studios.com is wider than a 320px screen. */
 @media (max-width: 400px) { .contact-card .c-mail { white-space: normal; overflow-wrap: anywhere; } }
-.contact-card:hover .c-mail { text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
 .contact-card .c-phone { font-size: 12px; letter-spacing: .02em; color: var(--ink-45); white-space: nowrap; }
 
 /* ---------- Justin story page ---------- */
@@ -967,7 +988,11 @@ a.net-tile:hover .net-tile-inner { transform: scale(1.05); }
 .foot-link { color: var(--paper); font-size: 14px; transition: color .4s; }
 .foot-link:hover { color: var(--accent); text-decoration: none; }
 .foot-link.sky:hover { color: var(--sky); }
-.foot-ext { color: var(--paper); font-size: 14px; }
+/* Icons in 44px targets, pulled left so the first one lines up with the label. */
+.foot-social { display: flex; flex-wrap: wrap; margin: -12px 0 0 -12px; }
+.foot-social a { display: flex; padding: 12px; color: var(--paper); transition: color .4s; }
+.foot-social a:hover { color: var(--gold); }
+.foot-social a:nth-child(even):hover { color: var(--sky); }
 .foot-plain { font-size: 14px; color: rgba(255, 255, 255, .8); }
 .foot-legal { display: flex; gap: 20px; }
 .foot-bottom .foot-link { font-size: 11px; color: rgba(255, 255, 255, .7); }
