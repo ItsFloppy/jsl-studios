@@ -113,7 +113,11 @@ export function filmsBind() {
   // Which film each still belongs to.
   const filmOf: number[] = [];
   counts.forEach(function (n, i) { for (let k = 0; k < n; k++) filmOf.push(i); });
-  if (filmOf.length !== stills.length) return;
+  if (filmOf.length !== stills.length) {
+    // No story: the page stays as it reads, its stills loading as they come near.
+    root.querySelectorAll('.is-waiting').forEach(function (img) { img.classList.remove('is-waiting'); });
+    return;
+  }
   const bars = infos.map(function (el) { return el.querySelector<HTMLElement>('.film-bar span'); });
   const keys = keysFor(counts);
   const U = counts.reduce(function (a, n) { return a + n - 1; }, 0) + TRANS * (counts.length - 1) + HOLD_OUT;
@@ -255,6 +259,11 @@ export function filmsBind() {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { layout(); jump(); });
 
   const imgs = Array.prototype.slice.call(root.querySelectorAll('.film-still img')) as HTMLImageElement[];
+  // The stills wait without a box (is-waiting, in the markup): lazy is not enough, as they are
+  // all near the screen, in the flow and then stacked in one place.
+  const load = function (list: HTMLImageElement[]) {
+    list.forEach(function (img) { img.classList.remove('is-waiting'); img.loading = 'eager'; });
+  };
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (ents) {
       // Several crossings can queue up before the callback runs; the last one is current.
@@ -265,11 +274,6 @@ export function filmsBind() {
     // On a phone the section is near from the start, and its stills would compete with the
     // hero's photo: at the top of the page only the first few load, once the page itself has,
     // and the others at the first scroll.
-    // Those wait without a box (is-waiting): stacked in one place, lazy ones would all load.
-    const load = function (list: HTMLImageElement[]) {
-      list.forEach(function (img) { img.classList.remove('is-waiting'); img.loading = 'eager'; });
-    };
-    if (window.scrollY === 0) imgs.slice(FIRST_STILLS).forEach(function (img) { if (!img.complete) img.classList.add('is-waiting'); });
     const start = function () {
       if (window.scrollY > 0) return load(imgs);
       load(imgs.slice(0, FIRST_STILLS));
@@ -283,6 +287,6 @@ export function filmsBind() {
     }, { rootMargin: '800px 0px' });
     near.observe(section);
   } else {
-    imgs.forEach(function (img) { img.loading = 'eager'; });
+    load(imgs);
   }
 }

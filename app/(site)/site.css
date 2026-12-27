@@ -414,7 +414,8 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .film-stills { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
 .film-still { margin: 0; aspect-ratio: 16/9; overflow: hidden; border-radius: var(--radius); background: var(--tile); }
 .film-still img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.film-still img.is-waiting { display: none; }
+/* Without a box, a lazy image is not fetched. Without scripts, nothing would bring it back. */
+@media (scripting: enabled) { .film-still img.is-waiting { display: none; } }
 .film-info { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; max-width: 560px; }
 .film-title { margin: 0; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(28px, 2.8vw, 40px); line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
 .film-tags { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -930,22 +931,38 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .team-bio-head .team-name { margin: 12px 0 0; font-size: clamp(34px, 3.5vw, 56px); font-weight: 400; line-height: 1; }
 .team-bio p { box-sizing: border-box; margin: 0; padding-right: max(0px, var(--ow) - 2 * var(--pad) - 660px); font-size: clamp(14px, 1vw, 15px); line-height: 1.6; }
 
+/* Each arrow covers the small card on its side (what shows of it), as high as the cards in
+   front, and lights it up like those of /productions (.prod-nav): the card fades out under a
+   white veil, the arrow moves outwards. --in: from the middle of the row to that card. */
 .team-arrow {
-  position: absolute; z-index: 2; top: calc(36px + var(--h) / 2 - 30px); width: 60px; height: 60px; display: grid; place-items: center;
-  appearance: none; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; transition: transform .25s, opacity .3s, visibility .3s;
+  --in: calc(var(--w) * 1.6 + var(--g) * 2);
+  position: absolute; z-index: 2; top: 36px; width: min(var(--w) * .8, 50% - var(--in)); height: var(--h); display: grid; place-items: center;
+  appearance: none; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; transition: opacity .3s, visibility .3s;
 }
-.team-arrow.prev { left: max(0px, 50% - var(--w) * 1.6 - var(--g) * 2 - 70px); }
-.team-arrow.next { right: max(0px, 50% - var(--w) * 1.6 - var(--g) * 2 - 70px); }
-.team-arrow.prev:hover { transform: translateX(-4px); }
-.team-arrow.next:hover { transform: translateX(4px); }
+.team-arrow::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0;
+  transition: opacity .5s var(--ease);
+}
+.team-arrow.prev { right: calc(50% + var(--in)); }
+.team-arrow.next { left: calc(50% + var(--in)); }
+.team-arrow.prev::before { background: linear-gradient(to left, rgba(255, 255, 255, 0), rgba(255, 255, 255, .4) 45%, rgba(255, 255, 255, .6)); }
+.team-arrow.next::before { background: linear-gradient(to right, rgba(255, 255, 255, 0), rgba(255, 255, 255, .4) 45%, rgba(255, 255, 255, .6)); }
+.team-arrow svg { filter: drop-shadow(0 0 6px rgba(255, 255, 255, .9)); transition: transform .5s var(--ease); }
+.team-arrow:hover::before { opacity: 1; }
+.team-arrow.prev:hover svg { transform: translateX(-4px); }
+.team-arrow.next:hover svg { transform: translateX(4px); }
+.team-arrow:focus-visible { outline-offset: -4px; }
+.team-car:not(.open):has(.team-arrow.prev:hover) .team-card.side.before,
+.team-car:not(.open):has(.team-arrow.next:hover) .team-card.side:not(.before) { opacity: .1; }
 .team-car.open .team-arrow { opacity: 0; visibility: hidden; }
 @media (max-width: 900px) {
   .team-car { --w: min(40vw, 340px, 62vh); }
   /* The cards in front reach the edges here: the arrows sit on a white disc. */
   .team-arrow { width: 44px; height: 44px; top: calc(36px + var(--h) / 2 - 22px); border-radius: 50%; background: rgba(255, 255, 255, .92); box-shadow: 0 4px 16px rgba(10, 10, 10, .18); }
-  .team-arrow svg { width: 9px; height: auto; }
-  .team-arrow.prev { left: 8px; }
-  .team-arrow.next { right: 8px; }
+  .team-arrow::before { content: none; }
+  .team-arrow svg { width: 9px; height: auto; filter: none; }
+  .team-arrow.prev { left: 8px; right: auto; }
+  .team-arrow.next { right: 8px; left: auto; }
 }
 /* A phone: the same row as /productions (.prod-carousel): one large card, a small faded one on
    each side running into the gutter, no arrows. A swipe or a tap on a small card moves it, the

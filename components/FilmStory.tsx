@@ -88,8 +88,10 @@ export function FilmStory({ films }: { films: Film[] }) {
                 <div className="film-stills">
                   {film.stills.map((still, k) => (
                     <figure key={k} className="film-still" data-still="">
-                      {/* The very first one already shows at the bottom of a phone's first screen. */}
-                      <Image src={still.src} alt={still.alt} width={1920} height={1080} sizes={SIZES} loading={i === 0 && k === 0 ? 'eager' : 'lazy'} />
+                      {/* The very first one already shows at the bottom of a phone's first screen. The
+                          others wait for the script (lib/behaviors/studios.ts): in the flow, a phone
+                          would fetch nine of them before the page is even up. */}
+                      <Image src={still.src} alt={still.alt} width={1920} height={1080} sizes={SIZES} loading={i === 0 && k === 0 ? 'eager' : 'lazy'} className={i === 0 && k === 0 ? undefined : 'is-waiting'} />
                     </figure>
                   ))}
                 </div>

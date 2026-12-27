@@ -111,6 +111,7 @@ function carouselBind(car: HTMLElement) {
       card.classList.toggle('near', Math.abs(p) === 1);
       card.classList.toggle('side', Math.abs(p) === 2);
       card.classList.toggle('out', Math.abs(p) > 2);
+      card.classList.toggle('before', p < 0);
       if (jump) { void card.offsetWidth; card.classList.remove('jump'); }
       opener(k).tabIndex = Math.abs(p) <= 1 ? 0 : -1;
     });
