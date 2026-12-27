@@ -22,7 +22,7 @@
   --line: rgba(10, 10, 10, .14);
   --line-soft: rgba(10, 10, 10, .1);
   --ink-72: rgba(10, 10, 10, .72);
-  --ink-45: rgba(10, 10, 10, .45);
+  --ink-60: rgba(10, 10, 10, .6);
   --serif: 'Cormorant Garamond', serif;
   --ease: cubic-bezier(.16, 1, .3, 1);
   /* One corner for every card and framed image (home carousel, film stills, Production
@@ -330,7 +330,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
   .contact-city, .contact-city.no-edge { border-right: 0; padding-right: 0; border-top: 1px solid var(--ink-72); }
 }
 .contact-city-name { font-size: clamp(20px, 2vw, 26px); font-weight: 600; letter-spacing: -.01em; }
-.contact-city-meta { display: flex; flex-direction: column; gap: 5px; font-size: 12px; line-height: 1.7; letter-spacing: .02em; color: var(--ink-45); }
+.contact-city-meta { display: flex; flex-direction: column; gap: 5px; font-size: 12px; line-height: 1.7; letter-spacing: .02em; color: var(--ink-60); }
 
 /* Contact links, here and in About's Contact tab: the underline draws itself from the left on
    hover, and leaves by the right. --rule is its colour: alternately gold and sky down the
@@ -1074,7 +1074,7 @@ a.net-tile:hover .net-tile-inner { transform: scale(1.05); }
 .net-tile-name {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   text-align: center; font-size: 10.5px; font-weight: 600; letter-spacing: .1em;
-  text-transform: uppercase; color: var(--ink-45); text-wrap: balance;
+  text-transform: uppercase; color: var(--ink-60); text-wrap: balance;
 }
 /* Fewer columns on narrower screens, so each card keeps room around its logo: four on a
    tablet, three on a phone (lib/behaviors/about.ts repacks the tiles when this changes). */

@@ -91,6 +91,9 @@ const nextConfig: NextConfig = {
     formats: ['image/avif', 'image/webp'],
     // IMAGE_QUALITY in lib/sanity.image.ts: the only quality allowed, so <Image> uses it by default.
     qualities: [90],
+    // Next's own widths jump from 384 to 640: 576 fits the carousel cards and film stills,
+    // drawn 500 to 565 pixels wide on phones and at 1440.
+    imageSizes: [32, 48, 64, 96, 128, 256, 384, 576],
   },
   async headers() {
     return [

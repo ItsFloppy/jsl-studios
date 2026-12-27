@@ -28,7 +28,7 @@ const LOGO_WIDTH = 640
 // The widths the photos are drawn at. Each covers its frame: where that is taller than 16:9
 // (the hero and the desert on a phone), the photo is drawn wider than the screen.
 const FULL = '(max-width: 820px) 150vw, 100vw'
-const TRIO = '(max-width: 560px) 178vw, (max-width: 820px) 100vw, min(75vw, 1640px)'
+const TRIO = '(max-width: 560px) 163vw, (max-width: 820px) 100vw, min(75vw, 1640px)'
 
 export default async function AboutPage() {
   const [team, network] = await Promise.all([getTeamGroups(), getNetwork()])

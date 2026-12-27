@@ -34,7 +34,7 @@ export function fullUrl(source: SanityImageSource, width: number): string {
  * rendered by <Image> but swapped in by script (feature stills cycling on hover, team
  * portraits, network logos): a script can only set one `src`, not a `srcset`. This is the
  * URL next/image's default loader builds; `width` must be one of the configured sizes
- * (640, 750, 828, 1080, 1200, 1920, 2048, 3840 or 32 to 384).
+ * (640, 750, 828, 1080, 1200, 1920, 2048, 3840, or `imageSizes` in next.config.ts).
  */
 export function optimisedSrc(src: string, width: number): string {
   return `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=${IMAGE_QUALITY}`
