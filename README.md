@@ -225,6 +225,14 @@ both built on the site's main address (`lib/site.ts`: Netlify's `URL` at build t
 `*.netlify.app` copies are not indexed as duplicates. Unknown URLs get the site's own 404 page
 (`app/not-found.tsx`).
 
+Until the site has its own domain, its main address is `<site>.netlify.app` and every page asks
+not to be indexed (`IS_PROVISIONAL` in `lib/site.ts` for the meta tag, `next.config.ts` for the
+`X-Robots-Tag` header). The first build after the domain is made primary on Netlify drops both,
+and redirects the Netlify address to the domain (301; deploy previews are left alone).
+
+Links shared on social networks show `app/(site)/opengraph-image.jpg` (1200 × 630) and its
+`opengraph-image.alt.txt`: replace the file under the same name to change it.
+
 ## Deploying (Netlify)
 
 `netlify.toml` builds with `npm run build` and the Next.js runtime (`@netlify/plugin-nextjs`).
@@ -300,6 +308,11 @@ it is displayed, stays soft whatever the site does. Sizes: team portraits at lea
 (4:5), stills and thumbnails at least 1920 px wide (16:9), partner logos about 1200 × 560 PNG
 with transparency.
 
+The photos of Studios and About are in `public/assets/photos/` (WebP, 2400 px wide) and go through
+`<Image>`. If the build serves one at its full weight, look for "is an animated image" in the
+server log: Next takes any file whose data happens to hold the letters `ANIM` for an animation
+and leaves it alone. Re-encoding it is enough.
+
 The images in `public/assets/` (home reel, story, hero backgrounds) are the static site's,
 already resized and stripped of metadata (43.6 MB down to 3.5 MB). The team, film, production
 and logo files among them are also the seed's source.
@@ -326,8 +339,7 @@ In the Studio, once seeded:
   Verzat" (his bio says Théodore), "Robert G. Mckay" in the Back to the Present! cast.
 - **Films:** the Planet of the Astronauts rating; the Planet of the Astronauts and The
   Greatest Race casts (4 to 6 names, Justin third); the trailer links.
-- **Images:** a sharper Studios hero (the ship still is 1000 px wide), About hero and desert
-  still; 12 to 20 Back to the Present! stills, cropped free of black bars; Planet of the
+- **Images:** 12 to 20 Back to the Present! stills, cropped free of black bars; Planet of the
   Astronauts and The Greatest Race stills.
 - **Institutional partners:** logos and sites for Ausilia, SFF Law, Cummings & Lockwood and
   Scarpati Law.

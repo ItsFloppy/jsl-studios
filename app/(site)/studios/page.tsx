@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { preload } from 'react-dom'
+import Image from 'next/image'
 import { Behaviors } from '@/components/Behaviors'
 import { FilmStory } from '@/components/FilmStory'
 import { PageShell } from '@/components/PageShell'
@@ -17,13 +17,12 @@ export const revalidate = 60
 
 export default async function StudiosPage() {
   const films = await getFilms()
-  // The hero's background image (set in site.css) is found late by the browser, after the
-  // stylesheet: ask for it up front, as the static site did.
-  preload('/assets/TOP_STUDIO.png', { as: 'image', type: 'image/png', fetchPriority: 'high' })
 
   return (
     <PageShell page="studios">
       <section className="studios-hero">
+        {/* On a phone the hero is taller than 16:9: the photo is drawn wider than the screen. */}
+        <Image src="/assets/photos/top-studio.webp" alt="" fill sizes="(max-width: 820px) 150vw, 100vw" loading="eager" fetchPriority="high" />
         <div className="studios-hero-inner">
           <div className="studios-hero-row">
             <h1>The magic of cinema is what defines our destiny</h1>

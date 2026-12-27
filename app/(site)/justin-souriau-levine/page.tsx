@@ -19,7 +19,7 @@ function Photo({ name, className = '', sizes }: { name: string; className?: stri
   )
 }
 
-const HALF = '(max-width: 820px) 100vw, min(50vw, 720px)'
+const HALF = '(max-width: 820px) 100vw, min(50vw, 1120px)'
 
 export default function JustinPage() {
   return (
@@ -31,7 +31,7 @@ export default function JustinPage() {
         </a>
         <div className="jst-intro">
           <div className="jst-portrait" data-reveal="">
-            <Image src="/assets/justin/portrait.webp" alt="Justin Souriau-Levine — portrait" fill priority sizes="(max-width: 820px) 100vw, min(33vw, 460px)" />
+            <Image src="/assets/justin/portrait.webp" alt="Justin Souriau-Levine — portrait" fill loading="eager" fetchPriority="high" sizes="(max-width: 820px) 100vw, min(34vw, 760px)" />
           </div>
           <div className="jst-intro-body">
             <h1>Justin <span className="nowrap">Souriau-Levine</span></h1>

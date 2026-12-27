@@ -21,7 +21,7 @@ export default function LegalPage() {
         <p>
           Justin Souriau-Levine Studios LLC
           <br />
-          172E, 95th Street, New York, NY 10128, United States
+          172 E 95th Street, New York, NY 10128, United States
           <br />
           Paris office: 6 rue d’Armaille, 75017 Paris, France
           <br />

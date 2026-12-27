@@ -2,11 +2,12 @@ import Image from 'next/image'
 import type { PerRow, ProductionProject } from '@/lib/types'
 
 // The width a card's image is drawn at, from the same values as its row in site.css: the
-// content width (.wrap), --gap, --side, and --n large cards by breakpoint. A row with more
+// content width (.wrap, --page), --gap, --side, and --n large cards by breakpoint. A row with more
 // projects than it shows is a carousel (lib/behaviors/site.ts), which keeps --side free on
 // each side; one that fits is a plain row. A 16:9 image covering a 4:3 card is 4/3 of the
 // card's width.
-const CONTENT = 'min(100vw, 1440px) - 2 * clamp(18px, 4.4vw, 72px)'
+const PAGE = 'min(100vw, clamp(1440px, 92vw, 2240px))'
+const CONTENT = `${PAGE} - 2 * clamp(18px, 4.4vw, 72px)`
 const GAP = 'clamp(14px, 2vw, 32px)'
 const SIDE = 'clamp(28px, 7vw, 140px)'
 const PER_VIEW: Record<PerRow, [phone: number, tablet: number, desktop: number]> = {
@@ -28,7 +29,7 @@ function sizesFor(perRow: PerRow, count: number): string {
 /** One project of /productions, as a card: the image fades into its lower part, which holds
  *  brand, title, then its season, or the category's singular
  *  name (`label`) for a project without one. */
-export function ProdCard({ project, label, perRow, count, eager }: { project: ProductionProject; label: string; perRow: PerRow; count: number; eager: boolean }) {
+export function ProdCard({ project, label, perRow, count, eager, first }: { project: ProductionProject; label: string; perRow: PerRow; count: number; eager: boolean; first: boolean }) {
   const meta = project.season ?? label
   const body = (
     <>
@@ -40,6 +41,7 @@ export function ProdCard({ project, label, perRow, count, eager }: { project: Pr
           height={1080}
           sizes={sizesFor(perRow, count)}
           loading={eager ? 'eager' : 'lazy'}
+          fetchPriority={first ? 'high' : undefined}
         />
       </div>
       <span className="prod-blur" aria-hidden="true"><i /><i /><i /><i /><i /></span>

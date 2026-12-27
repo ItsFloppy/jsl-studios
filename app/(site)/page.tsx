@@ -23,6 +23,9 @@ export default async function HomePage() {
   const frames = await getHomeFrames()
   return (
     <PageShell page="home">
+      {/* The hero shows the two houses, not the page's title: that is for search engines and
+          screen readers. */}
+      <h1 className="sr-only">JSL Studios, independent film and commercial production company</h1>
       <section className="hero-split" data-hero="" role="group" aria-label="Choose a side: JSL Studios or JSL Productions. Left and right arrow keys pick a side, Enter opens it." tabIndex={0}>
       <div className="hero-layer hero-production">
       <img src="/assets/split-production-v2.webp" alt="JSL Productions" draggable={false} fetchPriority="high" />
@@ -86,7 +89,7 @@ export default async function HomePage() {
       <div className="contact-city" data-reveal="">
       <span className="contact-city-name">New York</span>
       <div className="contact-city-meta">
-      <span>172E, 95th Street 10128 NY, NY</span>
+      <span>172 E 95th Street, New York, NY 10128</span>
       <span><a href="tel:+13479620268">+1 (347) 962-0268</a></span>
       </div>
       </div>

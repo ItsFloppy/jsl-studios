@@ -6,7 +6,7 @@ export function SiteFooter() {
       <div className="foot-inner">
         <div className="foot-top">
           <a className="foot-brand" href="/" aria-label="JSL Studios, home">
-            <img className="foot-logo" src="/assets/jsl-logo-400.webp" width={180} height={180} alt="" />
+            <img className="foot-logo" loading="lazy" src="/assets/jsl-logo-200.webp" width={180} height={180} alt="" />
             <span className="foot-wordmark" aria-hidden="true">
               <span className="over">JSL</span>
               <span>Studios</span>

@@ -17,7 +17,7 @@ export function PartnerBand({ sector }: { sector: NetworkSector }) {
       <ul className="partner-band-list">
         {sector.partners.map((p) => {
           const body = p.logo ? (
-            <img src={optimisedSrc(p.logo.src, LOGO_WIDTH)} alt={p.name} className={p.invertLogo ? 'invert' : undefined} decoding="async" />
+            <img loading="lazy" src={optimisedSrc(p.logo.src, LOGO_WIDTH)} alt={p.name} className={p.invertLogo ? 'invert' : undefined} decoding="async" />
           ) : (
             <span className="partner-band-name">{p.name}</span>
           )

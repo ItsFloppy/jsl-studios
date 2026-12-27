@@ -349,6 +349,8 @@ const SMALL = 0.62;
 // first: STAGGER ms apart, at most STAGGER_SPAN ms between the first and the last.
 const STAGGER = 90;
 const STAGGER_SPAN = 360;
+// How many cards past the large ones have their photo fetched ahead, so that none arrives blank.
+const AHEAD = 6;
 
 function carouselBind() {
   document.querySelectorAll<HTMLElement>('[data-carousel]').forEach(function (row) {
@@ -458,6 +460,20 @@ function carouselBind() {
       }
     }
 
+    // Fetches ahead the photos of the next cards, and of a screenful back for the other arrow:
+    // once the page has loaded, then at each move. Low priority: what is on screen comes first.
+    function fetchAhead() {
+      if (document.readyState !== 'complete') return;
+      cards.forEach(function (c, i) {
+        const slot = slotOf(i);
+        if (slot < -(n + 1) || slot >= n + AHEAD) return;
+        const img = c.querySelector('img');
+        if (!img || img.loading === 'eager') return;
+        if (slot < 0 || slot >= n) img.fetchPriority = 'low';
+        img.loading = 'eager';
+      });
+    }
+
     function setup() {
       if (!box) return;
       n = perView();
@@ -479,6 +495,7 @@ function carouselBind() {
       if (cards.length < need || cards.length - originals.length >= need) resize(need);
       start = ((start % originals.length) + originals.length) % originals.length;
       place(false);
+      fetchAhead();
     }
 
     const move = function (dir: number) {
@@ -486,6 +503,7 @@ function carouselBind() {
       const N = cards.length;
       start = (((start + dir * n) % N) + N) % N;
       place(true, dir);
+      fetchAhead();
     };
     prev.addEventListener('click', function () { move(-1); });
     next.addEventListener('click', function () { move(1); });
@@ -524,6 +542,7 @@ function carouselBind() {
     // Card heights settle once the fonts are in.
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (box.classList.contains('is-looping')) place(false); });
     setup();
+    window.addEventListener('load', fetchAhead);
   });
 }
 

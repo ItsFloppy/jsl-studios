@@ -1,7 +1,7 @@
 import Image from 'next/image'
 
 // The pile is 440/1440 of the page (site.css); on a phone it takes most of the width.
-const CARD_SIZES = '(max-width: 820px) 74vw, min(31vw, 440px)'
+const CARD_SIZES = '(max-width: 820px) 74vw, min(31vw, 493px)'
 
 const CARDS = [
   { src: '/assets/justin/card-portrait.webp' },
@@ -29,7 +29,9 @@ export function CeoFeature() {
             <button type="button" className="ceo-pile" aria-label="Next photo of Justin">
               {CARDS.map((c, i) => (
                 <span key={c.src} className={`ceo-card p${i}`}>
-                  <Image src={c.src} alt="" fill sizes={CARD_SIZES} draggable={false} />
+                  {/* Fetched at once when the tab opens (components/AboutTabs.tsx, showTab() in
+                      lib/behaviors/about.ts), the front one first. */}
+                  <Image src={c.src} alt="" fill sizes={CARD_SIZES} draggable={false} loading="lazy" fetchPriority={i === 0 ? 'high' : undefined} data-first="" suppressHydrationWarning />
                   {c.caption && <span className="ceo-caption">{c.caption}</span>}
                 </span>
               ))}

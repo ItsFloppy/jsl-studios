@@ -8,7 +8,7 @@ const CONTACTS = [
 ]
 
 const OFFICES = [
-  { city: 'New York', address: '172E, 95th Street, 10128 NY, NY', phone: '+1 (347) 962-0268', tz: 'America/New_York' },
+  { city: 'New York', address: '172 E 95th Street, New York, NY 10128', phone: '+1 (347) 962-0268', tz: 'America/New_York' },
   { city: 'Paris', address: '6 rue d’Armaille, 75017 Paris', phone: '+33 6 13 46 00 49', tz: 'Europe/Paris' },
 ]
 

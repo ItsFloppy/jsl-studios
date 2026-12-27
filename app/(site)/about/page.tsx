@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import { Behaviors } from '@/components/Behaviors'
+import { AboutTabs, LoadIfOpen } from '@/components/AboutTabs'
 import { CeoFeature } from '@/components/CeoFeature'
 import { ContactPanel } from '@/components/ContactPanel'
 import { NetworkLegend } from '@/components/NetworkLegend'
@@ -22,6 +24,11 @@ export const revalidate = 60
 
 const CEO_NAME = 'Justin Souriau-Levine'
 const LOGO_WIDTH = 640
+
+// The widths the photos are drawn at. Each covers its frame: where that is taller than 16:9
+// (the hero and the desert on a phone), the photo is drawn wider than the screen.
+const FULL = '(max-width: 820px) 150vw, 100vw'
+const TRIO = '(max-width: 560px) 178vw, (max-width: 820px) 100vw, min(75vw, 1640px)'
 
 export default async function AboutPage() {
   const [team, network] = await Promise.all([getTeamGroups(), getNetwork()])
@@ -51,6 +58,7 @@ export default async function AboutPage() {
       <h1>Let&rsquo;s change the world, one film at a time.</h1>
       </section>
 
+      <AboutTabs>
       <div className="about-tabs">
       <div className="about-tabs-inner" role="tablist" aria-label="About sections">
       {/* Only the selected tab is in the Tab order; the arrow keys move between tabs
@@ -66,7 +74,10 @@ export default async function AboutPage() {
       <div id="panel-story" role="tabpanel" aria-labelledby="tab-story">
 
       <section className="story-hero">
-      <img src="/assets/TOP.png" alt="Feature still" fetchPriority="high" />
+      {/* Lazy in the markup, so that another tab's visitor never fetches it; LoadIfOpen has it
+          fetched at once when this tab is the one open. */}
+      <Image src="/assets/photos/top.webp" alt="Three women in cowboy hats at a saloon door, the one in the middle blowing on the barrel of her revolver" fill sizes={FULL} loading="lazy" fetchPriority="high" data-first="" suppressHydrationWarning />
+      <LoadIfOpen tab="story" />
       <div className="story-hero-grad"></div>
       <div className="story-hero-inner">
       <h2>We make<br />absolute cinema.</h2>
@@ -121,7 +132,7 @@ export default async function AboutPage() {
       </section>
 
       <section className="story-divider">
-      <img loading="lazy" decoding="async" src="/assets/MIDDLE.png" alt="Feature still. Monument valley desert" />
+      <Image src="/assets/photos/middle.webp" alt="Red sandstone buttes above a desert plain, under a clear blue sky" fill sizes={FULL} />
       </section>
 
       <section className="wrap vision-sec">
@@ -131,7 +142,7 @@ export default async function AboutPage() {
       </div>
       <div className="vision-grid">
       <figure className="vision-card" data-reveal="">
-      <img loading="lazy" decoding="async" src="/assets/TRIO1.png" alt="Feature still" />
+      <Image src="/assets/photos/top-studio.webp" alt="A three-masted tall ship under sail on the open sea" fill sizes={TRIO} />
       <div className="vision-grad"></div>
       <figcaption>
       <span className="v-label">Spectacular</span>
@@ -139,7 +150,7 @@ export default async function AboutPage() {
       </figcaption>
       </figure>
       <figure className="vision-card" data-reveal="" data-delay="120">
-      <img loading="lazy" decoding="async" src="/assets/TRIO2.png" alt="Feature still" />
+      <Image src="/assets/photos/trio-2.webp" alt="A smiling man in an apartment, seen between the cameras of a film shoot" fill sizes={TRIO} />
       <div className="vision-grad"></div>
       <figcaption>
       <span className="v-label">Ambitious</span>
@@ -147,7 +158,7 @@ export default async function AboutPage() {
       </figcaption>
       </figure>
       <figure className="vision-card pos-30" data-reveal="" data-delay="240">
-      <img loading="lazy" decoding="async" src="/assets/TRIO3.png" alt="Feature still" />
+      <Image src="/assets/photos/trio-3.webp" alt="A model in a brown leather jacket and a feathered mask on a runway, the audience behind" fill sizes={TRIO} />
       <div className="vision-grad"></div>
       <figcaption>
       <span className="v-label">Modern</span>
@@ -177,6 +188,7 @@ export default async function AboutPage() {
       {/* ============ Team ============ */}
       <div id="panel-team" role="tabpanel" aria-labelledby="tab-team" hidden>
       <CeoFeature />
+      <LoadIfOpen tab="team" />
       {/* Justin has the section above to himself: he is left out of the portrait carousels. */}
       {team.map((group, i) => (
         <TeamGroup key={group.id} group={group} index={i} without={CEO_NAME} />
@@ -210,6 +222,7 @@ export default async function AboutPage() {
       <div id="panel-contact" role="tabpanel" aria-labelledby="tab-contact" hidden>
       <ContactPanel />
       </div>
+      </AboutTabs>
 
       <Behaviors network={tiles} />
     </PageShell>

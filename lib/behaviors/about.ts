@@ -30,6 +30,8 @@ function scrollTabIntoView(btn: Element) {
 }
 
 function showTab(tab: string, scroll: boolean) {
+  // The tab opened before hydration (components/AboutTabs.tsx) now gets its real attributes.
+  document.querySelector('.about-body')?.removeAttribute('data-open');
   TABS.forEach(function (t) {
     const btn = document.querySelector('[data-tab="' + t + '"]');
     const panel = document.getElementById('panel-' + t);
@@ -40,6 +42,7 @@ function showTab(tab: string, scroll: boolean) {
       if (on) scrollTabIntoView(btn);
     }
     if (panel) panel.hidden = !on;
+    if (panel && on) panel.querySelectorAll<HTMLImageElement>('img[data-first]').forEach(function (img) { img.loading = 'eager'; });
   });
   if (tab === 'network' && ensureNetwork) ensureNetwork();
   if (scroll) window.scrollTo(0, 0);

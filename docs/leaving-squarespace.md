@@ -118,7 +118,8 @@ Les serveurs DNS restent chez Squarespace. On ne change que les deux entrées du
 4. Attendre que Netlify affiche le certificat HTTPS (de quelques minutes à une heure).
 5. **Netlify → Deploys → Trigger deploy → Clear cache and deploy.** Les canoniques et le
    sitemap prennent l'adresse du site au moment du build (`URL`) : sans nouveau build, ils
-   pointent encore vers `*.netlify.app`.
+   pointent encore vers `*.netlify.app`. C'est aussi ce build qui retire le `noindex` et
+   redirige l'adresse Netlify vers le domaine : rien à changer dans le code.
 6. **sanity.io/manage** → le projet → API → CORS origins : ajouter `https://jsl-studios.com`
    (Allow credentials coché), sinon le Studio en `/admin` ne pourra plus se connecter.
 
@@ -127,6 +128,9 @@ Tests :
 - `https://jsl-studios.com` affiche le nouveau site ; `https://www.jsl-studios.com` redirige.
 - `https://jsl-studios.com/sitemap.xml` contient des URL en `https://jsl-studios.com/`.
 - `https://jsl-studios.com/admin` : connexion possible.
+- `https://jsl-studios.netlify.app/about` redirige (301) vers `https://jsl-studios.com/about`.
+- `curl -sI https://jsl-studios.com` ne contient plus `X-Robots-Tag: noindex` (s'il y est
+  encore, vérifier que le nouveau build est en ligne, puis les réglages Cloudflare).
 - Envoyer un mail **depuis l'extérieur** (une adresse perso) vers une adresse @jsl-studios.com et
   répondre : les deux passent.
 

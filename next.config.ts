@@ -72,10 +72,15 @@ const SANITY_IMAGES = SANITY_PROJECT_ID
   ? [{ protocol: 'https' as const, hostname: 'cdn.sanity.io', pathname: `/images/${SANITY_PROJECT_ID}/${SANITY_DATASET}/**` }]
   : []
 
+// The site's main address (lib/site.ts). Netlify sets URL during builds: its own *.netlify.app
+// address until the site has a domain, then that domain.
+const SITE_URL = process.env.URL ?? 'http://localhost:3000'
+const ON_NETLIFY_ADDRESS = new URL(SITE_URL).hostname.endsWith('.netlify.app')
+const HAS_DOMAIN = !!process.env.URL && !ON_NETLIFY_ADDRESS
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // The site's main address (lib/site.ts), fixed at build time: Netlify sets URL during builds.
-  env: { SITE_URL: process.env.URL ?? 'http://localhost:3000' },
+  env: { SITE_URL },
   // A stray lockfile higher up the disk would otherwise be taken for the workspace root.
   turbopack: { root: __dirname },
   images: {
@@ -89,6 +94,8 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      // Not before the opening: search engines wait for the real domain.
+      ...(ON_NETLIFY_ADDRESS ? [{ source: '/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }] : []),
       // Rules are applied in order and a later one wins for the same header key, so the
       // Studio's policy below overrides the site's for /admin.
       { source: '/:path*', headers: [...SECURITY_HEADERS, { key: 'Content-Security-Policy', value: SITE_CSP }] },
@@ -117,6 +124,16 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // Once the site has its domain, its Netlify address leads there. Not the addresses of
+      // deploy previews (<deploy>--<site>.netlify.app), which must stay reachable.
+      ...(HAS_DOMAIN
+        ? [{
+            source: '/:path*',
+            has: [{ type: 'host' as const, value: '(?!.*--)[a-z0-9-]+\\.netlify\\.app' }],
+            destination: `${SITE_URL}/:path*`,
+            statusCode: 301 as const,
+          }]
+        : []),
       { source: '/index.html', destination: '/', permanent: true },
       ...OLD_PAGES.map((p) => ({ source: `/${p}.html`, destination: `/${p}`, permanent: true })),
       // The Production page became /productions; its old addresses go straight there.

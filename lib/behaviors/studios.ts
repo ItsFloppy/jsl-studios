@@ -10,6 +10,7 @@
 // the stage, a still's width in screen widths (and its largest).
 const SPACING = 1.5;
 const CURVE = 1;
+const FIRST_STILLS = 3; // loaded before the visitor scrolls
 const SCROLL_PER_STILL = 0.6;
 const MOBILE_SHARE = 0.5;
 const MOBILE_CARD = 0.78;
@@ -261,10 +262,24 @@ export function filmsBind() {
       if (inView) jump();
     }).observe(section);
     // Every still loads as the section comes near: one turning into view must not arrive blank.
+    // On a phone the section is near from the start, and its stills would compete with the
+    // hero's photo: at the top of the page only the first few load, once the page itself has,
+    // and the others at the first scroll.
+    // Those wait without a box (is-waiting): stacked in one place, lazy ones would all load.
+    const load = function (list: HTMLImageElement[]) {
+      list.forEach(function (img) { img.classList.remove('is-waiting'); img.loading = 'eager'; });
+    };
+    if (window.scrollY === 0) imgs.slice(FIRST_STILLS).forEach(function (img) { if (!img.complete) img.classList.add('is-waiting'); });
+    const start = function () {
+      if (window.scrollY > 0) return load(imgs);
+      load(imgs.slice(0, FIRST_STILLS));
+      window.addEventListener('scroll', function () { load(imgs); }, { once: true, passive: true });
+    };
     const near = new IntersectionObserver(function (ents) {
       if (!ents.some(function (e) { return e.isIntersecting; })) return;
       near.disconnect();
-      imgs.forEach(function (img) { img.loading = 'eager'; });
+      if (document.readyState === 'complete' || window.scrollY > 0) start();
+      else window.addEventListener('load', start, { once: true });
     }, { rootMargin: '800px 0px' });
     near.observe(section);
   } else {

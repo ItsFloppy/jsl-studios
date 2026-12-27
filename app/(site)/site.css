@@ -32,6 +32,10 @@
   /* Page gutter, and the heights of the two sticky bars (header, About tabs): the hero's
      height and every sticky offset below are worked out from these. */
   --gutter: clamp(18px, 4.4vw, 72px);
+  /* The content's widest, gutters included: on a large screen it grows with it, so the
+     margins stay in proportion. The `sizes` of the images count on it too (PAGE in
+     components/ProdCard.tsx). */
+  --page: clamp(1440px, 92vw, 2240px);
   --head-h: 64px;
   /* What the heroes (home, Studios, About) leave of the next section at the foot of the
      screen: a share of its height, never a capped one, so every desktop shows the same page. */
@@ -85,7 +89,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 
 /* ---------- Shared layout ---------- */
 
-.wrap { width: 100%; max-width: 1440px; margin: 0 auto; padding-left: var(--gutter); padding-right: var(--gutter); }
+.wrap { width: 100%; max-width: var(--page); margin: 0 auto; padding-left: var(--gutter); padding-right: var(--gutter); }
 
 
 .btn {
@@ -110,6 +114,9 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
   text-transform: uppercase; color: var(--ink-72);
 }
 
+/* Read out, never drawn. */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 /* ---------- Header ---------- */
 
 .site-head {
@@ -119,7 +126,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
   border-bottom: 1px solid var(--line-soft);
 }
 .head-inner {
-  width: 100%; max-width: 1440px; margin: 0 auto;
+  width: 100%; max-width: var(--page); margin: 0 auto;
   padding: 0 var(--gutter); min-height: var(--head-h);
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
 }
@@ -353,14 +360,17 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
   min-height: calc(100svh - var(--head-h) - var(--hero-peek));
   display: flex; flex-direction: column; justify-content: flex-end;
   padding: clamp(90px, 11vw, 150px) var(--gutter) clamp(56px, 6vw, 96px);
-  /* Darker on the left, where the title sits over bright sky; the ship, centred, stays clear. */
+  position: relative; background: var(--ink); color: var(--paper);
+}
+.studios-hero > img { object-fit: cover; object-position: 50% 70%; }
+/* Darker on the left, where the title sits over bright sky; the ship, centred, stays clear. */
+.studios-hero::before {
+  content: ''; position: absolute; inset: 0; z-index: 1;
   background:
     linear-gradient(90deg, rgba(10, 10, 10, .5), rgba(10, 10, 10, 0) 62%),
-    linear-gradient(180deg, rgba(10, 10, 10, .18) 30%, rgba(10, 10, 10, .8)),
-    url('/assets/TOP_STUDIO.png') 50% 70%/cover no-repeat;
-  color: var(--paper);
+    linear-gradient(180deg, rgba(10, 10, 10, .18) 30%, rgba(10, 10, 10, .8));
 }
-.studios-hero-inner { width: 100%; max-width: 1440px; margin: 0 auto; }
+.studios-hero-inner { position: relative; z-index: 2; width: 100%; max-width: calc(var(--page) - 2 * var(--gutter)); margin: 0 auto; }
 .studios-hero-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: clamp(20px, 4vw, 60px); }
 .studios-hero h1 { margin: 0; max-width: 16ch; font-size: clamp(38px, 5.8vw, 92px); font-weight: 500; line-height: 1; letter-spacing: -.04em; text-wrap: balance; color: var(--paper); }
 .studios-hero-copy { flex: 1 1 440px; max-width: 580px; display: flex; flex-direction: column; gap: 12px; }
@@ -398,12 +408,13 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 
 /* The films (components/FilmStory.tsx). In the flow, each film's text then its stills: the
    page as it reads before the script starts, or without it. */
-.films { max-width: 1440px; margin: 0 auto; padding: clamp(36px, 4vw, 60px) var(--gutter) clamp(48px, 6vw, 92px); }
+.films { max-width: var(--page); margin: 0 auto; padding: clamp(36px, 4vw, 60px) var(--gutter) clamp(48px, 6vw, 92px); }
 .films-inner { display: flex; flex-direction: column; gap: clamp(44px, 5.4vw, 88px); }
 .film { display: flex; flex-direction: column; gap: clamp(22px, 3vw, 40px); }
 .film-stills { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
 .film-still { margin: 0; aspect-ratio: 16/9; overflow: hidden; border-radius: var(--radius); background: var(--tile); }
 .film-still img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.film-still img.is-waiting { display: none; }
 .film-info { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; max-width: 560px; }
 .film-title { margin: 0; font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(28px, 2.8vw, 40px); line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; }
 .film-tags { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -424,7 +435,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
    contents) so the stills share the stage's perspective. */
 .films.is-narrative { position: relative; max-width: none; padding: 0; overflow: clip; }
 .films.is-narrative .films-stage {
-  position: sticky; top: var(--head-h); max-width: 1440px; margin: 0 auto;
+  position: sticky; top: var(--head-h); max-width: var(--page); margin: 0 auto;
   height: clamp(520px, calc(100vh - var(--head-h)), 900px);
   height: clamp(520px, calc(100svh - var(--head-h)), 900px);
 }
@@ -563,8 +574,8 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
   display: none; position: absolute; z-index: 2; top: 0;
   --card: calc((100cqw - 2 * var(--side) - (var(--n) - 1) * var(--gap)) / var(--n));
   /* From the content's edge to the screen's: the gutter, plus the margin either side of the
-     1440px column on a wider screen, where the small card shows whole; no further than it. */
-  --edge: min(var(--gutter) + max(0px, (100vw - 1440px) / 2), max(var(--gutter), var(--card)));
+     column on a wider screen, where the small card shows whole; no further than it. */
+  --edge: min(var(--gutter) + max(0px, (100vw - var(--page)) / 2), max(var(--gutter), var(--card)));
   height: calc(var(--card) * 3 / 4);
   width: calc(var(--side) + var(--edge)); padding: 0;
   align-items: center; justify-content: center;
@@ -639,7 +650,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
   border-bottom: 1px solid var(--line-soft);
 }
 .about-tabs-inner {
-  width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 var(--gutter);
+  width: 100%; max-width: var(--page); margin: 0 auto; padding: 0 var(--gutter);
   display: flex; gap: clamp(16px, 2.6vw, 38px); min-height: var(--tabs-h); align-items: center;
   /* One row that scrolls sideways on a phone, rather than wrapping "Contact" onto a second
      line under a sticky bar of fixed height. */
@@ -651,13 +662,22 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
   appearance: none; background: none; border: 0; border-bottom: 2px solid transparent;
   padding: 5px 0; cursor: pointer; color: var(--ink);
   font-size: clamp(10.5px, 1vw, 11px); font-weight: 600; letter-spacing: .2em; text-transform: uppercase;
-  white-space: nowrap; opacity: .55;
+  white-space: nowrap; opacity: .56;
   transition: border-color .5s var(--ease), opacity .4s;
 }
 .tab-btn:hover { opacity: 1; }
 .tab-btn[aria-selected="true"] { border-bottom-color: var(--gold); opacity: 1; }
 
 [role="tabpanel"][hidden] { display: none; }
+/* The tab named in the address, before the page scripts start (components/AboutTabs.tsx). */
+.about-body:is([data-open="team"], [data-open="network"], [data-open="contact"]) #panel-story { display: none; }
+.about-body[data-open="team"] #panel-team,
+.about-body[data-open="network"] #panel-network,
+.about-body[data-open="contact"] #panel-contact { display: block; }
+.about-body:is([data-open="team"], [data-open="network"], [data-open="contact"]) #tab-story { border-bottom-color: transparent; opacity: .56; }
+.about-body[data-open="team"] #tab-team,
+.about-body[data-open="network"] #tab-network,
+.about-body[data-open="contact"] #tab-contact { border-bottom-color: var(--gold); opacity: 1; }
 
 /* About — story */
 .story-hero {
@@ -670,7 +690,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .story-hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .5; }
 .story-hero-grad { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 10, 10, .1) 0%, rgba(10, 10, 10, .85) 100%); }
 .story-hero-inner {
-  position: relative; width: 100%; max-width: 1440px; margin: 0 auto;
+  position: relative; width: 100%; max-width: var(--page); margin: 0 auto;
   padding: clamp(56px, 7vw, 110px) var(--gutter) clamp(40px, 5vw, 72px);
   display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: clamp(24px, 3vw, 48px);
 }
@@ -748,15 +768,16 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .nowrap { white-space: nowrap; }
 
 /* Justin: his name beside a pile of photos, edged with a gold and sky band. Drawn on a
-   1440px page and scaled as one piece: --u is one pixel of that drawing. */
+   1440px page and scaled as one piece: --u is one pixel of that drawing, a little more on a
+   larger screen, where the section must still fit the height. */
 .ceo-feature {
   position: relative; overflow: hidden; background: var(--paper-soft);
   border-bottom: 2px solid; border-image: linear-gradient(90deg, var(--gold) 50%, var(--sky) 50%) 1;
 }
-.ceo-frame { max-width: 1440px; margin: 0 auto; container-type: inline-size; }
+.ceo-frame { max-width: var(--page); margin: 0 auto; container-type: inline-size; }
 .ceo-inner {
-  --u: calc(100cqw / 1440);
-  display: grid; grid-template-columns: calc(735 * var(--u) - var(--gutter)) 1fr;
+  --u: min(100cqw / 1440, 1.12px);
+  display: grid; grid-template-columns: calc(100cqw * 735 / 1440 - var(--gutter)) 1fr;
   height: calc(804 * var(--u)); padding: calc(150 * var(--u)) 0 0 var(--gutter);
 }
 .ceo-text { position: relative; z-index: 4; display: flex; flex-direction: column; align-items: flex-start; }
@@ -1113,7 +1134,7 @@ a.net-tile:hover .net-tile-inner { transform: scale(1.05); }
 .jst-portrait[data-reveal] { clip-path: inset(0 -80px -80px -80px); transition: clip-path 1.3s cubic-bezier(.7, 0, .2, 1); }
 body[data-reveal-ready] .jst-portrait[data-reveal]:not([data-shown]) { opacity: 1; transform: none; clip-path: inset(0 0 100% 0); }
 .jst-intro h1 { margin: 0; font-size: clamp(38px, 4.4vw, 70px); font-weight: 500; line-height: 1.05; letter-spacing: -.006em; }
-.jst-tag { margin: clamp(8px, .65vw, 11px) 0 0; font-size: clamp(12.5px, 1vw, 16px); font-weight: 600; line-height: 1.3; letter-spacing: .05em; color: rgba(10, 10, 10, .55); }
+.jst-tag { margin: clamp(8px, .65vw, 11px) 0 0; font-size: clamp(12.5px, 1vw, 16px); font-weight: 600; line-height: 1.3; letter-spacing: .05em; color: #767676; }
 .jst-lead { margin: clamp(8px, .67vw, 11px) 0 clamp(12px, 1.1vw, 18px); font-family: var(--serif); font-style: italic; font-size: clamp(24px, 2.16vw, 34px); line-height: 1.2; color: var(--ink-72); }
 .jst-rule { display: block; height: 2px; margin-bottom: clamp(18px, 1.6vw, 26px); background: linear-gradient(90deg, var(--gold) 0 28px, var(--sky) 28px 56px, var(--line) 56px); }
 .jst-copy p { margin: 0 0 clamp(14px, 1.4vw, 22px); font-size: clamp(15px, 1.15vw, 17.5px); line-height: 1.75; color: var(--ink-72); text-wrap: pretty; }
@@ -1175,7 +1196,7 @@ body[data-reveal-ready] .jst-quote:not([data-shown])::before { width: 0; }
   content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
   background: linear-gradient(90deg, var(--gold) 0 50%, var(--sky) 50% 100%);
 }
-.foot-inner { width: 100%; max-width: 1440px; margin: 0 auto; padding: clamp(44px, 5.1vw, 80px) var(--gutter) clamp(20px, 1.9vw, 28px); }
+.foot-inner { width: 100%; max-width: var(--page); margin: 0 auto; padding: clamp(44px, 5.1vw, 80px) var(--gutter) clamp(20px, 1.9vw, 28px); }
 /* Logo and link columns, then the tagline and the icons. */
 .foot-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(26px, 2.4vw, 40px) 40px; }
 .foot-brand { display: flex; align-items: center; gap: clamp(16px, 2vw, 32px); align-self: center; justify-self: start; color: var(--paper); }

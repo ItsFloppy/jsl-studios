@@ -21,7 +21,7 @@ export default function PrivacyPage() {
       <section className="wrap legal-body">
         <h2>Who is responsible</h2>
         <p>
-          Justin Souriau-Levine Studios LLC, 172E, 95th Street, New York, NY 10128, United States, with an office at 6 rue
+          Justin Souriau-Levine Studios LLC, 172 E 95th Street, New York, NY 10128, United States, with an office at 6 rue
           d’Armaille, 75017 Paris, France. For any question about your data, write to{' '}
           <a href="mailto:team@jsl-studios.com">team@jsl-studios.com</a>.
         </p>
