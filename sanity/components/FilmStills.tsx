@@ -7,7 +7,6 @@ import { useToast } from '@sanity/ui/toast'
 import { createContext, useCallback, useContext, useRef, useState, type DragEvent } from 'react'
 import {
   ArrayOfObjectsFunctions,
-  DEFAULT_STUDIO_CLIENT_OPTIONS,
   insert,
   PatchEvent,
   setIfMissing,
@@ -23,6 +22,9 @@ import { stillAlt } from '@/lib/types'
 
 type Progress = { done: number; total: number }
 type Uploads = { upload: (files: File[]) => void; progress: Progress | null }
+
+// Sanity 7 made its own DEFAULT_STUDIO_CLIENT_OPTIONS private: same version as lib/sanity.client.ts.
+const CLIENT_OPTIONS = { apiVersion: '2025-02-19' }
 
 const UploadsContext = createContext<Uploads | null>(null)
 
@@ -41,7 +43,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`
  */
 export function StillsInput(props: ArrayOfObjectsInputProps) {
   const { onChange, readOnly } = props
-  const client = useClient(DEFAULT_STUDIO_CLIENT_OPTIONS)
+  const client = useClient(CLIENT_OPTIONS)
   const toast = useToast()
   const [progress, setProgress] = useState<Progress | null>(null)
   const [hovering, setHovering] = useState(false)

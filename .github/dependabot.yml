@@ -18,6 +18,16 @@ updates:
         patterns: ['next', 'eslint-config-next', 'react', 'react-dom', '@types/react', '@types/react-dom']
       tooling:
         dependency-type: development
+        # Already in the next group: eslint-config-next follows the version of next.
+        exclude-patterns: ['eslint-config-next', '@types/react', '@types/react-dom']
+    ignore:
+      # eslint-config-next requires typescript <6.1.0: beyond, npm ci fails (ERESOLVE).
+      # Remove once it accepts TypeScript 7.
+      - dependency-name: typescript
+        versions: ['>=6.1.0']
+      # The types follow the Node version we run (.node-version), not the latest one.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
