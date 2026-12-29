@@ -9,7 +9,7 @@ and copy it, unless a constraint below says otherwise.
 
 - Next.js 16 (App Router, Turbopack), React 19, TypeScript strict. No Tailwind: one stylesheet,
   `app/(site)/site.css`, carried over from the static site.
-- Sanity 6 with the Studio embedded at `/admin` (`next-sanity`), dataset `production` (public,
+- Sanity 7 with the Studio embedded at `/admin` (`next-sanity`), dataset `production` (public,
   free plan).
 - Netlify with `@netlify/plugin-nextjs`, on a dedicated account (credit-based free plan).
 - Node ≥ 22.12 (`.node-version`).
