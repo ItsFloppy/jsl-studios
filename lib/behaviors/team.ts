@@ -81,7 +81,8 @@ function carouselBind(car: HTMLElement) {
   const N = cards.length;
   if (!N) return;
   // The card in the middle. From the second one, the first three are the three in front.
-  let index = N > 2 ? 1 : 0;
+  // On a phone, which shows one at a time, the row opens on the first.
+  let index = N > 2 && !window.matchMedia(PHONE).matches ? 1 : 0;
   let openAt = -1;
   let freeAt = 0; // when the last card closed will be back in its place
   let pending: ReturnType<typeof setTimeout> | undefined;

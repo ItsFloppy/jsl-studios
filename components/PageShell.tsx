@@ -12,7 +12,7 @@ export type PageKey = 'home' | 'studios' | 'productions' | 'about' | 'justin' | 
 export function PageShell({ page, children }: { page: PageKey; children: React.ReactNode }) {
   return (
     <div className="page-root" data-page={page}>
-      <SiteHeader />
+      <SiteHeader page={page} />
       <main>{children}</main>
       <SiteFooter />
     </div>

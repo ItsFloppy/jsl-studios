@@ -343,7 +343,8 @@ function ringBind() {
 // swipe or the arrow keys move it by a screenful, and it loops. Every card is placed by a
 // transform, so moving is a transition; there are enough copies of the cards for those that
 // wrap round from one end to the other to do it out of sight. A row that fits stays a plain
-// row, with no arrows.
+// row, with no arrows. The three cards of "Our vision" (/about) are such a row too, on a phone:
+// no arrows in the markup, and possibly in a hidden tab when the script starts.
 const SMALL = 0.62;
 // A move still shifts a screenful, but the cards set off one after the other, leading card
 // first: STAGGER ms apart, at most STAGGER_SPAN ms between the first and the last.
@@ -357,7 +358,7 @@ function carouselBind() {
     const box = row.parentElement;
     const prev = box && box.querySelector<HTMLButtonElement>('[data-carousel-prev]');
     const next = box && box.querySelector<HTMLButtonElement>('[data-carousel-next]');
-    if (!box || !prev || !next) return;
+    if (!box) return;
     const originals = Array.prototype.slice.call(row.children) as HTMLElement[];
     if (!originals.length) return;
 
@@ -401,8 +402,10 @@ function carouselBind() {
       const gapPx = parseFloat(cs.columnGap) || 0;
       const C = row.clientWidth;
       const big = (C - 2 * side - (n - 1) * gapPx) / n;
-      // The middle of a 4:3 card: small cards shrink towards it, level with the arrows.
-      const thumbMid = big * 3 / 8;
+      // The middle of a card (4:3 on /productions): small cards shrink towards it, level with
+      // the arrows.
+      const ratio = getComputedStyle(originals[0]).aspectRatio.split('/').map(parseFloat);
+      const thumbMid = big * (ratio[1] / ratio[0] || 3 / 4) / 2;
       let tallest = 0;
       cards.forEach(function (c, i) {
         const slot = slotOf(i);
@@ -479,6 +482,8 @@ function carouselBind() {
       n = perView();
       const loops = originals.length > n;
       box.classList.toggle('is-looping', loops);
+      // Without arrows, the arrow keys need the row itself to take the focus.
+      if (!prev) { if (loops) row.tabIndex = 0; else row.removeAttribute('tabindex'); }
       if (!loops) {
         resize(0);
         start = 0;
@@ -494,6 +499,8 @@ function carouselBind() {
       const need = 3 * n + 3;
       if (cards.length < need || cards.length - originals.length >= need) resize(need);
       start = ((start % originals.length) + originals.length) % originals.length;
+      // Cards that come from out of sight must not wait for their scroll reveal.
+      cards.forEach(function (c) { if (c.hasAttribute('data-reveal')) c.setAttribute('data-shown', '1'); });
       place(false);
       fetchAhead();
     }
@@ -505,13 +512,13 @@ function carouselBind() {
       place(true, dir);
       fetchAhead();
     };
-    prev.addEventListener('click', function () { move(-1); });
-    next.addEventListener('click', function () { move(1); });
+    prev?.addEventListener('click', function () { move(-1); });
+    next?.addEventListener('click', function () { move(1); });
 
     // A small card is a way to its side, not a link: it moves the row.
     let swiped = false;
     row.addEventListener('click', function (e) {
-      const card = (e.target as Element).closest<HTMLElement>('.prod-card');
+      const card = cards.find(function (c) { return c.contains(e.target as Node); });
       if (swiped) { e.preventDefault(); swiped = false; return; }
       if (!card || !card.classList.contains('is-side')) return;
       e.preventDefault();
@@ -539,6 +546,15 @@ function carouselBind() {
     row.addEventListener('dragstart', function (e) { e.preventDefault(); });
 
     window.addEventListener('resize', setup);
+    // A hidden tab has no width: laid out again when it is shown.
+    let width = box.clientWidth;
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(function () {
+        if (box.clientWidth === width) return;
+        width = box.clientWidth;
+        if (width) setup();
+      }).observe(box);
+    }
     // Card heights settle once the fonts are in.
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (box.classList.contains('is-looping')) place(false); });
     setup();

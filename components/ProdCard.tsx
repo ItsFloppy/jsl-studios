@@ -23,7 +23,7 @@ function drawnWidth(n: number, loops: boolean): string {
 
 function sizesFor(perRow: PerRow, count: number): string {
   const [phone, tablet, desktop] = PER_VIEW[perRow].map((n) => drawnWidth(n, count > n))
-  return `(max-width: 600px) ${phone}, (max-width: 1000px) ${tablet}, ${desktop}`
+  return `(max-width: 950px) ${phone}, (max-width: 1000px) ${tablet}, ${desktop}`
 }
 
 /** One project of /productions, as a card: the image fades into its lower part, which holds

@@ -3,7 +3,10 @@
 // navigates with window.location anyway; client-side navigation would also prefetch
 // pages in the background, spending Netlify requests for nothing.
 
-export function SiteHeader() {
+import type { PageKey } from './PageShell'
+import { SiteMenu } from './SiteMenu'
+
+export function SiteHeader({ page }: { page: PageKey }) {
   return (
     <header className="site-head">
       <div className="head-inner">
@@ -25,6 +28,7 @@ export function SiteHeader() {
             </div>
           </div>
         </nav>
+        <SiteMenu page={page} />
       </div>
     </header>
   )

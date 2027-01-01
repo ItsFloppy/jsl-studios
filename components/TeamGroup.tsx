@@ -13,6 +13,12 @@ function splitRole(role: string) {
   return m ? { role: m[1], mention: m[2] } : { role, mention: undefined }
 }
 
+/** A board member's surname, on a line of its own on a phone (site.css). */
+function splitName(name: string) {
+  const at = name.lastIndexOf(' ')
+  return at < 0 ? name : <>{name.slice(0, at)} <span className="board-surname">{name.slice(at + 1)}</span></>
+}
+
 /**
  * One group of the Team tab: a carousel of portraits whose cards open on a biography
  * (lib/behaviors/team.ts), or, for a compact group (the board), a grid of names.
@@ -109,7 +115,7 @@ function Board({ group, index }: { group: Group; index: number }) {
       <GroupHead title={group.title} index={index} />
       <ul className="board-grid">
         {group.members.map((m) => (
-          <li key={m.name}><span>{m.name}</span></li>
+          <li key={m.name}><span>{splitName(m.name)}</span></li>
         ))}
       </ul>
     </section>

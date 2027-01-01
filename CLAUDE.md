@@ -115,5 +115,9 @@ and copy it, unless a constraint below says otherwise.
   (after a `vh` fallback line). The home hero lays out from its own shape, through a container
   query (`container: hero`), not a media query. Check changes at 360, 390, 768 px and in
   landscape (844×390), not only on desktop.
+- **Phone layout** (feedback of 2026-12-30): upright up to 600px, on its side 601 to 950px, all in
+  the `Phones` chapter at the end of `site.css`. Nothing in it may reach a wider screen. Wordings
+  that differ by screen are both in the markup (`.on-wide` / `.on-phone`). The phone's menu is
+  `components/SiteMenu.tsx`; "Our vision" is a carousel up to 600px (`carouselBind()`).
 - **Netlify credits** (300/month, the account pauses when they run out): no deploy per publish
   (ISR handles content), no prefetching, images through the image CDN at the size displayed.

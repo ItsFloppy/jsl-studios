@@ -22,7 +22,9 @@ export default async function StudiosPage() {
     <PageShell page="studios">
       <section className="studios-hero">
         {/* On a phone the hero is taller than 16:9: the photo is drawn wider than the screen. */}
-        <Image src="/assets/photos/top-studio.webp" alt="" fill sizes="(max-width: 820px) 150vw, 100vw" loading="eager" fetchPriority="high" />
+        <div className="studios-hero-photo">
+          <Image src="/assets/photos/top-studio.webp" alt="" fill sizes="(max-width: 600px) 220vw, (max-width: 820px) 150vw, 100vw" loading="eager" fetchPriority="high" />
+        </div>
         <div className="studios-hero-inner">
           <div className="studios-hero-row">
             <h1>The magic of cinema is what defines our destiny</h1>

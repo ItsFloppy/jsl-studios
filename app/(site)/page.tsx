@@ -53,7 +53,8 @@ export default async function HomePage() {
       <section className="home-intro">
       <div className="wrap home-intro-inner">
       <div className="home-intro-col" data-reveal="">
-      <div className="home-intro-copy">JSL Studios is a New York City and Paris-based independent film and commercial production company that produces narrative independent feature films, commercials, campaigns, advertising films, and branded content. <br />Since our inception in 2020, JSL has been a harbor for joy, entertainment, and escapism, from our feature films to our commercial productions. Every project is part of a larger journey to spread joy and imagination across the world.</div>
+      {/* One block on a computer; two paragraphs, of two sizes, up to 950px (site.css). */}
+      <div className="home-intro-copy"><span className="intro-first">JSL Studios is a New York City and Paris-based independent film and commercial production company that produces narrative independent feature films, commercials, campaigns, advertising films, and branded content.</span> <br /><span className="intro-second">Since our inception in 2020, JSL has been a harbor for joy, entertainment, and escapism, from our feature films to our commercial productions. Every project is part of a larger journey to spread joy and imagination across the world.</span></div>
       <p className="home-intro-quote">Joy is why we started. Craft is how we keep it.</p>
       <a className="btn" href="/about">Learn more about us</a>
       </div>
@@ -100,7 +101,7 @@ export default async function HomePage() {
       <span><a href="tel:+33613460049">+33 6 13 46 00 49</a></span>
       </div>
       </div>
-      <div className="contact-city no-edge" data-reveal="">
+      <div className="contact-city contact-write no-edge" data-reveal="">
       <span className="contact-city-name">Write to us</span>
       <div className="contact-city-meta">
       <span>projects — <a href="mailto:jsl@jsl-studios.com">jsl@jsl-studios.com</a></span>

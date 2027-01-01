@@ -50,7 +50,7 @@ export function ContactPanel() {
             {SOCIALS.map((s) => (
               <a key={s.name} href={s.url} target="_blank" rel="noopener">
                 <SocialIcon name={s.name} icon={s.icon} />
-                {s.name}
+                <span className="follow-name">{s.name}</span>
               </a>
             ))}
           </div>

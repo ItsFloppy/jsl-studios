@@ -26,9 +26,10 @@ const CEO_NAME = 'Justin Souriau-Levine'
 const LOGO_WIDTH = 640
 
 // The widths the photos are drawn at. Each covers its frame: where that is taller than 16:9
-// (the hero and the desert on a phone), the photo is drawn wider than the screen.
+// (the hero on a phone), the photo is drawn wider than the screen.
 const FULL = '(max-width: 820px) 150vw, 100vw'
-const TRIO = '(max-width: 560px) 163vw, (max-width: 820px) 100vw, min(75vw, 1640px)'
+const BAND = '(max-width: 600px) 110vw, 100vw'
+const TRIO = '(max-width: 600px) 170vw, (max-width: 950px) 70vw, min(75vw, 1640px)'
 
 export default async function AboutPage() {
   const [team, network] = await Promise.all([getTeamGroups(), getNetwork()])
@@ -63,7 +64,7 @@ export default async function AboutPage() {
       <div className="about-tabs-inner" role="tablist" aria-label="About sections">
       {/* Only the selected tab is in the Tab order; the arrow keys move between tabs
           (lib/behaviors/about.ts). */}
-      <button className="tab-btn" id="tab-story" data-tab="story" role="tab" aria-selected="true" aria-controls="panel-story" tabIndex={0}>Learn more about us</button>
+      <button className="tab-btn" id="tab-story" data-tab="story" role="tab" aria-selected="true" aria-controls="panel-story" tabIndex={0}><span className="on-wide">Learn more about us</span><span className="on-phone">Our story</span></button>
       <button className="tab-btn" id="tab-team" data-tab="team" role="tab" aria-selected="false" aria-controls="panel-team" tabIndex={-1}>Team</button>
       <button className="tab-btn" id="tab-network" data-tab="network" role="tab" aria-selected="false" aria-controls="panel-network" tabIndex={-1}>Network</button>
       <button className="tab-btn" id="tab-contact" data-tab="contact" role="tab" aria-selected="false" aria-controls="panel-contact" tabIndex={-1}>Contact</button>
@@ -132,7 +133,7 @@ export default async function AboutPage() {
       </section>
 
       <section className="story-divider">
-      <Image src="/assets/photos/middle.webp" alt="Red sandstone buttes above a desert plain, under a clear blue sky" fill sizes={FULL} />
+      <Image src="/assets/photos/middle.webp" alt="Red sandstone buttes above a desert plain, under a clear blue sky" fill sizes={BAND} />
       </section>
 
       <section className="wrap vision-sec">
@@ -140,7 +141,9 @@ export default async function AboutPage() {
       <span className="vision-title">Our vision</span>
       <p>JSL Studios aims to become a global reference for independent, story-driven cinema — combining the creative freedom of an independent studio with the ambition, craft and production value traditionally associated with major Hollywood studios.</p>
       </div>
-      <div className="vision-grid">
+      {/* Three in a row; on a phone, a carousel (carouselBind() in lib/behaviors/site.ts). */}
+      <div className="vision-carousel">
+      <div className="vision-grid" data-carousel="" role="group" aria-label="Our vision">
       <figure className="vision-card" data-reveal="">
       <Image src="/assets/photos/top-studio.webp" alt="A three-masted tall ship under sail on the open sea" fill sizes={TRIO} />
       <div className="vision-grad"></div>
@@ -165,6 +168,7 @@ export default async function AboutPage() {
       <span className="v-line">without losing the timeless magic.</span>
       </figcaption>
       </figure>
+      </div>
       </div>
       <div className="vision-close">
       <p data-reveal="">JSL draws on Hollywood&rsquo;s golden age, which made countless generations fall in love with cinema. We carry that feeling into the present, reimagining the sweep and romance of classical cinema through a contemporary, international lens — inviting audiences to be transported all over again.</p>

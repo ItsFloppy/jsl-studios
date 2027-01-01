@@ -148,6 +148,10 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
   text-transform: uppercase; color: var(--ink-72);
 }
 
+/* Two wordings of one label: the first on a computer, the second up to 950px. */
+.on-phone { display: none; }
+@media (max-width: 950px) { .on-wide { display: none; } .on-phone { display: inline; } }
+
 /* Read out, never drawn. */
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -214,6 +218,39 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .about-menu-panel a:last-child { border-bottom: 0; }
 .about-menu-panel a:hover { background-color: var(--paper-soft); text-decoration: none; }
 
+/* The phone's menu (components/SiteMenu.tsx): the three-bar button and the white screen it
+   opens, up to 600px, in place of the links above. Without scripts, the links stay. */
+.menu-open { display: none; }
+@media (max-width: 600px) and (scripting: enabled) {
+  .site-nav { display: none; }
+  .menu-open { display: flex; }
+}
+.menu-open, .menu-close {
+  appearance: none; border: 0; background: none; color: var(--ink); cursor: pointer;
+  width: 44px; height: 44px; margin-right: -10px; padding: 10px;
+}
+.menu-open { flex-direction: column; justify-content: center; gap: 6px; }
+.menu-open span { display: block; width: 24px; height: 2px; background: currentColor; }
+.site-menu {
+  position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0;
+  background: var(--paper); color: var(--ink); overflow-y: auto; overscroll-behavior: contain;
+}
+.site-menu[open] { display: flex; flex-direction: column; animation: jslPageIn .3s ease both; }
+html:has(.site-menu[open]) { overflow: hidden; }
+.menu-head { flex: none; display: flex; align-items: center; justify-content: space-between; min-height: var(--head-h); padding: 0 var(--gutter); border-bottom: 1px solid var(--line-soft); }
+.menu-close { display: flex; }
+.menu-body { flex: 1; display: flex; flex-direction: column; gap: 36px; padding: clamp(32px, 7vh, 64px) var(--gutter) 32px; }
+.menu-body a:hover { text-decoration: none; }
+.menu-pages { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(14px, 2.6vh, 24px); }
+.menu-pages a { padding-bottom: 6px; border-bottom: 3px solid transparent; font-size: clamp(34px, 11vw, 52px); font-weight: 500; line-height: 1.05; letter-spacing: -.04em; }
+/* Under the page open, its colour: gold, sky, or both for About. */
+.menu-pages a[aria-current][data-nav="studios"] { border-bottom-color: var(--gold); }
+.menu-pages a[aria-current][data-nav="productions"] { border-bottom-color: var(--sky); }
+.menu-pages a[aria-current][data-nav="about"] { border-image: linear-gradient(90deg, var(--gold) 50%, var(--sky) 50%) 1; }
+.menu-tabs { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-top: 28px; border-top: 1px solid var(--line); }
+.menu-tabs a { padding: 11px 0; font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-72); }
+.menu-tagline { margin: auto 0 0; font-family: var(--serif); font-style: italic; font-size: clamp(18px, 5.8vw, 28px); line-height: 1.15; color: var(--ink-72); }
+
 /* ---------- Home: split hero ---------- */
 
 .hero-split {
@@ -265,6 +302,8 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
    fraction of the hero, and left the line a word or two wide on a phone. */
 .hero-cap p { margin: 0; max-width: 19ch; font-size: clamp(14px, 1.15vw, 16.5px); line-height: 1.55; color: rgba(10, 10, 10, .7); text-wrap: pretty; }
 .hero-cap-right { align-items: flex-end; text-align: right; }
+/* A slightly longer text, on three lines like the one across from it. */
+.hero-cap-right p { max-width: 14em; }
 .hero-cap-right h2 { align-items: flex-end; }
 /* Upright hero (phones, tablets held upright): the split turns horizontal, Studios above the
    line and Production below, the two photos still cut across the faces as side by side. Both
@@ -396,7 +435,8 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
   padding: clamp(90px, 11vw, 150px) var(--gutter) clamp(56px, 6vw, 96px);
   position: relative; background: var(--ink); color: var(--paper);
 }
-.studios-hero > img { object-fit: cover; object-position: 50% 70%; }
+.studios-hero-photo { position: absolute; inset: 0; }
+.studios-hero-photo img { object-fit: cover; object-position: 50% 70%; }
 /* Darker on the left, where the title sits over bright sky; the ship, centred, stays clear. */
 .studios-hero::before {
   content: ''; position: absolute; inset: 0; z-index: 1;
@@ -572,7 +612,8 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
   .prod-carousel.per-2 { --n: 1; }
   .prod-carousel.per-4 { --n: 3; }
 }
-@media (max-width: 600px) {
+/* A phone, upright or on its side: one large card at a time. */
+@media (max-width: 950px) {
   .prod-carousel, .prod-carousel.per-2, .prod-carousel.per-4 { --n: 1; }
 }
 /* The small cards reach past the content into the gutter: the page must not scroll sideways. */
@@ -770,12 +811,11 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .vision-head { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(16px, 2vw, 28px); }
 .vision-head .vision-title { font-size: clamp(36px, 5vw, 84px); font-weight: 500; line-height: .95; letter-spacing: -.045em; }
 .vision-head p { margin: 0; max-width: 64ch; font-size: clamp(16px, 1.35vw, 19px); line-height: 1.65; color: var(--ink-72); text-wrap: pretty; }
+.vision-carousel { --n: 3; }
 .vision-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 4px; }
 .vision-card { margin: 0; position: relative; aspect-ratio: 3/4; overflow: hidden; border-radius: var(--radius); background: var(--tile); display: flex; align-items: flex-end; }
 .vision-card > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
 .vision-card.pos-30 > img { object-position: 50% 30%; }
-/* Three 3:4 cards stacked make a long scroll on a phone: square there. */
-@media (max-width: 560px) { .vision-card { aspect-ratio: 1; } }
 .vision-card .vision-grad { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 10, 10, 0) 40%, rgba(10, 10, 10, .82) 100%); }
 .vision-card figcaption { position: relative; padding: clamp(20px, 2.4vw, 34px); display: flex; flex-direction: column; gap: 8px; color: var(--paper); }
 .vision-card figcaption .v-label { font-size: 11px; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; }
@@ -790,8 +830,6 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 
 .world-sec { padding-top: clamp(72px, 9vw, 144px); padding-bottom: clamp(64px, 8vw, 128px); display: flex; flex-direction: column; gap: clamp(28px, 3.4vw, 52px); }
 .world-line { display: flex; flex-wrap: nowrap; white-space: nowrap; column-gap: clamp(12px, 2vw, 36px); font-size: clamp(22px, 4.6vw, 76px); font-weight: 600; line-height: .95; letter-spacing: -.05em; text-transform: uppercase; }
-/* Below ~480px the three place names no longer fit on one line and would scroll the page. */
-@media (max-width: 479px) { .world-line { flex-wrap: wrap; white-space: normal; row-gap: 2px; } }
 .world-line .d-gold { color: var(--gold); }
 .world-line .d-sky { color: var(--sky); }
 .world-cols { display: flex; flex-wrap: wrap; gap: clamp(24px, 4vw, 72px); font-size: clamp(15px, 1.2vw, 17.5px); line-height: 1.7; color: var(--ink-72); }
@@ -857,7 +895,7 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
 .ceo-card:has(.ceo-caption)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(10, 10, 10, .6) 0, rgba(10, 10, 10, 0) 30%); }
 .ceo-caption { position: absolute; z-index: 1; left: calc(30 * var(--u)); bottom: calc(24 * var(--u)); font-family: var(--serif); font-style: italic; font-size: calc(34 * var(--u)); line-height: 1.1; }
 /* Stacked: the text at its own sizes, then the pile, drawn against the phone's width. */
-@media (max-width: 820px) {
+@media (max-width: 600px) {
   .ceo-inner { --u: min(100cqw / 640, .9px); display: flex; flex-direction: column; gap: calc(116 * var(--u)); height: auto; padding: clamp(40px, 11vw, 72px) var(--gutter); }
   .ceo-text h2 { font-size: clamp(38px, 11.6vw, 82px); }
   .ceo-role { margin-top: 14px; font-size: clamp(22px, 6vw, 32px); }
@@ -896,7 +934,6 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
   .board-grid li:hover span { transform: scale(1.07); }
 }
 @media (max-width: 1100px) { .board-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 700px) { .board-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* A looping row of portraits, three in front and one faded at each edge. A clicked card
    widens over the row, its photo goes out of focus and the biography comes into focus over it;
@@ -1038,8 +1075,6 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
   list-style: none; margin: 0; padding: 6px 0 18px;
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(8px, 1.5vw, 22px);
 }
-@media (max-width: 899px) { .partner-band-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .partner-band-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
 .partner-band-list li { display: flex; }
 /* Every logo as tall as the box allows, as SFF's compact one is: the same margin above and
    below on every card, a narrow one at the sides so wide wordmarks grow too. The logos'
@@ -1229,14 +1264,14 @@ body[data-reveal-ready] .jst-portrait[data-reveal]:not([data-shown]) { opacity: 
 .jst-quote::before { content: ''; display: block; width: 56px; height: 3px; margin-bottom: 24px; background: var(--sky); transition: width 1.2s cubic-bezier(.2, .8, .2, 1) .3s; }
 .jst-quote.gold::before { background: var(--gold); }
 body[data-reveal-ready] .jst-quote:not([data-shown])::before { width: 0; }
-@media (max-width: 820px) {
+@media (max-width: 600px) {
   .jst-intro, .jst-split, .jst-building .jst-split, .jst-music .jst-split, .jst-side { grid-template-columns: minmax(0, 1fr); }
   .jst-side h2 { margin-bottom: 24px; }
   .jst-photo.ballet { aspect-ratio: 3 / 2; }
   .jst-photo.rig { aspect-ratio: 1; }
   .jst-photo.scene { min-height: 0; aspect-ratio: 4 / 5; }
 }
-@media (max-width: 560px) {
+@media (max-width: 600px) {
   .jst-pair { grid-template-columns: minmax(0, 1fr); height: auto; }
   .jst-pair .jst-photo { aspect-ratio: 16 / 10; }
   .jst-facts span { letter-spacing: .08em; }
@@ -1284,4 +1319,231 @@ body[data-reveal-ready] .jst-quote:not([data-shown])::before { width: 0; }
   .foot-cols { justify-content: space-between; max-width: 460px; gap: 20px; }
   .foot-social { justify-self: start; margin: -10px 0 0 -10px; }
   .foot-social a, .foot-social a:last-child { padding: 10px; }
+}
+
+/* ---------- Phones ---------- */
+
+/* Kept together at the end, as they adjust every section above: upright, up to 600px; on its
+   side (and a tablet held upright), 601 to 950px. Nothing here reaches a computer. */
+
+@media (max-width: 950px) {
+  /* Running text fills its column, hyphenated so that no wide gaps open between the words. */
+  .home-intro-copy, .studios-hero-copy p, .story-statement p, .story-cols-body p, .world-card p, .vision-head p,
+  .vision-close p, .vision-close .vision-close-big, .world-cols p, .network-copy p, .jst-copy p {
+    max-width: none; text-align: justify; text-wrap: wrap;
+    -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 6 3 3;
+  }
+
+  /* Home */
+  .hero-cap p { color: var(--ink); text-align: justify; text-align-last: justify; text-wrap: balance; }
+  .home-intro-col { align-items: stretch; }
+  .home-intro-quote { text-align: center; text-wrap: balance; }
+  .home-intro-col .btn { align-self: center; }
+  .home-intro-copy { font-size: 15px; line-height: 1.6; letter-spacing: 0; }
+  .home-intro-copy br { display: none; }
+  .home-intro-copy span { display: block; }
+  .home-intro-copy .intro-first { font-size: 17px; font-weight: 600; line-height: 1.5; letter-spacing: -.005em; }
+  .home-intro-copy .intro-second { margin-top: 18px; color: var(--ink-72); }
+  .contact-city, .contact-city.no-edge { border: 0; padding: 16px clamp(12px, 4vw, 18px); border-radius: var(--radius); background: var(--paper-soft); }
+  .contact-city.contact-write { background: none; }
+  .contact-city-meta { font-size: 13px; line-height: 1.55; letter-spacing: 0; }
+
+  /* Studios: the title alone on the photo, the text below it on white. */
+  .studios-hero { display: grid; grid-template: auto auto / minmax(0, 1fr); padding: 0; background: var(--paper); color: var(--ink); }
+  .studios-hero-inner, .studios-hero-row { display: contents; }
+  .studios-hero-photo { position: relative; inset: auto; grid-area: 1 / 1; background: var(--ink); }
+  .studios-hero::before { position: relative; inset: auto; grid-area: 1 / 1; }
+  .studios-hero h1 { grid-area: 1 / 1; z-index: 2; align-self: end; margin: 28px var(--gutter); }
+  .studios-hero-copy { grid-area: 2 / 1; max-width: none; padding: 28px var(--gutter) 0; }
+  .studios-hero-copy p { font-size: 14px; line-height: 1.6; color: var(--ink-72); }
+  .studios-hero-copy p:first-child { font-size: 15px; font-weight: 600; line-height: 1.5; color: var(--ink); }
+
+  /* About: story */
+  .story-hero > img { opacity: .72; }
+  .story-hero-grad { background: linear-gradient(180deg, rgba(10, 10, 10, 0) 35%, rgba(10, 10, 10, .72) 100%); }
+  .world-card { padding: 22px 20px 24px; background: var(--paper-soft); }
+  .one-vision { align-self: center; text-align: center; }
+  .world-line { justify-content: space-between; column-gap: 0; }
+
+  /* About: contact. The networks' icons alone; their names are still read out. */
+  .follow-links { flex-wrap: nowrap; gap: 14px; }
+  .follow-links a { gap: 0; padding: 0; width: 60px; height: 48px; justify-content: center; }
+  .follow-links svg { flex: none; width: 24px; height: 24px; }
+  .follow-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Justin: one rhythm all the way down. */
+  .jst-body { --space: 80px; padding-bottom: 48px; }
+  .jst-quote, .jst-quote.small { margin-top: 64px; }
+  .jst-end { gap: 48px; }
+}
+
+/* Upright */
+@media (max-width: 600px) {
+  .home-intro { padding-bottom: 0; }
+  .home-intro-inner { padding-bottom: 34px; }
+  .home-intro + .reel-sec { margin-top: 0; }
+  .contact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .contact-city.contact-write { grid-column: 1 / -1; padding: 22px 0 0; }
+
+  /* Studios: photo and text fill the first screen, to the pixel. */
+  .studios-hero {
+    grid-template-rows: minmax(220px, 1fr) auto;
+    /* 1px: the header's rule. */
+    min-height: calc(100vh - var(--head-h) - 1px);
+    min-height: calc(100svh - var(--head-h) - 1px);
+  }
+  .studios-hero-copy { padding-bottom: 24px; }
+
+  /* About. --about-first: what the title and the tabs leave of the first screen. The title is
+     40px high (39.2px a line), over --lines lines, with 68px of padding; the
+     two bars have a 1px rule each. */
+  [data-page="about"] { --lines: 3; --about-first: calc(100vh - var(--head-h) - var(--tabs-h) - 70px - 39.2px * var(--lines)); }
+  @supports (height: 1svh) { [data-page="about"] { --about-first: calc(100svh - var(--head-h) - var(--tabs-h) - 70px - 39.2px * var(--lines)); } }
+  @media (min-width: 438px) { [data-page="about"] { --lines: 2; } }
+  .about-tabs-inner { justify-content: space-between; gap: 8px; }
+  .tab-btn { letter-spacing: clamp(.06em, 3.4vw - 11px, .2em); }
+  .story-hero { min-height: 0; height: max(260px, var(--about-first)); }
+  /* 37px on a 390px screen: the second line spans the page. */
+  .story-hero h2 { font-size: calc((100vw - 2 * var(--gutter)) / 9.57); letter-spacing: -.07em; white-space: nowrap; }
+  .story-statement { padding-top: 64px; }
+  .story-statement + .story-body { padding-top: 80px; }
+  .story-body { gap: 88px; padding-bottom: 88px; }
+  .story-cols { gap: 32px; }
+  .story-cols-body { gap: 24px; }
+  .two-worlds { gap: 36px; }
+  .two-worlds-head { gap: 24px; }
+  .two-worlds-head .tw-title { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .two-worlds-head .tw-dash { margin: 0; line-height: 1; }
+  .story-divider { height: 240px; }
+  .vision-sec { padding-top: 88px; gap: 48px; }
+  .vision-head { gap: 28px; }
+  .vision-close { gap: 24px; }
+  .world-sec { padding-top: 96px; padding-bottom: 88px; gap: 40px; }
+  .world-line { font-size: 4.8vw; letter-spacing: -.04em; }
+
+  /* Our vision: the carousel of /productions (.prod-carousel), on 4:5 cards. */
+  .vision-sec { overflow-x: clip; }
+  .vision-carousel { --n: 1; --gap: 14px; --side: clamp(28px, 7vw, 140px); }
+  .vision-card { aspect-ratio: 4 / 5; }
+  .vision-carousel.is-looping .vision-grid { display: block; position: relative; padding: 0 var(--side); column-gap: var(--gap); touch-action: pan-y; }
+  .vision-carousel.is-looping .vision-card { position: absolute; top: 0; left: 0; transition: transform .85s var(--ease), opacity .6s var(--ease); }
+  .vision-carousel .vision-card.is-side { opacity: .32; }
+  .vision-carousel .vision-card.is-off { opacity: 0; pointer-events: none; }
+
+  /* Team: the photos alone on the first screen, Justin's name below. */
+  .ceo-inner { --pad: 40px; padding-top: var(--pad); gap: 32px; }
+  .ceo-stage { order: -1; display: flex; align-items: center; min-height: calc(var(--about-first) - var(--pad)); }
+  .board-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .board-grid li { aspect-ratio: auto; min-height: 42px; padding: 5px 4px; font-size: 12.5px; line-height: 1.2; }
+  .board-grid li:first-child { grid-column: 1 / -1; font-size: 17px; }
+  .board-grid li:not(:first-child) .board-surname { display: block; }
+
+  /* Network: two partners, then three. */
+  .partner-band-list { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+  .partner-band-list li { grid-column: span 2; }
+  .partner-band-list li:nth-child(5n + 1), .partner-band-list li:nth-child(5n + 2) { grid-column: span 3; }
+  .partner-band-tile { padding: 18px 12px; }
+  .network-legend { gap: 8px 6px; }
+  .legend-pill { flex: 1 0 auto; padding: 10px 6px; font-size: clamp(8px, 2.45vw, 10.5px); letter-spacing: .06em; }
+  .legend-pill[data-late="1"] { order: 1; }
+  .legend-pill[data-late="2"] { order: 2; }
+
+  /* Justin: photo, name and trades fill the first screen; the story starts below it. What is
+     not the photo: 26px of link, a name on two lines, the trades, and the space between. */
+  .jst-head { padding-top: 24px; }
+  .jst-intro { margin-top: 20px; gap: 24px; }
+  .jst-portrait::before { content: none; }
+  .jst-portrait { height: max(240px, 100vh - var(--head-h) - 226px); height: max(240px, 100svh - var(--head-h) - 226px); }
+  .jst-intro h1 .nowrap { display: block; }
+  .jst-lead { margin: 80px 0 24px; }
+  .jst-rule { margin-bottom: 36px; }
+  .jst-title, .jst-performance .jst-title { margin-bottom: 36px; }
+  .jst-split { gap: 56px; }
+  .jst-side { margin-top: 56px; }
+  .jst-side h2 { margin-bottom: 36px; }
+
+  /* Footer: the logo and the name across the page, the tagline on one line under them. */
+  .foot-brand { justify-self: stretch; justify-content: space-between; gap: 4vw; }
+  .foot-logo { width: 24vw; }
+  .foot-wordmark { font-size: 7.7vw; }
+  .foot-tagline { order: 1; font-size: 6vw; white-space: nowrap; }
+  .foot-cols { order: 2; max-width: none; }
+  .foot-social { order: 3; justify-self: end; margin: -10px -10px 0 0; }
+}
+/* An upright hero, whatever the phone or tablet: each text on two lines under its title. */
+@media (max-width: 950px) {
+  @container hero (orientation: portrait) {
+    .hero-cap p { max-width: 17.2em; }
+    .hero-cap-right p { max-width: 18em; }
+    /* The gold reaches a little further, behind the text. */
+    .hero-studio .grad {
+      background:
+        radial-gradient(120% 34% at 0 0, rgba(248, 196, 58, .92) 30%, rgba(248, 196, 58, 0) 100%),
+        linear-gradient(90deg, var(--gold) 0%, rgba(248, 196, 58, .88) 20%, rgba(248, 196, 58, 0) 46%);
+    }
+  }
+  /* Side by side: both titles start level, on the page's margins. */
+  @container hero (orientation: landscape) {
+    .hero-caps { display: grid; grid-template-columns: auto auto; align-items: start; align-content: center; padding: 24px var(--gutter); }
+    .hero-cap { max-width: none; }
+    .hero-cap p { max-width: 11.6em; }
+    /* Its lines are too uneven to stretch the last one: it ends flush with the title. */
+    .hero-cap-right p { max-width: 14.2em; text-align-last: right; text-wrap: pretty; }
+  }
+}
+
+/* On its side */
+@media (min-width: 601px) and (max-width: 950px) {
+  .contact-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 14px; }
+  .contact-city.contact-write { padding: 16px 0 16px 10px; }
+
+  .studios-hero-photo { min-height: max(240px, calc(100vh - var(--head-h) - var(--hero-peek))); min-height: max(240px, calc(100svh - var(--head-h) - var(--hero-peek))); }
+  .studios-hero { min-height: 0; }
+
+  .about-head h1 { max-width: none; font-size: min(40px, 4.7vw); white-space: nowrap; }
+  .story-hero { min-height: 0; height: max(240px, calc(100vh - var(--head-h) - var(--tabs-h))); height: max(240px, calc(100svh - var(--head-h) - var(--tabs-h))); }
+  .story-hero h2 { font-size: min(50px, 5.93vw); }
+  .story-divider { height: 37.1vw; }
+  .vision-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .vision-card { aspect-ratio: 4 / 5; }
+  .vision-card figcaption { padding: 18px 16px; }
+  .vision-card figcaption .v-label { font-size: 10px; letter-spacing: .16em; }
+  .vision-card figcaption .v-line { font-size: clamp(20px, 2.8vw, 26px); }
+  .world-line { font-size: 5vw; }
+
+  /* Justin's block: the pile within the margins (its cards lean 125px to the right and 61px up,
+     at the drawing's scale), the text over the rest of the width. */
+  .ceo-inner { --u: calc(100cqw / 1560); grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(24px, 5vw, 48px); height: auto; padding: 32px var(--gutter); }
+  .ceo-pile { margin: calc(61 * var(--u)) calc(125 * var(--u)) 0 0; }
+  .ceo-text h2 { font-size: clamp(32px, 5.4vw, 52px); }
+  .ceo-role { margin-top: 10px; }
+  .ceo-text .duo-line { margin: 18px 0; }
+  .ceo-lead { width: auto; font-size: 15px; }
+  .ceo-btn { margin-top: 22px; }
+
+  .partner-band-list { gap: 10px; }
+  .partner-band-tile { padding: 18px 12px; }
+  .legend-pill { flex: 1 0 auto; padding: 10px; font-size: clamp(8.5px, 1.25vw, 10.5px); letter-spacing: .12em; }
+
+  .jst-lead { margin: 24px 0 24px; }
+  .jst-title, .jst-performance .jst-title { margin-bottom: 32px; }
+  .jst-performance .jst-title { max-width: none; }
+  .jst-side { margin-top: 56px; }
+  .jst-building .jst-split, .jst-music .jst-split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* The dance photo beside the first two paragraphs; the others take the full width. */
+  .jst-performance .jst-split { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 40px); }
+  .jst-performance .jst-copy { display: contents; }
+  .jst-performance .jst-copy p { grid-column: 1 / -1; }
+  .jst-performance .jst-copy p:nth-child(-n + 2) { grid-column: 1; }
+  .jst-performance .jst-photo { grid-area: 1 / 2 / span 2; margin-bottom: clamp(14px, 1.4vw, 22px); }
+  /* The photo takes what the text beside it leaves, so the button sits level with its end. */
+  .jst-end .jst-photo { flex: 1; min-height: 320px; }
+}
+/* A phone on its side: the films' two buttons on one line, as wide as the text, and larger
+   facts with the room that saves. */
+@media (min-width: 721px) and (max-width: 950px) and (max-height: 600px) {
+  .films.is-narrative .film-acts { width: 100%; }
+  .films.is-narrative .film-acts .btn { flex: 1 1 auto; justify-content: center; padding: 10px 8px; font-size: 9.5px; letter-spacing: .06em; }
+  .films.is-narrative .film-fact dd { font-size: 17px; }
+  .films.is-narrative .film-fact dt { font-size: 10px; }
 }
