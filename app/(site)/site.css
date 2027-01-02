@@ -148,10 +148,6 @@ body[data-reveal-ready] [data-reveal]:not([data-shown]) { opacity: 0; transform:
   text-transform: uppercase; color: var(--ink-72);
 }
 
-/* Two wordings of one label: the first on a computer, the second up to 950px. */
-.on-phone { display: none; }
-@media (max-width: 950px) { .on-wide { display: none; } .on-phone { display: inline; } }
-
 /* Read out, never drawn. */
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -529,9 +525,9 @@ html:has(.site-menu[open]) { overflow: hidden; }
 .films.is-narrative .film-info.is-left { left: var(--gutter); transform-origin: 0 50%; }
 .films.is-narrative .film-info.is-right { right: var(--gutter); transform-origin: 100% 50%; }
 .films.is-narrative .film-bar { display: block; }
-/* A short landscape screen: the stage takes what there is, and the texts lose the director of
-   photography and some air (the script scales down what still does not fit). */
-@media (min-width: 721px) and (max-height: 600px) {
+/* A short landscape screen: the stage takes what there is, and the texts lose
+   some air (the script scales down what still does not fit). */
+@media (min-width: 561px) and (max-height: 600px) {
   .films.is-narrative .films-stage {
     height: max(280px, calc(100vh - var(--head-h)));
     height: max(280px, calc(100svh - var(--head-h)));
@@ -542,11 +538,11 @@ html:has(.site-menu[open]) { overflow: hidden; }
   .films.is-narrative .film-fact dd { font-size: 15px; line-height: 1.35; }
   .films.is-narrative .film-acts { margin-top: 2px; gap: 8px; }
   .films.is-narrative .film-acts .btn { min-height: 38px; padding: 10px 16px; letter-spacing: .14em; }
-  .films.is-narrative .film-fact.is-dop { display: none; }
 }
-/* Phone: the carousel at the top, straight, the text below it on white (its top is set by
-   the script, under the carousel). */
-@media (max-width: 720px) {
+/* Phone held upright: the carousel at the top, straight, the text below it on white (its top
+   is set by the script, under the carousel). Same query as MOBILE_QUERY in the script: on its
+   side, a phone has no height for both and takes the rule above. */
+@media (max-width: 560px), (max-width: 720px) and (min-height: 601px) {
   .films.is-narrative .film-info {
     top: 0; left: 0; right: 0; width: auto;
     padding: 36px 20px 24px; background: var(--paper); gap: 16px;
@@ -554,18 +550,17 @@ html:has(.site-menu[open]) { overflow: hidden; }
   .films.is-narrative .film-info.is-left, .films.is-narrative .film-info.is-right { left: 0; right: 0; }
   .films.is-narrative .film-facts { gap: 12px; }
   .films.is-narrative .film-acts { margin-top: 4px; }
-  .films.is-narrative .film-fact.is-dop { display: none; }
 }
 /* A short phone: less air round the text, smaller buttons (the script scales down what
    still does not fit, from the top). */
-@media (max-width: 720px) and (max-height: 760px) {
+@media (max-width: 560px) and (max-height: 760px), (max-width: 720px) and (min-height: 601px) and (max-height: 760px) {
   .films.is-narrative .film-info { padding-top: 24px; gap: 12px; }
   .films.is-narrative .film-facts { gap: 8px; }
   .films.is-narrative .film-fact { gap: 4px; }
   .films.is-narrative .film-acts { gap: 8px; }
   .films.is-narrative .film-acts .btn { min-height: 38px; padding: 10px 16px; letter-spacing: .14em; }
 }
-@media (max-width: 720px) { .films.is-narrative .film-info.is-left, .films.is-narrative .film-info.is-right { transform-origin: 50% 0; } }
+@media (max-width: 560px), (max-width: 720px) and (min-height: 601px) { .films.is-narrative .film-info.is-left, .films.is-narrative .film-info.is-right { transform-origin: 50% 0; } }
 
 /* ---------- Production page ---------- */
 
@@ -1539,11 +1534,14 @@ body[data-reveal-ready] .jst-quote:not([data-shown])::before { width: 0; }
   /* The photo takes what the text beside it leaves, so the button sits level with its end. */
   .jst-end .jst-photo { flex: 1; min-height: 320px; }
 }
-/* A phone on its side: the films' two buttons on one line, as wide as the text, and larger
-   facts with the room that saves. */
-@media (min-width: 721px) and (max-width: 950px) and (max-height: 600px) {
+/* A phone on its side: the films' two buttons on one line, as wide as the text; the short
+   facts share a line where they fit, so that the script has less to scale down. */
+@media (min-width: 561px) and (max-width: 950px) and (max-height: 600px) {
+  .films.is-narrative .film-info { width: calc((100% - 2 * var(--gutter)) * .42); }
+  @media (max-width: 720px) { .films.is-narrative .film-info { width: calc((100% - 2 * var(--gutter)) * .48); } }
+  .films.is-narrative .film-facts { flex-flow: row wrap; column-gap: 12px; }
   .films.is-narrative .film-acts { width: 100%; }
   .films.is-narrative .film-acts .btn { flex: 1 1 auto; justify-content: center; padding: 10px 8px; font-size: 9.5px; letter-spacing: .06em; }
   .films.is-narrative .film-fact dd { font-size: 17px; }
-  .films.is-narrative .film-fact dt { font-size: 10px; }
+  .films.is-narrative .film-fact dt { font-size: 9.5px; letter-spacing: .05em; }
 }

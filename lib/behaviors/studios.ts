@@ -15,7 +15,8 @@ const SCROLL_PER_STILL = 0.6;
 const MOBILE_SHARE = 0.5;
 const MOBILE_CARD = 0.78;
 const MOBILE_CARD_MAX = 460;
-const MOBILE_QUERY = '(max-width: 720px)';
+// Upright only: on its side, a phone shows the text beside the stills (same query in site.css).
+const MOBILE_QUERY = '(max-width: 560px), (max-width: 720px) and (min-height: 601px)';
 
 // The timeline, in scroll units: one per still, TRANS from a film's last still to the next
 // film's first, a hold of HOLD_OUT at the very end, none at the start. EASE: the half-width

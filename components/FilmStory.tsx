@@ -2,9 +2,9 @@ import Image from 'next/image'
 import type { Film } from '@/lib/types'
 
 // What a still is drawn at once the scroll story runs (lib/behaviors/studios.ts): on a
-// phone 78% of the screen, up to 460px; wider, 60% of the carousel's 62% of the page, up to
-// 560px. Without the script, stills sit in a grid of about that size too.
-const SIZES = '(max-width: 720px) min(78vw, 460px), min(34vw, 560px)'
+// phone held upright 78% of the screen, up to 460px; wider or on its side, 60% of the
+// carousel's 62% of the page, up to 560px. Without the script, stills sit in a grid of about that size too.
+const SIZES = '(min-width: 561px) and (max-height: 600px) 34vw, (max-width: 720px) min(78vw, 460px), min(34vw, 560px)'
 
 function Actions({ film }: { film: Film }) {
   // One yellow button a film: the movie once there is one to watch, the trailer until then.
@@ -76,7 +76,7 @@ export function FilmStory({ films }: { films: Film[] }) {
                   {facts.length > 0 && (
                     <dl className="film-facts">
                       {facts.map(([dt, dd]) => (
-                        <div key={dt} className={`film-fact${dt === 'Director of photography' ? ' is-dop' : ''}`}>
+                        <div key={dt} className="film-fact">
                           <dt>{dt}</dt>
                           <dd>{dd}</dd>
                         </div>

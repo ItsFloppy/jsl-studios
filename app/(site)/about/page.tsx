@@ -64,7 +64,7 @@ export default async function AboutPage() {
       <div className="about-tabs-inner" role="tablist" aria-label="About sections">
       {/* Only the selected tab is in the Tab order; the arrow keys move between tabs
           (lib/behaviors/about.ts). */}
-      <button className="tab-btn" id="tab-story" data-tab="story" role="tab" aria-selected="true" aria-controls="panel-story" tabIndex={0}><span className="on-wide">Learn more about us</span><span className="on-phone">Our story</span></button>
+      <button className="tab-btn" id="tab-story" data-tab="story" role="tab" aria-selected="true" aria-controls="panel-story" tabIndex={0}>Our story</button>
       <button className="tab-btn" id="tab-team" data-tab="team" role="tab" aria-selected="false" aria-controls="panel-team" tabIndex={-1}>Team</button>
       <button className="tab-btn" id="tab-network" data-tab="network" role="tab" aria-selected="false" aria-controls="panel-network" tabIndex={-1}>Network</button>
       <button className="tab-btn" id="tab-contact" data-tab="contact" role="tab" aria-selected="false" aria-controls="panel-contact" tabIndex={-1}>Contact</button>
